@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.0.2 — Nouveau launcher Epic
+
+### Bibliothèque
+
+- **Nouveau launcher Epic Games (natif Linux, aussi déployé sous Windows).** Halcyon lit son
+  journal d'installations (`com.epicgames.eglv2/installations.jsonl` : `~/.local/share`,
+  Flatpak `~/.var/app/com.epicgames.eglv2`, `%LOCALAPPDATA%`), avec repli sur la copie
+  `.prev` si le fichier est tronqué, et son cache de catalogue (`cache/prod/catalog-cache.json`)
+  pour les titres, développeurs, descriptions et visuels. Les jeux se lancent par le launcher
+  (`com.epicgames.launcher://apps/<artifactId>?action=launch`). Les DLC, le moteur Unreal et
+  les installations supprimées sont ignorés. Un jeu présent à la fois dans Heroic et dans le
+  nouveau launcher n'apparaît qu'une fois (l'installation existante l'emporte).
+
 ## 1.0.1 — Barre de titre Windows
 
 ### Interface

@@ -149,7 +149,7 @@ Linux `~/.local/share/Halcyon` et `~/.cache/Halcyon` (XDG).
 | Domaine | Windows | Linux |
 |---|---|---|
 | Steam | registre, `steamapps` | `~/.steam/steam`, `~/.local/share/Steam`, Flatpak ; jeux Proton via Steam |
-| Epic | launcher Epic (manifestes, catalogue) ; Heroic/Legendary | Heroic (natif, Flatpak) ou Legendary (`installed.json`, cache Heroic) |
+| Epic | launcher Epic (manifestes, catalogue) ; nouveau launcher (`%LOCALAPPDATA%\com.epicgames.eglv2`) ; Heroic/Legendary | nouveau launcher (`~/.local/share/com.epicgames.eglv2`, Flatpak), Heroic (natif, Flatpak) ou Legendary (`installed.json`, cache Heroic) |
 | Exécutables | `.exe`, `.bat`, `.lnk`, `.url` | ELF, `.sh`, `.x86_64`, AppImage ; `.exe` via Wine/Proton (commande configurable) |
 | Émulateurs | dossiers usuels, `%APPDATA%`, Scoop, PATH | PATH, `~/.local/bin`, `~/Applications`, Flatpak |
 | Ouverture d'URI / dossiers | gestionnaire d'URL Windows, Explorateur | `xdg-open` |
@@ -207,7 +207,7 @@ rendu logiciel) : 51 Mo à l'accueil (40 jeux), démarrage en 92 ms (53 jeux). A
 | RetroAchievements (cartouches) | ✅ en ligne (clé Web API) | Empreinte MD5 normalisée (en-têtes NES/SNES/PCE/Lynx/7800, ordre d'octets N64) comparée à `API_GetGameList` |
 | RetroAchievements (disques, `.zip`) | ⚠️ manuel | Empreintes de disque non implémentées : identifiant saisi dans la fiche |
 | Notifications pendant le jeu | ✅ | Interrogation périodique du jeu lancé + notification système (ne prend pas le focus) |
-| Jeux Epic sous Linux | ✅ via Heroic / Legendary | `heroic://launch?appName=…&runner=legendary` ou `legendary launch` |
+| Jeux Epic sous Linux | ✅ via le nouveau launcher Epic, Heroic ou Legendary | `installations.jsonl` (dernière ligne par installation, `deleted`, repli `.prev`) + `catalog-cache.json` ; `com.epicgames.launcher://apps/<artifactId>?action=launch`, `heroic://launch?appName=…&runner=legendary` ou `legendary launch` |
 | Mise à jour de Halcyon | ✅ en ligne | Version GitHub, paquet adapté au système, empreinte vérifiée par `SHA256SUMS` ; programme d'installation lancé (Windows, et Linux s'il a fait l'installation), sinon gestionnaire de paquets |
 | Mises à jour des jeux Steam | ✅ hors ligne | `StateFlags`, `TargetBuildID`, `BytesDownloaded/ToDownload` des manifestes ; téléchargement par Steam |
 | Mises à jour Epic (launcher officiel) | ❌ pas d'information locale | version installée seule ; Heroic/Legendary : comparaison avec le cache `assets.json` |

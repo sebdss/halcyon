@@ -8,6 +8,12 @@
 //! Le launcher Epic gère l'authentification et les DRM ; `silent=true` évite
 //! l'affichage de son interface.
 //!
+//! Nouveau launcher Epic (« EGL v2 », natif sous Linux, aussi déployé sous Windows) :
+//! journal `com.epicgames.eglv2/installations.jsonl` dans le dossier de données de
+//! l'utilisateur (`~/.local/share`, Flatpak, `%LOCALAPPDATA%`), une ligne JSON par
+//! événement, la dernière ligne d'une installation l'emporte ; titres et visuels dans
+//! `cache/prod/catalog-cache.json`. Lancement : `com.epicgames.launcher://apps/<artifactId>?action=launch`.
+//!
 //! Linux (et Windows sans launcher Epic) : jeux installés via **Heroic** ou
 //! **Legendary** (`installed.json`), lancés par `heroic://launch?…` ou `legendary launch`.
 
@@ -38,9 +44,11 @@ impl EpicScanner {
         self.manifests_override.as_deref().filter(|p| !p.as_os_str().is_empty() && !has_manifests(p))
     }
 
-    /// Emplacement affiché dans les paramètres : launcher Epic, sinon Heroic/Legendary.
+    /// Emplacement affiché dans les paramètres : launcher Epic, nouveau launcher, sinon Heroic/Legendary.
     pub fn location(&self) -> Option<PathBuf> {
-        self.manifests_dir().or_else(|| legendary_configs().into_iter().next().map(|c| c.installed))
+        self.manifests_dir()
+            .or_else(|| eglv2_dirs().into_iter().next())
+            .or_else(|| legendary_configs().into_iter().next().map(|c| c.installed))
     }
 }
 
@@ -144,10 +152,18 @@ impl GameScanner for EpicScanner {
     fn scan(&self, ctx: &ScanContext) -> halcyon_core::Result<ScanReport> {
         let dir = self.manifests_dir();
         let legendary = legendary_configs();
-        if dir.is_none() && legendary.is_empty() {
+        let v2 = eglv2_dirs();
+        if dir.is_none() && legendary.is_empty() && v2.is_empty() {
             return Err(io_err(tr!("ni le launcher Epic Games, ni Heroic, ni Legendary n'ont été trouvés")));
         }
         let mut report = ScanReport { complete: true, ..Default::default() };
+        for d in &v2 {
+            ctx.progress(&tr!("Epic Games : lecture du nouveau launcher…"));
+            match scan_eglv2(d) {
+                Ok(games) => report.games.extend(games),
+                Err(e) => report.warnings.push(format!("{} : {e}", d.display())),
+            }
+        }
         for cfg in &legendary {
             ctx.progress(&if cfg.heroic { tr!("Epic Games : lecture de Heroic…") } else { tr!("Epic Games : lecture de Legendary…") });
             match scan_legendary(cfg) {
@@ -156,7 +172,8 @@ impl GameScanner for EpicScanner {
             }
         }
         let Some(dir) = dir else {
-            log::info!("Epic (Heroic/Legendary) : {} jeux trouvés", report.games.len());
+            dedup_by_app(&mut report.games);
+            log::info!("Epic (nouveau launcher, Heroic, Legendary) : {} jeux trouvés", report.games.len());
             return Ok(report);
         };
         if let Some(p) = self.ignored_override() {
@@ -194,9 +211,198 @@ impl GameScanner for EpicScanner {
                 report.games.push(g);
             }
         }
+        dedup_by_app(&mut report.games);
         log::info!("Epic : {} jeux trouvés", report.games.len());
         Ok(report)
     }
+}
+
+/// Un même jeu peut figurer dans plusieurs sources (Heroic synchronise ses jeux vers le
+/// nouveau launcher). La clé `AppName` doit rester unique : l'entrée installée est gardée,
+/// sinon la première rencontrée.
+fn dedup_by_app(games: &mut Vec<DiscoveredGame>) {
+    let mut keep: HashMap<String, usize> = HashMap::new();
+    let mut out: Vec<DiscoveredGame> = Vec::with_capacity(games.len());
+    for g in games.drain(..) {
+        match keep.get(&g.source_key) {
+            Some(&i) => {
+                if !out[i].installed && g.installed {
+                    out[i] = g;
+                }
+            }
+            None => {
+                keep.insert(g.source_key.clone(), out.len());
+                out.push(g);
+            }
+        }
+    }
+    *games = out;
+}
+
+/// Dossiers de données du nouveau launcher Epic contenant un journal d'installations.
+pub fn eglv2_dirs() -> Vec<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    // Linux : `~/.local/share` ; Windows : `%LOCALAPPDATA%`.
+    if let Some(d) = dirs::data_local_dir() {
+        candidates.push(d.join(EGLV2_ID));
+    }
+    // Flatpak communautaire (`com.epicgames.eglv2`).
+    #[cfg(not(windows))]
+    {
+        if let Some(home) = dirs::home_dir() {
+            candidates.push(home.join(".var/app").join(EGLV2_ID).join("data").join(EGLV2_ID));
+        }
+    }
+    let mut out: Vec<PathBuf> = Vec::new();
+    for c in candidates {
+        let has_log = c.join("installations.jsonl").is_file() || c.join("installations.jsonl.prev").is_file();
+        if has_log && !out.contains(&c) {
+            out.push(c);
+        }
+    }
+    out
+}
+
+const EGLV2_ID: &str = "com.epicgames.eglv2";
+
+/// Une installation du nouveau launcher (dernier état connu).
+#[derive(Deserialize, Clone, Debug, Default)]
+#[serde(rename_all = "camelCase")]
+struct V2Install {
+    installation_id: String,
+    #[serde(default)]
+    deleted: bool,
+    #[serde(default = "yes")]
+    complete: bool,
+    dir: Option<String>,
+    item_id: Option<String>,
+    artifact_id: Option<String>,
+    launch_executable: Option<String>,
+    parent_installation_id: Option<String>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+/// Rejoue le journal : la dernière ligne d'une installation l'emporte, `deleted` la retire.
+/// La première ligne (en-tête `version`/`entries`) et une dernière ligne tronquée sont ignorées.
+fn replay_installations(text: &str) -> (Vec<V2Install>, usize) {
+    let mut order: Vec<String> = Vec::new();
+    let mut state: HashMap<String, V2Install> = HashMap::new();
+    let mut bad = 0;
+    for line in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
+            bad += 1;
+            continue;
+        };
+        if v.get("installationId").is_none() {
+            continue; // en-tête
+        }
+        let Ok(rec) = serde_json::from_value::<V2Install>(v) else {
+            bad += 1;
+            continue;
+        };
+        if rec.deleted {
+            state.remove(&rec.installation_id);
+            continue;
+        }
+        if !state.contains_key(&rec.installation_id) {
+            order.push(rec.installation_id.clone());
+        }
+        state.insert(rec.installation_id.clone(), rec);
+    }
+    (order.into_iter().filter_map(|id| state.remove(&id)).collect(), bad)
+}
+
+/// Identifiant accepté dans l'URI de lancement (pas d'injection de paramètres).
+fn valid_artifact(a: &str) -> bool {
+    !a.is_empty() && a.len() <= 128 && a.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+}
+
+fn scan_eglv2(dir: &Path) -> Result<Vec<DiscoveredGame>, String> {
+    let main = dir.join("installations.jsonl");
+    let prev = dir.join("installations.jsonl.prev");
+    let (mut installs, bad) = match read_text(&main) {
+        Ok(t) => replay_installations(&t),
+        Err(_) => (Vec::new(), 1),
+    };
+    // Fichier principal tronqué ou illisible : le launcher se rabat lui aussi sur `.prev`.
+    if installs.is_empty() && bad > 0 {
+        if let Ok(t) = read_text(&prev) {
+            installs = replay_installations(&t).0;
+        }
+    }
+    let catalog = read_v2_catalog(&dir.join("cache/prod/catalog-cache.json"));
+    let mut out = Vec::new();
+    for i in installs {
+        // DLC : rattachés à l'installation du jeu principal.
+        if i.parent_installation_id.as_deref().is_some_and(|p| !p.is_empty()) {
+            continue;
+        }
+        let item = i.item_id.as_deref().and_then(|id| catalog.get(id));
+        let app = i
+            .artifact_id
+            .clone()
+            .filter(|a| !a.is_empty())
+            .or_else(|| item.and_then(|it| it.pointer("/releaseInfo/0/appId")).and_then(|x| x.as_str()).map(str::to_string));
+        let Some(app) = app else { continue };
+        if let Some(it) = item {
+            if !is_game_item(it) {
+                continue;
+            }
+        }
+        let install = i.dir.as_deref().filter(|d| !d.is_empty()).map(PathBuf::from);
+        let s = |k: &str| item.and_then(|it| it.get(k)).and_then(|x| x.as_str()).map(str::trim).filter(|x| !x.is_empty()).map(str::to_string);
+        let name = s("title")
+            .or_else(|| install.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()))
+            .unwrap_or_else(|| app.clone());
+        let mut g = DiscoveredGame::new(app.clone(), name);
+        g.installed = i.complete && install.as_ref().is_some_and(|p| p.is_dir());
+        if let (Some(d), Some(exe)) = (&install, i.launch_executable.as_deref()) {
+            if !exe.is_empty() {
+                g.executable = Some(d.join(exe));
+            }
+        }
+        g.install_dir = install;
+        if valid_artifact(&app) {
+            g.launch_uri = Some(format!("com.epicgames.launcher://apps/{app}?action=launch"));
+        }
+        if let Some(it) = item {
+            g.description = s("description");
+            g.developer = s("developer");
+            let img = |kinds: &[&str]| {
+                kinds.iter().find_map(|k| {
+                    it.get("keyImages")?.as_array()?.iter().find(|x| x.get("type").and_then(|t| t.as_str()) == Some(*k))?.get("url")?.as_str().map(str::to_string)
+                })
+            };
+            g.artwork.cover_url = img(&["DieselGameBoxTall", "OfferImageTall", "Thumbnail"]);
+            g.artwork.banner_url = img(&["DieselGameBox", "OfferImageWide", "DieselStoreFrontWide"]);
+            g.artwork.logo_url = img(&["DieselGameBoxLogo"]);
+        }
+        out.push(g);
+    }
+    Ok(out)
+}
+
+/// Moteurs, extensions et logiciels du catalogue : pas des jeux. Sans catégorie, on garde.
+fn is_game_item(item: &serde_json::Value) -> bool {
+    let Some(cats) = item.get("categories").and_then(|c| c.as_array()) else { return true };
+    let paths: Vec<&str> = cats.iter().filter_map(|c| c.get("path").and_then(|p| p.as_str())).collect();
+    paths.is_empty() || paths.contains(&"games")
+}
+
+/// `catalog-cache.json` : `items[<itemId>].item` (titre, développeur, visuels).
+fn read_v2_catalog(path: &Path) -> HashMap<String, serde_json::Value> {
+    let Ok(text) = read_text(path) else { return HashMap::new() };
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) else {
+        log::warn!("catalog-cache.json : JSON illisible");
+        return HashMap::new();
+    };
+    v.get("items")
+        .and_then(|i| i.as_object())
+        .map(|m| m.iter().map(|(id, e)| (id.clone(), e.get("item").unwrap_or(e).clone())).collect())
+        .unwrap_or_default()
 }
 
 fn read_manifest(path: &Path) -> Result<Option<Manifest>, String> {
@@ -498,5 +704,86 @@ mod tests {
         let g = &scan_legendary(&plain).unwrap()[0];
         assert_eq!(g.version.as_deref(), Some("1.0"));
         assert_eq!(g.update.unwrap().state, UpdateState::Available);
+    }
+
+    #[test]
+    fn reads_new_launcher_journal() {
+        let tmp = tempfile::tempdir().unwrap();
+        let data = tmp.path().join("com.epicgames.eglv2");
+        let games = tmp.path().join("Games");
+        let maneater = games.join("Maneater");
+        let ue = games.join("UE_5.6");
+        for d in [&maneater, &ue, &data.join("cache/prod")] {
+            fs::create_dir_all(d).unwrap();
+        }
+        let rec = |id: &str, extra: serde_json::Value| {
+            let mut v = serde_json::json!({"installationId": id, "complete": true, "platform": "Windows", "writtenAt": "2026-11-30T10:00:00Z"});
+            v.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            v.to_string()
+        };
+        let lines = [
+            r#"{"version":1,"writtenAt":"2026-11-30T10:00:00Z","entries":4}"#.to_string(),
+            // Téléchargement en cours, puis terminé : la dernière ligne l'emporte.
+            rec("g1", serde_json::json!({"complete": false, "dir": maneater, "namespace": "turtle", "itemId": "it1", "artifactId": "Turtle", "launchExecutable": "Maneater.exe"})),
+            rec("g1", serde_json::json!({"dir": maneater, "namespace": "turtle", "itemId": "it1", "artifactId": "Turtle", "launchExecutable": "Maneater.exe"})),
+            rec("dlc", serde_json::json!({"dir": maneater, "itemId": "it2", "artifactId": "TurtleDLC", "launchExecutable": "", "parentInstallationId": "g1"})),
+            rec("ue", serde_json::json!({"dir": ue, "itemId": "it3", "artifactId": "UE_5.6"})),
+            rec("old", serde_json::json!({"dir": games.join("Supprime"), "itemId": "it4", "artifactId": "Gone"})),
+            r#"{"installationId":"old","deleted":true}"#.to_string(),
+            // Sans catalogue : nom du dossier ; identifiant dangereux : pas d'URI.
+            rec("x", serde_json::json!({"dir": games.join("Inconnu"), "artifactId": "a&b=c"})),
+            r#"{"installationId":"tronq"#.to_string(),
+        ];
+        fs::write(data.join("installations.jsonl"), lines.join("\n")).unwrap();
+        fs::write(
+            data.join("cache/prod/catalog-cache.json"),
+            serde_json::json!({"items": {
+                "it1": {"item": {"title": "Maneater", "developer": "Tripwire", "description": "Requin.",
+                    "categories": [{"path": "games"}, {"path": "applications"}],
+                    "keyImages": [{"type": "DieselGameBoxTall", "url": "https://img/tall.jpg", "md5": "ab"},
+                                  {"type": "DieselGameBox", "url": "https://img/wide.jpg"}]}},
+                "it3": {"item": {"title": "Unreal Engine", "categories": [{"path": "engines"}]}}
+            }})
+            .to_string(),
+        )
+        .unwrap();
+
+        let found = scan_eglv2(&data).unwrap();
+        let keys: Vec<_> = found.iter().map(|g| g.source_key.as_str()).collect();
+        assert_eq!(keys, vec!["Turtle", "a&b=c"]);
+        let g = &found[0];
+        assert_eq!(g.name, "Maneater");
+        assert!(g.installed);
+        assert_eq!(g.launch_uri.as_deref(), Some("com.epicgames.launcher://apps/Turtle?action=launch"));
+        assert_eq!(g.executable.as_ref().unwrap(), &maneater.join("Maneater.exe"));
+        assert_eq!(g.developer.as_deref(), Some("Tripwire"));
+        assert_eq!(g.artwork.cover_url.as_deref(), Some("https://img/tall.jpg"));
+        assert_eq!(g.artwork.banner_url.as_deref(), Some("https://img/wide.jpg"));
+        let x = &found[1];
+        assert_eq!(x.name, "Inconnu");
+        assert!(!x.installed);
+        assert!(x.launch_uri.is_none());
+
+        // Fichier principal tronqué : repli sur `.prev`.
+        fs::write(data.join("installations.jsonl.prev"), lines[..3].join("\n")).unwrap();
+        fs::write(data.join("installations.jsonl"), r#"{"version":1,"#).unwrap();
+        let found = scan_eglv2(&data).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].source_key, "Turtle");
+    }
+
+    #[test]
+    fn duplicate_app_keeps_installed_entry() {
+        let mut a = DiscoveredGame::new("Min", "Hades");
+        a.installed = false;
+        a.launch_uri = Some("heroic://launch?appName=Min&runner=legendary".into());
+        let mut b = DiscoveredGame::new("Min", "Hades");
+        b.installed = true;
+        b.launch_uri = Some("com.epicgames.launcher://apps/Min?action=launch".into());
+        let mut games = vec![a, b, DiscoveredGame::new("Salt", "Celeste")];
+        dedup_by_app(&mut games);
+        assert_eq!(games.len(), 2);
+        assert!(games[0].installed);
+        assert!(games[0].launch_uri.as_deref().unwrap().starts_with("com.epicgames"));
     }
 }

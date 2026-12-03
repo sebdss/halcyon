@@ -46,7 +46,7 @@ Halcyon analyse automatiquement :
 | Source | Windows | Linux |
 |---|---|---|
 | Steam | registre + dossier d'installation | `~/.steam/steam`, `~/.local/share/Steam`, Flatpak |
-| Epic Games | launcher Epic, ou Heroic / Legendary | Heroic (natif ou Flatpak), Legendary |
+| Epic Games | launcher Epic (ancien ou nouveau), ou Heroic / Legendary | nouveau launcher Epic (natif ou Flatpak), Heroic (natif ou Flatpak), Legendary |
 | Dossiers de jeux | à ajouter dans **Paramètres › Dossiers de jeux** | idem |
 | ROM | à ajouter dans **Émulateurs › Bibliothèques de ROM** | idem |
 

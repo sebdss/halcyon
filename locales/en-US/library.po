@@ -644,24 +644,28 @@ msgstr "unexpected content type “{other}”"
 msgid "image vide"
 msgstr "empty image"
 
-#: crates/halcyon-integrations/src/epic.rs:148
+#: crates/halcyon-integrations/src/epic.rs:157
 msgid "ni le launcher Epic Games, ni Heroic, ni Legendary n'ont été trouvés"
 msgstr "neither the Epic Games launcher, Heroic nor Legendary was found"
 
-#: crates/halcyon-integrations/src/epic.rs:152
+#: crates/halcyon-integrations/src/epic.rs:161
+msgid "Epic Games : lecture du nouveau launcher…"
+msgstr "Epic Games: reading the new launcher…"
+
+#: crates/halcyon-integrations/src/epic.rs:168
 msgid "Epic Games : lecture de Heroic…"
 msgstr "Epic Games: reading Heroic…"
 
-#: crates/halcyon-integrations/src/epic.rs:152
+#: crates/halcyon-integrations/src/epic.rs:168
 msgid "Epic Games : lecture de Legendary…"
 msgstr "Epic Games: reading Legendary…"
 
-#: crates/halcyon-integrations/src/epic.rs:163
+#: crates/halcyon-integrations/src/epic.rs:180
 #, placeholders
 msgid "{p} ne contient aucun manifeste Epic : dossier détecté automatiquement utilisé ({dir})"
 msgstr "{p} contains no Epic manifest: using the automatically detected folder ({dir})"
 
-#: crates/halcyon-integrations/src/epic.rs:165
+#: crates/halcyon-integrations/src/epic.rs:182
 msgid "Epic Games : lecture des manifestes…"
 msgstr "Epic Games: reading manifests…"
 
