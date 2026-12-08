@@ -206,7 +206,7 @@ export global Spaces {
         if (p == Page.home) { return 0; }
         if (p == Page.library || p == Page.game || p == Page.collections) { return 1; }
         if (p == Page.minecraft) { return 2; }
-        if (p == Page.assistant || p == Page.achievements || p == Page.stats || p == Page.recap || p == Page.journal) { return 3; }
+        if (p == Page.assistant || p == Page.achievements || p == Page.stats || p == Page.sessions || p == Page.recap || p == Page.journal) { return 3; }
         if (p == Page.performance || p == Page.appearance || p == Page.settings) { return 5; }
         return 4;
     }
@@ -363,6 +363,7 @@ export component SpaceBar inherits Rectangle {
             horizontal-stretch: 1;
             if Spaces.current == 3 && AppUi.nav.assistant: SpaceTab { text: @tr("Que jouer ?"); active: Nav.page == Page.assistant; clicked => { Nav.go(Page.assistant); } }
             if Spaces.current == 3 && AppUi.nav.achievements: SpaceTab { text: @tr("Succès"); active: Nav.page == Page.achievements; count: AchUi.unlocked > 0 ? AchUi.unlocked : ""; clicked => { Nav.go(Page.achievements); } }
+            if Spaces.current == 3: SpaceTab { text: @tr("Sessions"); active: Nav.page == Page.sessions; clicked => { Nav.go(Page.sessions); } }
             if Spaces.current == 3 && AppUi.nav.stats: SpaceTab { text: @tr("Statistiques"); active: Nav.page == Page.stats; clicked => { Nav.go(Page.stats); } }
             if Spaces.current == 3 && AppUi.nav.stats: SpaceTab { text: @tr("Récap"); active: Nav.page == Page.recap; clicked => { Nav.go(Page.recap); } }
             if Spaces.current == 3 && AppUi.nav.journal: SpaceTab { text: @tr("Journal"); active: Nav.page == Page.journal; clicked => { Nav.go(Page.journal); } }

@@ -23,6 +23,8 @@ fn page_from_name(name: &str) -> Option<Page> {
         "emulators" => Page::Emulators,
         "minecraft" => Page::Minecraft,
         "performance" => Page::Performance,
+        "sessions" => Page::Sessions,
+        "stats" => Page::Stats,
         "downloads" => Page::Downloads,
         _ => return None,
     })

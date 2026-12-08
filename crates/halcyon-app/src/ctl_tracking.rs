@@ -5,7 +5,7 @@ use crate::controller::Controller;
 use crate::ctl_bigpicture::local_offset_secs;
 use crate::models::card_for;
 use crate::{
-    ActivityRow, AppUi, BarItem, DetailUi, JournalUi, LibraryUi, Nav, Page, RuleRow, SessionRow, SmartRow, SmartUi, StatsUi,
+    ActivityRow, AppUi, BarItem, CompareRow, HeatCell, DetailUi, JournalUi, LibraryUi, Nav, Page, RuleRow, SessionRow, SmartRow, SmartUi, StatsUi,
     TopGame, UpdateRow, UpdatesUi, VersionRow,
 };
 use halcyon_core::rules::{ParamKind, Rule, RuleSet, KINDS};
@@ -229,6 +229,8 @@ impl Controller {
         ui.set_weeks(ModelRc::new(VecModel::from(bars(&weeks, short_duration))));
         ui.set_months(ModelRc::new(VecModel::from(bars(&stats::monthly(items(), now, tz, 12), short_duration))));
         ui.set_streak(stats::streak(sessions.iter().map(|s| s.started_at), now, tz) as i32);
+        ui.set_years(ModelRc::new(VecModel::from(bars(&stats::yearly(items(), now, tz, 5), short_duration))));
+        self.publish_heat_and_compare(&sessions, now, tz);
         let count = |n: u64| if n == 0 { String::new() } else { n.to_string() };
         ui.set_unlocks(ModelRc::new(VecModel::from(bars(&stats::monthly(unlocks.iter().map(|&t| (t, 1)), now, tz, 12), count))));
         let completions = games.iter().filter_map(|g| g.completed_at).map(|t| (t, 1));
@@ -290,6 +292,92 @@ impl Controller {
             })
             .collect();
         ui.set_recent(ModelRc::new(VecModel::from(recent)));
+    }
+
+    /// Carte de chaleur (26 semaines) et comparaison de périodes glissantes (1.5).
+    fn publish_heat_and_compare(&self, sessions: &[halcyon_storage::Session], now: i64, tz: i64) {
+        use halcyon_core::session::{change, Change, PeriodTotals, SessionSpan};
+        let Some(app) = self.app() else { return };
+        let ui = app.global::<StatsUi>();
+        const WEEKS: usize = 26;
+
+        let grid = stats::heat_grid(now, tz, WEEKS);
+        let first = grid.first().map(|g| g.2).unwrap_or(0);
+        let mut per_day: std::collections::HashMap<i64, u64> = std::collections::HashMap::new();
+        for s in sessions {
+            let d = stats::day_of(s.started_at, tz);
+            if d >= first {
+                *per_day.entry(d).or_default() += s.duration_secs;
+            }
+        }
+        let max = per_day.values().copied().max().unwrap_or(0).max(1);
+        let heat: Vec<HeatCell> = grid
+            .iter()
+            .map(|&(col, row, day)| {
+                let secs = per_day.get(&day).copied().unwrap_or(0);
+                let date = util::format_date(day * 86_400);
+                HeatCell {
+                    col: col as i32,
+                    row: row as i32,
+                    level: secs as f32 / max as f32,
+                    tip: if secs == 0 {
+                        tr!("{date} : aucune session", date = date)
+                    } else {
+                        tr!("{date} : {duration}", date = date, duration = util::format_playtime(secs))
+                    }
+                    .into(),
+                }
+            })
+            .collect();
+        let total: u64 = per_day.values().sum();
+        let days = per_day.values().filter(|v| **v > 0).count();
+        ui.set_heat_cols(grid.last().map(|g| g.0 as i32 + 1).unwrap_or(0));
+        ui.set_heat(ModelRc::new(VecModel::from(heat)));
+        ui.set_heat_total(
+            trn!(days, "{total} sur {n} jour joué en 26 semaines — survolez une case pour le détail", "{total} sur {n} jours joués en 26 semaines — survolez une case pour le détail", total = util::format_playtime(total)).into(),
+        );
+
+        let span: i64 = match ui.get_compare_kind() {
+            0 => 7,
+            2 => 365,
+            _ => 30,
+        } * 86_400;
+        let spans: Vec<SessionSpan> =
+            sessions.iter().map(|s| SessionSpan { game_id: s.game_id, started_at: s.started_at, duration_secs: s.duration_secs }).collect();
+        let cur = PeriodTotals::of(&spans, now - span, now + 1);
+        let prev = PeriodTotals::of(&spans, now - 2 * span, now - span);
+        let fmt_change = |c: Change| -> (String, i32) {
+            match c {
+                Change::NoReference => ("—".into(), 0),
+                Change::Same => (tr!("stable"), 0),
+                Change::Percent(p) if p.abs() < 1.0 => (tr!("stable"), 0),
+                Change::Percent(p) => {
+                    let v = halcyon_i18n::number(p.abs().round() as u64);
+                    if p > 0.0 { (tr!("+{v} %", v = v), 1) } else { (tr!("−{v} %", v = v), -1) }
+                }
+            }
+        };
+        let dur = |v: u64| if v == 0 { "—".to_string() } else { util::format_playtime(v) };
+        let row = |label: String, a: String, b: String, c: Change| {
+            let (change, tone) = fmt_change(c);
+            CompareRow { label: label.into(), current: a.into(), previous: b.into(), change: change.into(), tone }
+        };
+        let lib = self.lib.borrow();
+        let top = |t: &PeriodTotals| t.top_game.and_then(|(id, _)| lib.get(id)).map(|g| g.name.clone()).unwrap_or_else(|| "—".into());
+        let rows = vec![
+            row(tr!("Temps de jeu"), dur(cur.total_secs), dur(prev.total_secs), change(cur.total_secs, prev.total_secs)),
+            row(tr!("Sessions"), cur.sessions.to_string(), prev.sessions.to_string(), change(cur.sessions as u64, prev.sessions as u64)),
+            row(
+                tr!("Durée moyenne"),
+                dur(cur.average_secs().unwrap_or(0)),
+                dur(prev.average_secs().unwrap_or(0)),
+                change(cur.average_secs().unwrap_or(0), prev.average_secs().unwrap_or(0)),
+            ),
+            row(tr!("Plus longue session"), dur(cur.longest_secs), dur(prev.longest_secs), change(cur.longest_secs, prev.longest_secs)),
+            row(tr!("Jeux joués"), cur.games.to_string(), prev.games.to_string(), change(cur.games as u64, prev.games as u64)),
+            CompareRow { label: tr!("Jeu le plus joué").into(), current: top(&cur).into(), previous: top(&prev).into(), change: "".into(), tone: 0 },
+        ];
+        ui.set_compare(ModelRc::new(VecModel::from(rows)));
     }
 
     // ------------------------------------------------------------------ journal

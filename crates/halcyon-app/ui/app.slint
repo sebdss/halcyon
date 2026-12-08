@@ -39,6 +39,7 @@ import { SmartDialog } from "pages/smart.slint";
 import { SavesPage } from "pages/saves.slint";
 import { AppearancePage } from "pages/appearance.slint";
 import { PerformancePage } from "pages/performance.slint";
+import { SessionsPage } from "pages/sessions.slint";
 import { DownloadsPage } from "pages/downloads.slint";
 import { AssistantPage } from "pages/assistant.slint";
 import { CollectionsPage, CollectionPicker, CreateCollectionDialog } from "pages/collections.slint";
@@ -57,6 +58,7 @@ export {
 export { MenuEntry, CaptureItem, NewsRow } from "types.slint";
 export { DownloadsUi } from "downloads_state.slint";
 export { HusUi } from "hus_state.slint";
+export { SessionsUi, SessionItem, SessionFigure } from "sessions_state.slint";
 export { PerfUi, PerfGpuRow, PerfDiskRow, PerfAppRow, PerfRecoRow, PerfSessionRow } from "perf_state.slint";
 export { CollUi, CollRow, CollGame, SeriesRow } from "collections_state.slint";
 export { ShelfUi, ShelfBox, MuseumUi, MuseumRow } from "console_state.slint";
@@ -66,6 +68,7 @@ export {
     Nav, Page, Actions, LibraryUi, HomeUi, DetailUi, SettingsUi, AppUi, AchUi, EmuUi, McUi, BpUi, StatsUi, JournalUi,
     UpdatesUi, SmartUi, SavesUi, ThemeUi, AssistUi, QuickUi, SystemUi, CommandUi, GameMenu, RecapUi, LaunchUi, StorageUi
 }
+export { HeatCell, CompareRow } from "state.slint";
 export { StoryPage, WorkshopRow, StorageDisk, StorageGame, ReqRow } from "types.slint";
 
 /// Menu contextuel d'un jeu : superposition (pas de fenêtre surgissante) pour rester
@@ -661,6 +664,7 @@ export component AppWindow inherits Window {
                     if Nav.page == Page.emulators: EmulatorsPage { }
                     if Nav.page == Page.minecraft: MinecraftPage { }
                     if Nav.page == Page.stats: StatsPage { }
+                    if Nav.page == Page.sessions: SessionsPage { }
                     if Nav.page == Page.journal: JournalPage { }
                     if Nav.page == Page.recap: RecapPage { }
                     if Nav.page == Page.storage: StoragePage { }

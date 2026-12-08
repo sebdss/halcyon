@@ -1,0 +1,194 @@
+// Sessions (1.5) : historique des parties, bilan et notes de chaque session.
+//
+// Composition « Berge » : liste ouverte à gauche (rangées à filet, perche sur la sélection),
+// bilan dans une colonne de lecture à droite. Seules les mesures réellement faites
+// apparaissent ; sinon la raison est donnée.
+
+import { ListView, ScrollView } from "std-widgets.slint";
+import { Theme, Icons } from "../theme.slint";
+import { Actions } from "../state.slint";
+import { SessionsUi } from "../sessions_state.slint";
+import { Segmented, TextField, TextArea, PrimaryButton, SecondaryButton, Rubric, Notice, GameCover, ListItem } from "../components.slint";
+
+component SessionLine inherits ListItem {
+    in property <string> game;
+    in property <string> date;
+    in property <string> duration;
+    in property <bool> measured;
+    in property <bool> has-notes;
+    callback clicked;
+    height: 52px;
+    background: ta.has-hover && !root.active ? Theme.surface : transparent;
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 10px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text { text: root.game; color: Theme.text; font-size: Theme.t-small; font-weight: root.active ? 600 : 500; overflow: elide; }
+            Text { text: root.date; color: Theme.text-dim; font-size: Theme.t-caption; overflow: elide; }
+        }
+        if root.has-notes: Text { text: @tr("note"); color: Theme.text-dim; font-size: Theme.t-caption; vertical-alignment: center; }
+        if root.measured: Text { text: @tr("mesurée"); color: Theme.accent; font-size: Theme.t-caption; vertical-alignment: center; }
+        Text { text: root.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; min-width: 70px; horizontal-alignment: right; }
+    }
+}
+
+component Detail inherits VerticalLayout {
+    in-out property <string> notes: SessionsUi.sel-notes;
+    // Le champ est lié dans les deux sens : on le recharge quand la session change.
+    property <int> key: SessionsUi.sel-id;
+    changed key => { root.notes = SessionsUi.sel-notes; }
+    spacing: 28px;
+    alignment: start;
+
+    HorizontalLayout {
+        spacing: 18px;
+        GameCover {
+            width: 72px;
+            height: 108px;
+            source: SessionsUi.sel-card.cover;
+            has-image: SessionsUi.sel-card.has-cover;
+            color-a: SessionsUi.sel-card.color-a;
+            color-b: SessionsUi.sel-card.color-b;
+            initials: SessionsUi.sel-card.initials;
+            title: SessionsUi.sel-game;
+            show-title: false;
+            corner: 3px;
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+            Text { text: SessionsUi.sel-duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-display; font-weight: 800; }
+            Text { text: SessionsUi.sel-game; color: Theme.text; font-size: Theme.t-body; font-weight: 600; overflow: elide; }
+            Text { text: SessionsUi.sel-date; color: Theme.text-muted; font-size: Theme.t-small; }
+            HorizontalLayout {
+                alignment: start;
+                SecondaryButton { text: @tr("Ouvrir la fiche"); clicked => { Actions.open-game(SessionsUi.sel-game-id); } }
+            }
+        }
+    }
+
+    Rubric {
+        title: @tr("Performances");
+        note: SessionsUi.figures.length > 0 ? @tr("comparées à vos parties précédentes de ce jeu") : "";
+        if SessionsUi.figures.length == 0: Text { text: SessionsUi.perf-note; color: Theme.text-dim; font-size: Theme.t-small; wrap: word-wrap; }
+        if SessionsUi.figures.length > 0: VerticalLayout {
+        for f in SessionsUi.figures: Rectangle {
+            height: 40px;
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+            HorizontalLayout {
+                spacing: 12px;
+                Text { text: f.label; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text {
+                    text: f.delta;
+                    color: f.tone > 0 ? Theme.success : f.tone < 0 ? Theme.warm : Theme.text-dim;
+                    font-size: Theme.t-caption;
+                    vertical-alignment: center;
+                }
+                Text { text: f.value; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; min-width: 80px; horizontal-alignment: right; }
+            }
+        }
+        }
+    }
+
+    Rubric {
+        title: @tr("Notes");
+        TextArea { text <=> root.notes; height: 120px; }
+        HorizontalLayout {
+            alignment: start;
+            PrimaryButton {
+                text: @tr("Enregistrer la note");
+                enabled: root.notes != SessionsUi.sel-notes;
+                clicked => { SessionsUi.save-notes(SessionsUi.sel-id, root.notes); }
+            }
+        }
+    }
+}
+
+export component SessionsPage inherits Rectangle {
+    VerticalLayout {
+        padding: Theme.page-padding;
+        padding-top: 32px;
+        spacing: 22px;
+
+        HorizontalLayout {
+            spacing: 16px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 6px;
+                Text { text: @tr("Sessions"); color: Theme.text; font-family: Theme.display; font-size: Theme.t-display; font-weight: 800; }
+                Text { text: SessionsUi.summary; color: Theme.text-muted; font-size: Theme.t-small; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Segmented {
+                    items: [@tr("7 jours"), @tr("30 jours"), @tr("12 mois"), @tr("Tout")];
+                    selected <=> SessionsUi.period;
+                    activated => { SessionsUi.filter-changed(); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                TextField {
+                    width: 220px;
+                    placeholder: @tr("Filtrer par jeu");
+                    has-icon: true;
+                    icon: Icons.search;
+                    text <=> SessionsUi.search;
+                    edited => { SessionsUi.filter-changed(); }
+                }
+            }
+        }
+
+        if SessionsUi.empty: Notice {
+            text: @tr("Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé.");
+        }
+
+        if !SessionsUi.empty: HorizontalLayout {
+            spacing: Theme.s6;
+            vertical-stretch: 1;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                min-width: 320px;
+                Rectangle { height: 1px; background: Theme.border-strong; }
+                if SessionsUi.items.length == 0: Text {
+                    text: @tr("Aucune session pour ce filtre.");
+                    color: Theme.text-dim;
+                    font-size: Theme.t-small;
+                    vertical-alignment: top;
+                }
+                if SessionsUi.items.length > 0: ListView {
+                    vertical-stretch: 1;
+                    for s in SessionsUi.items: SessionLine {
+                        game: s.game;
+                        date: s.date;
+                        duration: s.duration;
+                        measured: s.measured;
+                        has-notes: s.has-notes;
+                        active: SessionsUi.has-selection && SessionsUi.sel-id == s.id;
+                        clicked => { SessionsUi.select(s.id); }
+                    }
+                }
+            }
+            Rectangle {
+                width: min(460px, max(340px, parent.width * 0.42));
+                if !SessionsUi.has-selection: Text {
+                    y: 0;
+                    text: @tr("Choisissez une session pour voir son bilan.");
+                    color: Theme.text-dim;
+                    font-size: Theme.t-small;
+                }
+                if SessionsUi.has-selection: ScrollView {
+                    width: parent.width;
+                    height: parent.height;
+                    content-height: detail.preferred-height + 24px;
+                    detail := Detail { width: parent.width - 14px; }
+                }
+            }
+        }
+    }
+}

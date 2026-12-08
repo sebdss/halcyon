@@ -1192,101 +1192,101 @@ msgstr ""
 msgid "Session terminée (durée non mesurée)"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:459
+#: crates/halcyon-app/src/ctl_profiles.rs:464
 msgid "Profil de manette actif"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:469
+#: crates/halcyon-app/src/ctl_profiles.rs:474
 msgid "émulateur (options transmises avant la ROM)"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:515
+#: crates/halcyon-app/src/ctl_profiles.rs:520
 #, placeholders
 msgid "Programme introuvable : {path}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:545
+#: crates/halcyon-app/src/ctl_profiles.rs:550
 msgid "Limite d'images : nombre entre 10 et 1000 attendu"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:591 crates/halcyon-app/src/ctl_profiles.rs:597
+#: crates/halcyon-app/src/ctl_profiles.rs:596 crates/halcyon-app/src/ctl_profiles.rs:602
 #, placeholders
 msgid "Profil « {name} » enregistré"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:607
+#: crates/halcyon-app/src/ctl_profiles.rs:612
 msgid "Supprimer le profil ?"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:608
+#: crates/halcyon-app/src/ctl_profiles.rs:613
 #, placeholders
 msgid "Le profil « {name} » sera supprimé. Le jeu et ses fichiers ne sont pas touchés."
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:618
+#: crates/halcyon-app/src/ctl_profiles.rs:623
 #, placeholders
 msgid "Profil « {name} » supprimé"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:630
+#: crates/halcyon-app/src/ctl_profiles.rs:635
 #, placeholders
 msgid "application des mods : {e}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:641
+#: crates/halcyon-app/src/ctl_profiles.rs:646
 #, placeholders
 msgid "commande avant le lancement : {e}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:664 crates/halcyon-app/src/ctl_profiles.rs:667
+#: crates/halcyon-app/src/ctl_profiles.rs:669 crates/halcyon-app/src/ctl_profiles.rs:672
 msgid "Résolution : format attendu 1920x1080"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:674
+#: crates/halcyon-app/src/ctl_profiles.rs:679
 #, placeholders
 msgid "Variable invalide (NOM=valeur attendu) : {line}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:677
+#: crates/halcyon-app/src/ctl_profiles.rs:682
 #, placeholders
 msgid "Nom de variable invalide : {k}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:695
+#: crates/halcyon-app/src/ctl_profiles.rs:700
 #, placeholders
 msgid "{f} i/s max"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:701
+#: crates/halcyon-app/src/ctl_profiles.rs:706
 #, placeholders
 msgid "priorité {v}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:707
+#: crates/halcyon-app/src/ctl_profiles.rs:712
 #, placeholders
 msgid "{n} programme associé"
 msgid_plural "{n} programmes associés"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:713
+#: crates/halcyon-app/src/ctl_profiles.rs:718
 #, placeholders
 msgid "{n} variable"
 msgid_plural "{n} variables"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:716
+#: crates/halcyon-app/src/ctl_profiles.rs:721
 #, placeholders
 msgid "mods « {name} »"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:719
+#: crates/halcyon-app/src/ctl_profiles.rs:724
 #, placeholders
 msgid "manette « {name} »"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_profiles.rs:724
+#: crates/halcyon-app/src/ctl_profiles.rs:729
 msgid "Paramètres du jeu"
 msgstr ""
 
@@ -1321,87 +1321,130 @@ msgid_plural "Plateformes : {platform} · suivi local Halcyon : {local} · {n} c
 msgstr[0] ""
 msgstr[1] ""
 
+#: crates/halcyon-app/src/ctl_tracking.rs:324
+#, placeholders
+msgid "{date} : aucune session"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_tracking.rs:326
+#, placeholders
+msgid "{date} : {duration}"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_tracking.rs:337
+#, placeholders
+msgid "{total} sur {n} jour joué en 26 semaines — survolez une case pour le détail"
+msgid_plural "{total} sur {n} jours joués en 26 semaines — survolez une case pour le détail"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/halcyon-app/src/ctl_tracking.rs:352 crates/halcyon-app/src/ctl_tracking.rs:353
+msgid "stable"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_tracking.rs:356
+#, placeholders
+msgid "+{v} %"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_tracking.rs:356
+#, placeholders
+msgid "−{v} %"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_tracking.rs:371
+msgid "Durée moyenne"
+msgstr ""
+
 #: crates/halcyon-app/src/ctl_tracking.rs:377
+msgid "Jeux joués"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_tracking.rs:378
+msgid "Jeu le plus joué"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_tracking.rs:465
 #, placeholders
 msgid "{downloaded} sur {total}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:382
+#: crates/halcyon-app/src/ctl_tracking.rs:470
 #, placeholders
 msgid "Version installée : {v}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:413
+#: crates/halcyon-app/src/ctl_tracking.rs:501
 #, placeholders
 msgid "Client introuvable : {e}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:416
+#: crates/halcyon-app/src/ctl_tracking.rs:504
 msgid "Ce client ne propose pas de page de téléchargements"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:436
+#: crates/halcyon-app/src/ctl_tracking.rs:524
 #, placeholders
 msgid "{names} et {n} autre"
 msgid_plural "{names} et {n} autres"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:438
+#: crates/halcyon-app/src/ctl_tracking.rs:526
 #, placeholders
 msgid "{list} mises à jour disponibles"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:592
+#: crates/halcyon-app/src/ctl_tracking.rs:680
 #, placeholders
 msgid "Règle {v} : valeur manquante ou invalide"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:596
+#: crates/halcyon-app/src/ctl_tracking.rs:684
 msgid "Ajoutez au moins une règle"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:708
+#: crates/halcyon-app/src/ctl_tracking.rs:796
 #, placeholders
 msgid "Collection intelligente « {name} » enregistrée"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:709
+#: crates/halcyon-app/src/ctl_tracking.rs:797
 #, placeholders
 msgid "Collection « {name} » enregistrée"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:721
+#: crates/halcyon-app/src/ctl_tracking.rs:809
 msgid "Supprimer la collection intelligente ?"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:722
+#: crates/halcyon-app/src/ctl_tracking.rs:810
 #, placeholders
 msgid "« {name} » sera supprimée. Aucun jeu n'est retiré de la bibliothèque."
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:765
+#: crates/halcyon-app/src/ctl_tracking.rs:853
 msgid "Ouvrir Steam"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:766
+#: crates/halcyon-app/src/ctl_tracking.rs:854
 msgid "Ouvrir Heroic"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:767
+#: crates/halcyon-app/src/ctl_tracking.rs:855
 msgid "Ouvrir Epic Games"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:768
+#: crates/halcyon-app/src/ctl_tracking.rs:856
 msgid "Client indisponible"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:784
+#: crates/halcyon-app/src/ctl_tracking.rs:872
 #, placeholders
 msgid "Lecture des sessions impossible : {e}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_tracking.rs:796
+#: crates/halcyon-app/src/ctl_tracking.rs:884
 #, placeholders
 msgid "Statistiques exportées : {path}"
 msgstr ""

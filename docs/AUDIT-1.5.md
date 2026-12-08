@@ -105,6 +105,8 @@ Après chaque phase : `cargo test --workspace`, clippy, build release, contrôle
 | 1 — Audit | ✅ | ce document |
 | 2 — Fondations | ✅ | schéma **v8** ; `storage::sessions` (sessions détaillées, notes, lien session ↔ performances dans les deux ordres d'écriture, historique des mods) ; `core::session` (totaux de période, comparaison, bilan par rapport aux parties précédentes) ; `stats::daily` ; `integrations::sensors` (hwmon, NVML, réseau) ; `Settings::monitoring` (interrupteur général, intervalles, mode économie) appliqué aux fils de mesure ; capteurs enregistrés dans le résumé de chaque partie |
 
+| 3 — Stats + Sessions | ✅ | page **Sessions** (`ctl_sessions.rs`, `sessions_state.slint`, `pages/sessions.slint`) ; statistiques : carte de chaleur (`stats::heat_grid`), comparaison glissante (`session::PeriodTotals`), par année (`stats::yearly`), survol des barres ; textes traduits dans les six langues ; vérifié à l'écran (Xvfb, bibliothèque de démonstration) |
+
 Limite de l'environnement de développement : la compilation des **tests** de `halcyon-app`
-dépasse la mémoire disponible (7 Go) ; ce crate est vérifié par `cargo check` localement et
-testé par la CI (Windows et Linux) à chaque envoi.
+dépasse la mémoire disponible (7 Go) ; ce crate est vérifié par `cargo check` et `cargo clippy` localement (le binaire se construit
+avec 8 Go d'échange), et ses tests passent par la CI (Windows et Linux) à chaque envoi.

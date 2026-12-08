@@ -31,12 +31,13 @@ const NAV_PAGES: [Page; 9] =
     [Page::Home, Page::Library, Page::Assistant, Page::Achievements, Page::Stats, Page::Journal, Page::Updates, Page::Saves, Page::Settings];
 
 /// Pages proposées par le lancement rapide (libellé, mots-clés, page).
-const QUICK_PAGES: [(&str, &str, Page); 16] = [
+const QUICK_PAGES: [(&str, &str, Page); 17] = [
     (tr_noop!("Accueil"), trc_noop!("keywords", "home debut"), Page::Home),
     (tr_noop!("Bibliothèque"), trc_noop!("keywords", "jeux library"), Page::Library),
     (tr_noop!("Que jouer ?"), trc_noop!("keywords", "assistant suggestions recommandations"), Page::Assistant),
     (tr_noop!("Succès"), trc_noop!("keywords", "achievements trophees"), Page::Achievements),
     (tr_noop!("Statistiques"), trc_noop!("keywords", "stats temps graphiques"), Page::Stats),
+    (tr_noop!("Sessions"), trc_noop!("keywords", "parties historique bilan notes duree"), Page::Sessions),
     (tr_noop!("Journal"), trc_noop!("keywords", "activite historique"), Page::Journal),
     (tr_noop!("Mises à jour"), trc_noop!("keywords", "updates telechargements"), Page::Updates),
     (tr_noop!("Sauvegardes"), trc_noop!("keywords", "saves backup"), Page::Saves),

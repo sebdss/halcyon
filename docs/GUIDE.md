@@ -460,6 +460,19 @@ mettent à jour seules et apparaissent dans le filtre *Collections*.
 - **Statistiques** : temps par semaine et par mois, jeux les plus joués, répartition par
   source, succès débloqués, jeux terminés et sessions récentes. Chaque chiffre indique sa
   provenance : données des plateformes, sessions suivies par Halcyon ou corrections manuelles.
+- **Statistiques (1.5)** : **activité quotidienne** sur 26 semaines (une case par jour, plus
+  foncée quand vous avez joué plus longtemps ; survolez une case pour la date et la durée),
+  **Comparer** (7 jours, 30 jours ou 12 mois glissants face à la période d'avant : temps de
+  jeu, sessions, durée moyenne, plus longue session, jeux joués, jeu le plus joué) et temps
+  **par année**. Survolez une barre pour lire sa valeur.
+- **Sessions (1.5)** : *Activité › Sessions* liste vos parties (7 jours, 30 jours, 12 mois ou
+  tout ; filtre par nom de jeu). Le bilan d'une session donne sa durée et, si l'historique
+  des performances était actif, les mesures de la partie : FPS (si un journal MangoHud ou
+  PresentMon a été lu), charge et température du processeur et de la carte graphique,
+  mémoire, puissance, réseau. Chaque mesure est comparée à la moyenne de vos parties
+  précédentes du même jeu. Une mesure que votre machine ne fournit pas n'apparaît pas. Chaque
+  session a ses propres **notes**. À la fin d'une partie, la notification du centre de
+  commandes ouvre directement les Sessions.
 - **Journal** : lancements, sessions, succès, ajouts, installations, mises à jour,
   sauvegardes, mods, profils et synchronisations. Il est filtrable par catégorie
   et consultable par recherche.

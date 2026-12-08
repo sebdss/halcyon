@@ -15,6 +15,16 @@
 - **Surveillance réglable** : interrupteur général (aucune mesure, même page Performances
   ouverte), intervalles de la page et des parties, mode économie de ressources.
 - **Historique des mods** : chaque opération est conservée par jeu (500 au plus).
+### Sessions et statistiques (phase 3)
+
+- **Nouvelle page Activité › Sessions** : historique filtrable (période, nom du jeu), bilan de
+  chaque partie (durée, mesures comparées à vos parties précédentes du même jeu), notes par
+  session. La notification de fin de partie y mène.
+- **Statistiques** : carte de chaleur de l'activité quotidienne (26 semaines, détail au
+  survol), comparaison de périodes glissantes (7 jours, 30 jours, 12 mois), temps par année,
+  valeur des barres au survol.
+- Outil de démonstration (`tools/make_demo_fixture.py`) : police corrigée.
+
 - Base de données **v8** : colonnes et table ajoutées seulement, aucune donnée réécrite ;
   une base v8 reste lisible par la 1.0.x.
 

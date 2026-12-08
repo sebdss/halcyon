@@ -1299,9 +1299,10 @@ export component BarChart inherits HorizontalLayout {
     spacing: 6px;
     for m in root.items: VerticalLayout {
         spacing: 6px;
+        // Survol (1.5) : la barre s'éclaire et sa valeur passe au premier plan.
         if root.show-values: Text {
-            text: m.ratio > 0 ? m.value : "";
-            color: Theme.text-muted;
+            text: m.ratio > 0 || bta.has-hover ? m.value : "";
+            color: bta.has-hover ? Theme.text : Theme.text-muted;
             font-size: Theme.t-overline - 1px;
             horizontal-alignment: center;
             overflow: elide;
@@ -1312,9 +1313,10 @@ export component BarChart inherits HorizontalLayout {
                 y: parent.height - self.height;
                 height: m.ratio > 0 ? max(3px, parent.height * m.ratio) : 1px;
                 border-radius: 1px;
-                background: m.ratio > 0 ? root.bar-color : Theme.border-strong;
+                background: m.ratio > 0 ? (bta.has-hover ? root.bar-color.brighter(0.25) : root.bar-color) : Theme.border-strong;
                 animate height { duration: Theme.slow; easing: ease-out; }
             }
+            bta := TouchArea { }
         }
         Text { text: m.label; color: Theme.text-dim; font-size: Theme.t-overline - 1px; horizontal-alignment: center; overflow: elide; }
     }

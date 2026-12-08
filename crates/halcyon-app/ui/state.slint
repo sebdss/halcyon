@@ -24,7 +24,7 @@ export struct NavVisibility {
 
 export enum Page {
     home, library, game, achievements, emulators, settings, stats, journal, updates, saves, assistant,
-    appearance, minecraft, performance, downloads, recap, storage, collections
+    appearance, minecraft, performance, downloads, recap, storage, collections, sessions
 }
 
 export global Nav {
@@ -305,7 +305,35 @@ export global SavesUi {
     callback sync();
 }
 
+/// Case de la carte de chaleur (1.5) : colonne = semaine, ligne = jour (lundi = 0).
+export struct HeatCell {
+    col: int,
+    row: int,
+    /// 0–1 (0 = aucune session ce jour-là).
+    level: float,
+    tip: string,
+}
+
+/// Ligne de comparaison entre deux périodes (1.5).
+export struct CompareRow {
+    label: string,
+    current: string,
+    previous: string,
+    change: string,
+    /// 1 : hausse, -1 : baisse, 0 : stable ou sans référence.
+    tone: int,
+}
+
 export global StatsUi {
+    /// Carte de chaleur : 26 semaines (1.5).
+    in property <[HeatCell]> heat;
+    in property <int> heat-cols;
+    in property <string> heat-total;
+    /// Comparaison : 0 = 7 jours, 1 = 30 jours, 2 = 12 mois (périodes glissantes).
+    in-out property <int> compare-kind: 1;
+    in property <[CompareRow]> compare;
+    callback compare-changed();
+    in property <[BarItem]> years;
     /// Export des statistiques : « csv-games », « csv-sessions » ou « json » (1.0.0).
     callback export(string);
     in property <string> total;

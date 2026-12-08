@@ -1,0 +1,51 @@
+// Sessions de jeu (1.5) : données publiées par `src/ctl_sessions.rs`.
+
+import { GameCard } from "types.slint";
+
+export struct SessionItem {
+    id: int,
+    game-id: int,
+    game: string,
+    date: string,
+    duration: string,
+    /// Un résumé de performances est relié à la session.
+    measured: bool,
+    has-notes: bool,
+}
+
+/// Ligne du bilan : mesure, valeur, écart à l'habitude du jeu.
+export struct SessionFigure {
+    label: string,
+    value: string,
+    /// « +12 % par rapport à vos parties précédentes », vide sans référence.
+    delta: string,
+    /// 1 : meilleur que d'habitude, -1 : moins bon, 0 : neutre.
+    tone: int,
+}
+
+export global SessionsUi {
+    in property <[SessionItem]> items;
+    /// « 42 sessions · 31 h » pour le filtre courant.
+    in property <string> summary;
+    /// Aucune session du tout (et non seulement pour ce filtre).
+    in property <bool> empty;
+    /// Filtre de période : 0 = 7 jours, 1 = 30 jours, 2 = 12 mois, 3 = tout.
+    in-out property <int> period: 1;
+    in-out property <string> search;
+
+    in property <bool> has-selection;
+    in property <int> sel-id;
+    in property <int> sel-game-id;
+    in property <GameCard> sel-card;
+    in property <string> sel-game;
+    in property <string> sel-date;
+    in property <string> sel-duration;
+    in property <string> sel-notes;
+    in property <[SessionFigure]> figures;
+    /// Pourquoi il n'y a pas de mesures pour cette session (vide si mesurée).
+    in property <string> perf-note;
+
+    callback filter-changed();
+    callback select(int);
+    callback save-notes(int, string);
+}
