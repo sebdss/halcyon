@@ -16,6 +16,16 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::sync::atomic::AtomicBool;
 
+    /// Sous Windows, l'installation écrit dans le vrai registre (`HKCU`), commun à tous les
+    /// tests, et la détection le relit : lancés en parallèle, un test voyait l'installation
+    /// interrompue d'un autre. Les tests passent donc un par un. Le verrou est pris en premier
+    /// et rendu en dernier : les dossiers temporaires ont disparu avant le test suivant.
+    static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn serial() -> std::sync::MutexGuard<'static, ()> {
+        SERIAL.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     fn manifest(version: &str) -> Manifest {
         Manifest {
             product: "Halcyon".into(),
@@ -71,6 +81,7 @@ mod tests {
 
     #[test]
     fn payload_round_trip_and_stub() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let setup = build(t.path(), "0.4.1", &[("docs/GUIDE.md", "guide")]);
         let p = Payload::from_exe(&setup).unwrap().unwrap();
@@ -87,6 +98,7 @@ mod tests {
 
     #[test]
     fn rejects_unsafe_paths() {
+        let _serial = serial();
         use crate::payload::safe_relative;
         assert!(safe_relative("../etc/passwd").is_none());
         assert!(safe_relative("/etc/passwd").is_none());
@@ -97,6 +109,7 @@ mod tests {
 
     #[test]
     fn fresh_install_then_detect() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         assert_eq!(detect(&env), Found::Nothing);
@@ -125,6 +138,7 @@ mod tests {
 
     #[test]
     fn update_keeps_user_files_and_drops_obsolete_ones() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         let v1 = build(t.path(), "0.4.0", &[("old.txt", "ancien"), ("docs/GUIDE.md", "v1")]);
@@ -147,6 +161,7 @@ mod tests {
 
     #[test]
     fn repair_rewrites_only_damaged_files() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         let setup = build(t.path(), "0.4.1", &[("a.txt", "AAAA"), ("b.txt", "BBBB"), ("c.txt", "CCCC")]);
@@ -166,6 +181,7 @@ mod tests {
 
     #[test]
     fn interrupted_transaction_is_rolled_back() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         let setup = build(t.path(), "0.4.0", &[("a.txt", "ancien")]);
@@ -186,6 +202,7 @@ mod tests {
 
     #[test]
     fn failed_placement_restores_previous_version() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         let v1 = build(t.path(), "0.4.0", &[("a.txt", "v1")]);
@@ -206,6 +223,7 @@ mod tests {
 
     #[test]
     fn cancel_before_placement_changes_nothing() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         let setup = build(t.path(), "0.4.1", &[("a.txt", "a")]);
@@ -219,6 +237,7 @@ mod tests {
 
     #[test]
     fn uninstall_keeps_data_unless_asked() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         let setup = build(t.path(), "0.4.1", &[("docs/GUIDE.md", "g")]);
@@ -257,6 +276,7 @@ mod tests {
     #[cfg(not(windows))]
     #[test]
     fn legacy_archive_install_is_taken_over() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         std::fs::create_dir_all(&env.bin_dir).unwrap();
@@ -270,6 +290,7 @@ mod tests {
 
     #[test]
     fn checks_report_blocking_problems() {
+        let _serial = serial();
         assert_eq!(space_check(Some(10), 100).level, Level::Error);
         assert_eq!(space_check(Some(1000), 100).level, Level::Ok);
         assert_eq!(space_check(None, 100).level, Level::Warning);
@@ -287,6 +308,7 @@ mod tests {
 
     #[test]
     fn system_checks_on_this_machine() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(t.path());
         let setup = build(t.path(), "0.4.1", &[]);
@@ -306,6 +328,7 @@ mod tests {
 
     #[test]
     fn maintenance_repair_recreates_integration_only() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         let setup = build(t.path(), "0.4.1", &[("GUIDE.md", "g")]);
@@ -327,6 +350,7 @@ mod tests {
     #[cfg(not(windows))]
     #[test]
     fn uninstall_removes_only_our_game_shortcuts() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let env = Env::rooted(&t.path().join("home"));
         let setup = build(t.path(), "0.4.1", &[]);
@@ -348,6 +372,7 @@ mod tests {
     /// maintenance ne doit garder ni la charge utile ni une signature devenue invalide.
     #[test]
     fn signed_windows_setup_keeps_payload_readable() {
+        let _serial = serial();
         let t = tempfile::tempdir().unwrap();
         let mut pe = vec![0u8; 512];
         pe[0..2].copy_from_slice(b"MZ");
