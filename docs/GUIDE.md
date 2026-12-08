@@ -416,6 +416,31 @@ Menu **Performances** (icône jauge), sous Minecraft.
   - Bouton **Ouvrir un journal…** puis **Dernier journal** (le plus récent du même dossier).
     Résultat : moyenne, « 1 % low » et « 0,1 % low » (1000 / 99ᵉ et 99,9ᵉ centiles du temps
     d'image), pire image, nombre de saccades et courbe des temps d'image.
+  - **Automatique (1.5)** : à la fin d'une partie mesurée, Halcyon cherche un journal écrit
+    pendant cette partie dans le dossier choisi avec *Ouvrir un journal…* ou, à défaut, dans
+    l'`output_folder` de `MangoHud.conf` (Steam natif ou Flatpak). Les FPS sont alors
+    enregistrés avec la partie et apparaissent dans *Activité › Sessions*. Un journal plus
+    ancien que la partie n'est jamais utilisé. Sur Bazzite, MangoHud est déjà installé : avec
+    `autostart_log=1` dans `MangoHud.conf`, chaque partie lancée avec MangoHud est mesurée.
+
+### Capteurs, alertes et réglages (1.5)
+
+- **Capteurs** (sous les trois mesures principales) : température du processeur, température,
+  puissance et ventilation de chaque carte graphique, ventilateurs de la carte mère, débit
+  réseau, activité des disques. Sources : `hwmon` sous Linux (processeurs Intel et AMD,
+  cartes AMD et pilotes libres), NVML pour les cartes NVIDIA (Windows et Linux). Sous Windows,
+  la température du processeur reste « non disponible » : elle demande un pilote noyau,
+  que Halcyon n'installe pas. Une valeur absente est signalée, jamais estimée.
+- **Réglages de la surveillance** (bas de la page) : interrupteur général (plus aucune mesure,
+  ni sur la page ni pendant les parties), capteurs, **mode économie de ressources** (relevés
+  espacés, sans liste des applications), fréquence de la page (1 à 5 s) et des relevés en
+  partie (5 à 60 s).
+- **Alertes pendant les parties** : température du processeur, de la carte graphique et
+  mémoire utilisée, chacune avec son seuil (− / + ; « coupée » en descendant sous le minimum).
+  Une notification du système, qui ne fait pas quitter le jeu, quand le seuil est dépassé deux
+  relevés de suite, puis plus rien tant que la valeur n'est pas redescendue de 5.
+- **Exporter un rapport** : un fichier Markdown avec la configuration du PC et les mesures
+  des 200 dernières parties (« — » quand une mesure n'existe pas).
 
 ## 6 quinquies. Autres nouveautés 1.0
 

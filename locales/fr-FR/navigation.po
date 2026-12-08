@@ -190,27 +190,27 @@ msgstr "mesurée"
 msgid "comparées à vos parties précédentes de ce jeu"
 msgstr "comparées à vos parties précédentes de ce jeu"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:102
+#: crates/halcyon-app/ui/pages/sessions.slint:104
 msgid "Enregistrer la note"
 msgstr "Enregistrer la note"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:127
+#: crates/halcyon-app/ui/pages/sessions.slint:129
 msgid "Tout"
 msgstr "Tout"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:136
+#: crates/halcyon-app/ui/pages/sessions.slint:138
 msgid "Filtrer par jeu"
 msgstr "Filtrer par jeu"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:146
+#: crates/halcyon-app/ui/pages/sessions.slint:148
 msgid "Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé."
 msgstr "Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé."
 
-#: crates/halcyon-app/ui/pages/sessions.slint:157
+#: crates/halcyon-app/ui/pages/sessions.slint:159
 msgid "Aucune session pour ce filtre."
 msgstr "Aucune session pour ce filtre."
 
-#: crates/halcyon-app/ui/pages/sessions.slint:179
+#: crates/halcyon-app/ui/pages/sessions.slint:181
 msgid "Choisissez une session pour voir son bilan."
 msgstr "Choisissez une session pour voir son bilan."
 
@@ -370,11 +370,11 @@ msgstr "Effacer"
 msgid "Les analyses, téléchargements, synchronisations, sauvegardes, notifications et erreurs apparaîtront ici."
 msgstr "Les analyses, téléchargements, synchronisations, sauvegardes, notifications et erreurs apparaîtront ici."
 
-#: crates/halcyon-app/ui/state.slint:82 crates/halcyon-app/src/controller.rs:724
+#: crates/halcyon-app/ui/state.slint:82 crates/halcyon-app/src/controller.rs:728
 msgid "Toutes les collections"
 msgstr "Toutes les collections"
 
-#: crates/halcyon-app/ui/state.slint:84 crates/halcyon-app/src/controller.rs:701
+#: crates/halcyon-app/ui/state.slint:84 crates/halcyon-app/src/controller.rs:705
 msgid "Tous les genres"
 msgstr "Tous les genres"
 
@@ -390,219 +390,219 @@ msgstr "Confirmer"
 msgid "Jamais analysé pendant cette session"
 msgstr "Jamais analysé pendant cette session"
 
-#: crates/halcyon-app/src/controller.rs:673
+#: crates/halcyon-app/src/controller.rs:677
 #, placeholders
 msgid "Filtre non reconnu : {join} (exemples : statut:terminé, temps:>10h, succès:manquants)"
 msgstr "Filtre non reconnu : {join} (exemples : statut:terminé, temps:>10h, succès:manquants)"
 
-#: crates/halcyon-app/src/controller.rs:795
+#: crates/halcyon-app/src/controller.rs:799
 #, placeholders
 msgid "{effective_playtime} de jeu"
 msgstr "{effective_playtime} de jeu"
 
-#: crates/halcyon-app/src/controller.rs:798
+#: crates/halcyon-app/src/controller.rs:802
 #, placeholders
 msgid "Joué : {t}"
 msgstr "Joué : {t}"
 
-#: crates/halcyon-app/src/controller.rs:801
+#: crates/halcyon-app/src/controller.rs:805
 #, placeholders
 msgid "{unlocked}/{n} succès"
 msgid_plural "{unlocked}/{n} succès"
 msgstr[0] "{unlocked}/{n} succès"
 msgstr[1] "{unlocked}/{n} succès"
 
-#: crates/halcyon-app/src/controller.rs:817
+#: crates/halcyon-app/src/controller.rs:821
 #, placeholders
 msgid "Émulateur : {name}"
 msgstr "Émulateur : {name}"
 
-#: crates/halcyon-app/src/controller.rs:818
+#: crates/halcyon-app/src/controller.rs:822
 msgid "Aucun émulateur détecté pour cette plateforme"
 msgstr "Aucun émulateur détecté pour cette plateforme"
 
-#: crates/halcyon-app/src/controller.rs:1103
+#: crates/halcyon-app/src/controller.rs:1107
 #, placeholders
 msgid "« {name} » est masqué (filtre « Masqués » pour le retrouver)"
 msgstr "« {name} » est masqué (filtre « Masqués » pour le retrouver)"
 
-#: crates/halcyon-app/src/controller.rs:1105
+#: crates/halcyon-app/src/controller.rs:1109
 #, placeholders
 msgid "« {name} » est de nouveau visible"
 msgstr "« {name} » est de nouveau visible"
 
-#: crates/halcyon-app/src/controller.rs:1114
+#: crates/halcyon-app/src/controller.rs:1118
 msgid "Aucun dossier associé"
 msgstr "Aucun dossier associé"
 
-#: crates/halcyon-app/src/controller.rs:1119
+#: crates/halcyon-app/src/controller.rs:1123
 #, placeholders
 msgid "Ce dossier n'existe pas : {e}"
 msgstr "Ce dossier n'existe pas : {e}"
 
-#: crates/halcyon-app/src/controller.rs:1162
+#: crates/halcyon-app/src/controller.rs:1166
 #, placeholders
 msgid "Exécutable introuvable : {exe}"
 msgstr "Exécutable introuvable : {exe}"
 
-#: crates/halcyon-app/src/controller.rs:1177
+#: crates/halcyon-app/src/controller.rs:1181
 msgid "Paramètres enregistrés"
 msgstr "Paramètres enregistrés"
 
-#: crates/halcyon-app/src/controller.rs:1208
+#: crates/halcyon-app/src/controller.rs:1212
 msgid "Métadonnées enregistrées"
 msgstr "Métadonnées enregistrées"
 
-#: crates/halcyon-app/src/controller.rs:1247
+#: crates/halcyon-app/src/controller.rs:1251
 msgid "Visuel mis à jour"
 msgstr "Visuel mis à jour"
 
-#: crates/halcyon-app/src/controller.rs:1263
+#: crates/halcyon-app/src/controller.rs:1267
 msgid "Jeu retiré de la bibliothèque"
 msgstr "Jeu retiré de la bibliothèque"
 
-#: crates/halcyon-app/src/controller.rs:1272
+#: crates/halcyon-app/src/controller.rs:1276
 #, placeholders
 msgid "Fichier introuvable : {exe_path}"
 msgstr "Fichier introuvable : {exe_path}"
 
-#: crates/halcyon-app/src/controller.rs:1286
+#: crates/halcyon-app/src/controller.rs:1290
 #, placeholders
 msgid "« {name} » a été ajouté"
 msgstr "« {name} » a été ajouté"
 
-#: crates/halcyon-app/src/controller.rs:1324
+#: crates/halcyon-app/src/controller.rs:1328
 #, placeholders
 msgid "Ajouté à la collection « {name} »"
 msgstr "Ajouté à la collection « {name} »"
 
-#: crates/halcyon-app/src/controller.rs:1355
+#: crates/halcyon-app/src/controller.rs:1359
 msgid "Préparation…"
 msgstr "Préparation…"
 
-#: crates/halcyon-app/src/controller.rs:1357
+#: crates/halcyon-app/src/controller.rs:1361
 msgid "Analyse des sources"
 msgstr "Analyse des sources"
 
-#: crates/halcyon-app/src/controller.rs:1464 crates/halcyon-app/src/controller.rs:1465
+#: crates/halcyon-app/src/controller.rs:1468 crates/halcyon-app/src/controller.rs:1469
 #, placeholders
 msgid "Erreur de base de données : {e}"
 msgstr "Erreur de base de données : {e}"
 
-#: crates/halcyon-app/src/controller.rs:1489
+#: crates/halcyon-app/src/controller.rs:1493
 #, placeholders
 msgid "Terminée en {secs} s · {n} jeu"
 msgid_plural "Terminée en {secs} s · {n} jeux"
 msgstr[0] "Terminée en {secs} s · {n} jeu"
 msgstr[1] "Terminée en {secs} s · {n} jeux"
 
-#: crates/halcyon-app/src/controller.rs:1496
+#: crates/halcyon-app/src/controller.rs:1500
 #, placeholders
 msgid "{status} · {n} nouveau"
 msgid_plural "{status} · {n} nouveaux"
 msgstr[0] "{status} · {n} nouveau"
 msgstr[1] "{status} · {n} nouveaux"
 
-#: crates/halcyon-app/src/controller.rs:1511
+#: crates/halcyon-app/src/controller.rs:1515
 #, placeholders
 msgid "Analyse incomplète : {e}"
 msgstr "Analyse incomplète : {e}"
 
-#: crates/halcyon-app/src/controller.rs:1513
+#: crates/halcyon-app/src/controller.rs:1517
 #, placeholders
 msgid "{n} nouveau jeu ajouté"
 msgid_plural "{n} nouveaux jeux ajoutés"
 msgstr[0] "{n} nouveau jeu ajouté"
 msgstr[1] "{n} nouveaux jeux ajoutés"
 
-#: crates/halcyon-app/src/controller.rs:1632
+#: crates/halcyon-app/src/controller.rs:1636
 msgid "Visuels et fiches en ligne"
 msgstr "Visuels et fiches en ligne"
 
-#: crates/halcyon-app/src/controller.rs:1636
+#: crates/halcyon-app/src/controller.rs:1640
 #, placeholders
 msgid "Visuels à récupérer : {sgdb_jobs} · fiches : {plugin_jobs}"
 msgstr "Visuels à récupérer : {sgdb_jobs} · fiches : {plugin_jobs}"
 
-#: crates/halcyon-app/src/controller.rs:1802
+#: crates/halcyon-app/src/controller.rs:1806
 msgid "SteamGridDB a refusé la clé d'API : vérifiez-la dans Paramètres › Comptes"
 msgstr "SteamGridDB a refusé la clé d'API : vérifiez-la dans Paramètres › Comptes"
 
-#: crates/halcyon-app/src/controller.rs:1842
+#: crates/halcyon-app/src/controller.rs:1846
 #, placeholders
 msgid "{n} visuel récupéré · réseau indisponible, reprise plus tard"
 msgid_plural "{n} visuels récupérés · réseau indisponible, reprise plus tard"
 msgstr[0] "{n} visuel récupéré · réseau indisponible, reprise plus tard"
 msgstr[1] "{n} visuels récupérés · réseau indisponible, reprise plus tard"
 
-#: crates/halcyon-app/src/controller.rs:1844
+#: crates/halcyon-app/src/controller.rs:1848
 #, placeholders
 msgid "{n} visuel récupéré"
 msgid_plural "{n} visuels récupérés"
 msgstr[0] "{n} visuel récupéré"
 msgstr[1] "{n} visuels récupérés"
 
-#: crates/halcyon-app/src/controller.rs:1896
+#: crates/halcyon-app/src/controller.rs:1900
 #, placeholders
 msgid "Paramètres non enregistrés : {e}"
 msgstr "Paramètres non enregistrés : {e}"
 
-#: crates/halcyon-app/src/controller.rs:1919
+#: crates/halcyon-app/src/controller.rs:1923
 msgid "Epic Games (launcher Epic, Heroic ou Legendary)"
 msgstr "Epic Games (launcher Epic, Heroic ou Legendary)"
 
-#: crates/halcyon-app/src/controller.rs:1920
+#: crates/halcyon-app/src/controller.rs:1924
 msgid "GOG (Heroic ou GOG Galaxy)"
 msgstr "GOG (Heroic ou GOG Galaxy)"
 
-#: crates/halcyon-app/src/controller.rs:1967
+#: crates/halcyon-app/src/controller.rs:1971
 #, placeholders
 msgid "{thumbs} sur le disque · {u64} en mémoire"
 msgstr "{thumbs} sur le disque · {u64} en mémoire"
 
-#: crates/halcyon-app/src/controller.rs:1999
+#: crates/halcyon-app/src/controller.rs:2003
 #, placeholders
 msgid "Dossier introuvable : {p}"
 msgstr "Dossier introuvable : {p}"
 
-#: crates/halcyon-app/src/controller.rs:2017
+#: crates/halcyon-app/src/controller.rs:2021
 msgid "Source trouvée — lancez une analyse pour importer les jeux"
 msgstr "Source trouvée — lancez une analyse pour importer les jeux"
 
-#: crates/halcyon-app/src/controller.rs:2017
+#: crates/halcyon-app/src/controller.rs:2021
 msgid "Source toujours introuvable à cet emplacement"
 msgstr "Source toujours introuvable à cet emplacement"
 
-#: crates/halcyon-app/src/controller.rs:2036
+#: crates/halcyon-app/src/controller.rs:2040
 msgid "Ce dossier est déjà surveillé"
 msgstr "Ce dossier est déjà surveillé"
 
-#: crates/halcyon-app/src/controller.rs:2122
+#: crates/halcyon-app/src/controller.rs:2126
 msgid "Le SteamID64 est un nombre (17 chiffres)"
 msgstr "Le SteamID64 est un nombre (17 chiffres)"
 
-#: crates/halcyon-app/src/controller.rs:2136
+#: crates/halcyon-app/src/controller.rs:2140
 msgid "L'identifiant d'application Discord est un nombre"
 msgstr "L'identifiant d'application Discord est un nombre"
 
-#: crates/halcyon-app/src/controller.rs:2166
+#: crates/halcyon-app/src/controller.rs:2170
 #, placeholders
 msgid "{removed} libérés"
 msgstr "{removed} libérés"
 
-#: crates/halcyon-app/src/controller.rs:2232
+#: crates/halcyon-app/src/controller.rs:2236
 msgid "Hors ligne : actualités indisponibles."
 msgstr "Hors ligne : actualités indisponibles."
 
-#: crates/halcyon-app/src/controller.rs:2235
+#: crates/halcyon-app/src/controller.rs:2239
 msgid "Chargement des actualités…"
 msgstr "Chargement des actualités…"
 
-#: crates/halcyon-app/src/controller.rs:2244
+#: crates/halcyon-app/src/controller.rs:2248
 msgid "Aucune actualité publiée."
 msgstr "Aucune actualité publiée."
 
-#: crates/halcyon-app/src/controller.rs:2248
+#: crates/halcyon-app/src/controller.rs:2252
 msgid "Actualités indisponibles pour le moment."
 msgstr "Actualités indisponibles pour le moment."
 
@@ -1257,11 +1257,6 @@ msgstr "Température de la carte graphique (max)"
 msgid "{v} i/s"
 msgstr "{v} i/s"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:49
-#, placeholders
-msgid "{v} °C"
-msgstr "{v} °C"
-
 #: crates/halcyon-app/src/ctl_sessions.rs:57
 msgid "comme d'habitude"
 msgstr "comme d'habitude"
@@ -1276,55 +1271,50 @@ msgstr "+{v} % que d'habitude"
 msgid "−{v} % que d'habitude"
 msgstr "−{v} % que d'habitude"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:92
+#: crates/halcyon-app/src/ctl_sessions.rs:96
 #, placeholders
 msgid "{n} session · {total}"
 msgid_plural "{n} sessions · {total}"
 msgstr[0] "{n} session · {total}"
 msgstr[1] "{n} sessions · {total}"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:158
+#: crates/halcyon-app/src/ctl_sessions.rs:164
 msgid "0,1 % low"
 msgstr "0,1 % low"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:162
+#: crates/halcyon-app/src/ctl_sessions.rs:168
 msgid "Mémoire (max)"
 msgstr "Mémoire (max)"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:169
+#: crates/halcyon-app/src/ctl_sessions.rs:175
 msgid "Mémoire vidéo (max)"
 msgstr "Mémoire vidéo (max)"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:173
+#: crates/halcyon-app/src/ctl_sessions.rs:179
 msgid "Puissance de la carte graphique (moyenne)"
 msgstr "Puissance de la carte graphique (moyenne)"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:174
-#, placeholders
-msgid "{v} W"
-msgstr "{v} W"
-
-#: crates/halcyon-app/src/ctl_sessions.rs:181
+#: crates/halcyon-app/src/ctl_sessions.rs:187
 msgid "Réseau (reçu · envoyé)"
 msgstr "Réseau (reçu · envoyé)"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:193
+#: crates/halcyon-app/src/ctl_sessions.rs:199
 msgid "La surveillance matérielle est désactivée dans les réglages : aucune mesure n'a été faite."
 msgstr "La surveillance matérielle est désactivée dans les réglages : aucune mesure n'a été faite."
 
-#: crates/halcyon-app/src/ctl_sessions.rs:195
+#: crates/halcyon-app/src/ctl_sessions.rs:201
 msgid "L'historique des performances est désactivé (page Performances) : aucune mesure n'a été faite."
 msgstr "L'historique des performances est désactivé (page Performances) : aucune mesure n'a été faite."
 
-#: crates/halcyon-app/src/ctl_sessions.rs:197
+#: crates/halcyon-app/src/ctl_sessions.rs:203
 msgid "Aucune mesure pour cette session : partie trop courte, lancée avant l'activation de l'historique, ou jeu non détecté pendant son exécution."
 msgstr "Aucune mesure pour cette session : partie trop courte, lancée avant l'activation de l'historique, ou jeu non détecté pendant son exécution."
 
-#: crates/halcyon-app/src/ctl_sessions.rs:208
+#: crates/halcyon-app/src/ctl_sessions.rs:214
 msgid "Note enregistrée"
 msgstr "Note enregistrée"
 
-#: crates/halcyon-app/src/ctl_sessions.rs:211
+#: crates/halcyon-app/src/ctl_sessions.rs:217
 msgid "Cette session n'existe plus"
 msgstr "Cette session n'existe plus"
 
@@ -1531,10 +1521,6 @@ msgstr "Tous les fichiers"
 #: crates/halcyon-app/src/dialogs.rs:18
 msgid "Choisir une image"
 msgstr "Choisir une image"
-
-#: crates/halcyon-app/src/dialogs.rs:19
-msgid "Images"
-msgstr "Images"
 
 #: crates/halcyon-app/src/dialogs.rs:25
 msgid "Choisir un dossier"
@@ -1871,11 +1857,11 @@ msgstr "journal {label} sans images mesurées"
 msgid "format non reconnu : journal MangoHud ou PresentMon (CSV) attendu"
 msgstr "format non reconnu : journal MangoHud ou PresentMon (CSV) attendu"
 
-#: crates/halcyon-integrations/src/frametimes.rs:172
+#: crates/halcyon-integrations/src/frametimes.rs:216
 msgid "journal trop volumineux (plus de 64 Mo)"
 msgstr "journal trop volumineux (plus de 64 Mo)"
 
-#: crates/halcyon-integrations/src/frametimes.rs:176
+#: crates/halcyon-integrations/src/frametimes.rs:220
 msgid "journal vide"
 msgstr "journal vide"
 

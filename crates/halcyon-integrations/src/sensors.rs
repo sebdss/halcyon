@@ -238,6 +238,9 @@ pub struct SensorSnapshot {
     /// Cumul depuis le démarrage du système (toutes interfaces sauf boucle locale).
     pub net_rx_total: u64,
     pub net_tx_total: u64,
+    /// Activité des disques (octets/s, tous disques physiques) depuis la lecture précédente.
+    pub disk_read_bps: Option<u64>,
+    pub disk_write_bps: Option<u64>,
 }
 
 impl SensorSnapshot {
@@ -272,6 +275,8 @@ pub struct Sensors {
     nvml: Option<Nvml>,
     networks: Option<sysinfo::Networks>,
     last_net: Option<(Instant, u64, u64)>,
+    disks: Option<sysinfo::Disks>,
+    last_disk: Option<Instant>,
     #[cfg(target_os = "linux")]
     hwmon_root: PathBuf,
 }
@@ -292,6 +297,10 @@ impl Sensors {
             nvml,
             networks: sysinfo::Networks::new_with_refreshed_list().map_err(|e| log::info!("débit réseau non mesurable : {e}")).ok(),
             last_net: None,
+            disks: sysinfo::Disks::new_with_refreshed_list_specifics(sysinfo::DiskRefreshKind::nothing().with_io_usage())
+                .map_err(|e| log::info!("activité des disques non mesurable : {e}"))
+                .ok(),
+            last_disk: None,
             #[cfg(target_os = "linux")]
             hwmon_root: PathBuf::from("/sys/class/hwmon"),
         }
@@ -336,6 +345,7 @@ impl Sensors {
         if let Some(n) = &self.nvml {
             snap.gpus.extend(n.read());
         }
+        self.read_disks(&mut snap);
         let (mut rx, mut tx) = (0u64, 0u64);
         let Some(networks) = self.networks.as_mut() else { return snap };
         networks.refresh(true);
@@ -357,6 +367,34 @@ impl Sensors {
         snap.net_rx_total = rx;
         snap.net_tx_total = tx;
         snap
+    }
+}
+
+impl Sensors {
+    /// Débit de lecture et d'écriture des disques. Plusieurs volumes d'un même disque
+    /// (sous-volumes btrfs de Bazzite, partitions) ne sont comptés qu'une fois.
+    fn read_disks(&mut self, snap: &mut SensorSnapshot) {
+        let Some(disks) = self.disks.as_mut() else { return };
+        disks.refresh_specifics(false, sysinfo::DiskRefreshKind::nothing().with_io_usage());
+        let now = Instant::now();
+        let prev = self.last_disk.replace(now);
+        let mut seen = std::collections::HashSet::new();
+        let (mut r, mut w) = (0u64, 0u64);
+        for d in disks.iter() {
+            if !seen.insert(d.name().to_os_string()) {
+                continue;
+            }
+            let u = d.usage();
+            r = r.saturating_add(u.read_bytes);
+            w = w.saturating_add(u.written_bytes);
+        }
+        if let Some(t) = prev {
+            let secs = now.duration_since(t).as_secs_f64();
+            if secs > 0.0 {
+                snap.disk_read_bps = Some((r as f64 / secs).round() as u64);
+                snap.disk_write_bps = Some((w as f64 / secs).round() as u64);
+            }
+        }
     }
 }
 

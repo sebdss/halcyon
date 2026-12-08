@@ -165,6 +165,50 @@ pub fn latest_log(dir: &Path) -> Option<PathBuf> {
         .map(|(_, p)| p)
 }
 
+/// Journal le plus récent écrit depuis `since` (fin de partie : MangoHud écrit son fichier à
+/// l'arrêt de l'enregistrement). `None` si aucun journal n'est assez récent : on ne relie
+/// jamais une partie au journal d'une autre.
+pub fn log_since(dir: &Path, since: std::time::SystemTime) -> Option<PathBuf> {
+    let p = latest_log(dir)?;
+    let t = std::fs::metadata(&p).ok()?.modified().ok()?;
+    (t >= since).then_some(p)
+}
+
+/// Valeur de `output_folder` dans un `MangoHud.conf` (`~` développé avec `home`).
+pub fn mangohud_output_folder(conf: &str, home: &Path) -> Option<PathBuf> {
+    conf.lines().rev().find_map(|line| {
+        let line = line.trim();
+        if line.starts_with('#') {
+            return None;
+        }
+        let (k, v) = line.split_once('=')?;
+        if k.trim() != "output_folder" {
+            return None;
+        }
+        let v = v.trim().trim_matches('"');
+        if v.is_empty() {
+            return None;
+        }
+        Some(match v.strip_prefix("~/") {
+            Some(rest) => home.join(rest),
+            None if v == "~" => home.to_path_buf(),
+            None => PathBuf::from(v),
+        })
+    })
+}
+
+/// Dossier des journaux MangoHud configuré par l'utilisateur (Linux), d'après les fichiers
+/// `MangoHud.conf` habituels (installation native puis Steam en Flatpak).
+pub fn mangohud_log_dir() -> Option<PathBuf> {
+    let home = dirs::home_dir()?;
+    let config = dirs::config_dir().unwrap_or_else(|| home.join(".config"));
+    [config.join("MangoHud/MangoHud.conf"), home.join(".var/app/com.valvesoftware.Steam/config/MangoHud/MangoHud.conf")]
+        .iter()
+        .filter_map(|p| std::fs::read_to_string(p).ok())
+        .find_map(|c| mangohud_output_folder(&c, &home))
+        .filter(|d| d.is_dir())
+}
+
 /// Lit et résume un fichier (taille bornée : 64 Mo).
 pub fn analyze_file(path: &Path) -> Result<(FrameLog, Summary), String> {
     let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
@@ -236,5 +280,25 @@ mod tests {
         std::fs::write(dir.path().join("game_2026-11-16.csv"), "x").unwrap();
         std::fs::write(dir.path().join("notes.txt"), "x").unwrap();
         assert_eq!(latest_log(dir.path()).unwrap().file_name().unwrap(), "game_2026-11-16.csv");
+    }
+
+    #[test]
+    fn mangohud_conf_output_folder() {
+        let home = Path::new("/home/sebi");
+        let conf = "fps\n# output_folder=/nope\noutput_folder = ~/mangologs\nautostart_log=1\n";
+        assert_eq!(mangohud_output_folder(conf, home), Some(PathBuf::from("/home/sebi/mangologs")));
+        assert_eq!(mangohud_output_folder("output_folder=/tmp/x\noutput_folder=/tmp/y", home), Some(PathBuf::from("/tmp/y")));
+        assert_eq!(mangohud_output_folder("output_folder=", home), None);
+        assert_eq!(mangohud_output_folder("fps_limit=60", home), None);
+    }
+
+    #[test]
+    fn log_since_ignores_older_logs() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("game_2026.csv"), "x").unwrap();
+        let after = std::time::SystemTime::now() + std::time::Duration::from_secs(3600);
+        assert!(log_since(d.path(), after).is_none(), "journal antérieur à la partie");
+        let before = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+        assert!(log_since(d.path(), before).is_some());
     }
 }

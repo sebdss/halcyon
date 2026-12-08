@@ -44,6 +44,11 @@ msgctxt "date"
 msgid "{month} {year}"
 msgstr ""
 
+#: crates/halcyon-app/src/ctl_sessions.rs:67 crates/halcyon-minecraft/src/mods.rs:514 crates/halcyon-update/src/download.rs:249
+#, placeholders
+msgid "{v} Ko"
+msgstr ""
+
 #: crates/halcyon-app/src/ctl_tracking.rs:38 crates/halcyon-core/src/util.rs:107
 msgid "< 1 min"
 msgstr ""
@@ -172,11 +177,6 @@ msgstr ""
 #: crates/halcyon-integrations/src/launchbox.rs:219 crates/halcyon-integrations/src/launchbox.rs:220 crates/halcyon-update/src/download.rs:220
 #, placeholders
 msgid "écriture : {e}"
-msgstr ""
-
-#: crates/halcyon-minecraft/src/mods.rs:514 crates/halcyon-update/src/download.rs:249
-#, placeholders
-msgid "{v} Ko"
 msgstr ""
 
 #: crates/halcyon-minecraft/src/mods.rs:515 crates/halcyon-update/src/download.rs:251

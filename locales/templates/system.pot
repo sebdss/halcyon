@@ -160,109 +160,234 @@ msgstr ""
 msgid "Exporter le thème actuel"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:63
-msgid "Processeur, mémoire, carte graphique et stockage de ce PC, mesurés pendant que cette page est ouverte. Halcyon ne ferme aucun programme et ne modifie aucun réglage du système."
-msgstr ""
-
-#: crates/halcyon-app/ui/pages/performance.slint:69
-msgid "Mesure en direct"
-msgstr ""
-
-#: crates/halcyon-app/ui/pages/performance.slint:100
-msgid "Utilisée"
-msgstr ""
-
-#: crates/halcyon-app/ui/pages/performance.slint:105
-msgid "n/d"
+#: crates/halcyon-app/ui/pages/performance.slint:42
+msgid "coupée"
 msgstr ""
 
 #: crates/halcyon-app/ui/pages/performance.slint:106
-msgid "Aucune carte graphique mesurable"
+msgid "Processeur, mémoire, carte graphique et stockage de ce PC, mesurés pendant que cette page est ouverte. Halcyon ne ferme aucun programme et ne modifie aucun réglage du système."
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:112
+msgid "Mesure en direct"
 msgstr ""
 
 #: crates/halcyon-app/ui/pages/performance.slint:117
-msgid "Analyse en cours (quelques secondes de mesures sont nécessaires)…"
+msgid "La surveillance matérielle est désactivée : Halcyon ne lit aucun compteur ni capteur, ni sur cette page ni pendant les parties. Réactivez-la dans « Réglages de la surveillance », en bas de cette page."
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:118
-msgid "Rien à signaler : mémoire, processeur et stockage laissent de la marge pour jouer."
+#: crates/halcyon-app/ui/pages/performance.slint:147
+msgid "Utilisée"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:134
-msgid "Activer"
+#: crates/halcyon-app/ui/pages/performance.slint:152
+msgid "n/d"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:148
-msgid "Applications les plus gourmandes"
+#: crates/halcyon-app/ui/pages/performance.slint:153
+msgid "Aucune carte graphique mesurable"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:150
-msgid "Application"
+#: crates/halcyon-app/ui/pages/performance.slint:166
+msgid "Températures"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:177
-msgid "Lecture des disques…"
+#: crates/halcyon-app/ui/pages/performance.slint:168
+msgid "processeur"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:185
-msgid "Historique des parties"
+#: crates/halcyon-app/ui/pages/performance.slint:179
+msgid "Aucun capteur de carte graphique lisible."
 msgstr ""
 
 #: crates/halcyon-app/ui/pages/performance.slint:186
+msgid "Réseau"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:191
+msgid "Activité des disques"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:193
+#, placeholders
+msgid "en lecture, {} en écriture"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:198
+msgid "Analyse en cours (quelques secondes de mesures sont nécessaires)…"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:199
+msgid "Rien à signaler : mémoire, processeur et stockage laissent de la marge pour jouer."
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:215
+msgid "Activer"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:229
+msgid "Applications les plus gourmandes"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:231
+msgid "Application"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:258
+msgid "Lecture des disques…"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:266
+msgid "Historique des parties"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:267
+msgid "Exporter un rapport"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:268
 msgid "Mesurer pendant les parties"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:190
-msgid "Un relevé toutes les 10 secondes pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus."
+#: crates/halcyon-app/ui/pages/performance.slint:272
+msgid "Des relevés réguliers pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique, capteurs du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus, avec les FPS si un journal MangoHud ou PresentMon a été écrit pendant la partie. Le bilan de chaque partie est dans Activité › Sessions."
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:195
+#: crates/halcyon-app/ui/pages/performance.slint:277 crates/halcyon-app/src/ctl_perf.rs:445
 msgid "Aucune partie mesurée pour l'instant."
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:195
+#: crates/halcyon-app/ui/pages/performance.slint:277
 msgid "Mesure désactivée."
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:235
+#: crates/halcyon-app/ui/pages/performance.slint:323
 msgid "Images par seconde et temps d'image"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:236
+#: crates/halcyon-app/ui/pages/performance.slint:324
 msgid "Dernier journal"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:237
+#: crates/halcyon-app/ui/pages/performance.slint:325
 msgid "Ouvrir un journal…"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:240
-msgid "Halcyon n'injecte rien dans les jeux (anti-triche, stabilité). Les images sont mesurées par MangoHud sous Linux (option output_folder, puis Maj+F2 pendant la partie) ou PresentMon sous Windows (export CSV), dont Halcyon lit le journal. Sans journal, aucune valeur n'est affichée."
+#: crates/halcyon-app/ui/pages/performance.slint:328
+msgid "Halcyon n'injecte rien dans les jeux (anti-triche, stabilité). Les images sont mesurées par MangoHud sous Linux (overlay ; option output_folder, puis Maj+F2 ou autostart_log=1) ou PresentMon sous Windows (export CSV). À la fin d'une partie mesurée, Halcyon lit le journal écrit pendant cette partie dans le dossier choisi ici ou, à défaut, dans l'output_folder de MangoHud.conf. Sans journal, aucune valeur n'est affichée."
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:252
+#: crates/halcyon-app/ui/pages/performance.slint:340
 msgid "i/s en moyenne"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:253
+#: crates/halcyon-app/ui/pages/performance.slint:341
 msgid "1 % low (i/s)"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:254
+#: crates/halcyon-app/ui/pages/performance.slint:342
 msgid "0,1 % low (i/s)"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:255
+#: crates/halcyon-app/ui/pages/performance.slint:343
 msgid "99ᵉ centile"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:256
+#: crates/halcyon-app/ui/pages/performance.slint:344
 msgid "pire image"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/performance.slint:260
+#: crates/halcyon-app/ui/pages/performance.slint:348
 #, placeholders
 msgid "Temps d'image (pire valeur par tranche, échelle jusqu'à {})"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:369
+msgid "Réglages de la surveillance"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:370
+msgid "appliqués immédiatement"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:378
+msgid "Surveillance matérielle"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:379
+msgid "Désactivée, Halcyon ne lit plus aucun compteur : ni sur cette page, ni pendant les parties."
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:384
+msgid "Capteurs"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:385
+msgid "Températures, ventilateurs, puissance, réseau et activité des disques."
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:390
+msgid "Mode économie de ressources"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:391
+msgid "Relevés espacés (3 s au moins sur cette page, 30 s pendant les parties) et sans liste des applications."
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:397
+msgid "Rafraîchissement de cette page"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:398
+msgid "1 s"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:398
+msgid "1,5 s"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:398
+msgid "3 s"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:398 crates/halcyon-app/ui/pages/performance.slint:403
+msgid "5 s"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:402
+msgid "Relevés pendant les parties"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:403
+msgid "10 s"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:403
+msgid "30 s"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:403
+msgid "60 s"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:411
+msgid "Alertes pendant les parties"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:412
+msgid "Notification du système, sans quitter le jeu, quand un seuil est dépassé deux relevés de suite ; une seule fois tant que la valeur ne redescend pas."
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:416
+msgid "Température du processeur"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:417
+msgid "Température de la carte graphique"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/performance.slint:418
+msgid "Mémoire utilisée"
 msgstr ""
 
 #: crates/halcyon-app/ui/pages/settings.slint:66
@@ -1019,74 +1144,187 @@ msgstr ""
 msgid "Halcyon {}. Made with Slint. Police Archivo (SIL OFL)."
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:130
+#: crates/halcyon-app/src/ctl_perf.rs:62
+#, placeholders
+msgid "{v} Mo/s"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:63
+#, placeholders
+msgid "{v} Ko/s"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:167
 #, placeholders
 msgid "Mémoire d'échange : {swap_used_mb} / {swap_total_mb}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:137
+#: crates/halcyon-app/src/ctl_perf.rs:174
 msgid "non fourni par le pilote"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:139
+#: crates/halcyon-app/src/ctl_perf.rs:176
 #, placeholders
 msgid "Mémoire vidéo {u} / {t}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:140
+#: crates/halcyon-app/src/ctl_perf.rs:177
 #, placeholders
 msgid "Mémoire vidéo {u}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:153
+#: crates/halcyon-app/src/ctl_perf.rs:190
 #, placeholders
 msgid "{free_mb} libres sur {total_mb}"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:164
+#: crates/halcyon-app/src/ctl_perf.rs:201
 #, placeholders
 msgid "{n} processus"
 msgid_plural "{n} processus"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:171
+#: crates/halcyon-app/src/ctl_perf.rs:208
 #, placeholders
 msgid "Halcyon lui-même : {ram_mb} de mémoire, {cpu} % du processeur"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:293
+#: crates/halcyon-app/src/ctl_perf.rs:244
+msgid "Non disponible sous Windows sans pilote noyau, que Halcyon n'installe pas."
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:246
+msgid "Aucune sonde de température du processeur trouvée sur ce PC."
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:258
+#, placeholders
+msgid "ventilateur {v} tr/min"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:259
+#, placeholders
+msgid "ventilateur {v} %"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:270
+#, placeholders
+msgid "{v} tr/min"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:364
+msgid "Processeur très chaud"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:364 crates/halcyon-app/src/ctl_perf.rs:365
+#, placeholders
+msgid "{v} (seuil {t}). Vérifiez la ventilation du PC."
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:365
+msgid "Carte graphique très chaude"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:367
+msgid "Mémoire presque pleine"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:368
+#, placeholders
+msgid "{v} % utilisés (seuil {t} %). Fermer des applications peut éviter des saccades."
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:386
+msgid "Rapport de performances Halcyon"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:388 crates/halcyon-app/src/ctl_perf.rs:408
+msgid "Date"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:402
+msgid "Valeurs mesurées par Halcyon pendant les parties ; « — » : mesure non disponible sur ce PC ou non faite."
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:409
+msgid "Durée"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:410
+msgid "Processeur moy. / max (%)"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:411
+msgid "Mémoire max"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:412
+msgid "Carte graphique moy. / max (%)"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:413
+msgid "Temp. processeur max (°C)"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:414
+msgid "Temp. carte graphique max (°C)"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:415
+msgid "Puissance moy. (W)"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:416
+msgid "FPS moy."
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:417
+msgid "1 % / 0,1 % low"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:421 crates/halcyon-app/src/ctl_perf.rs:594
 msgid "Jeu retiré"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:296
+#: crates/halcyon-app/src/ctl_perf.rs:448
+#, placeholders
+msgid "Rapport enregistré : {path}"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:597
 #, placeholders
 msgid "{cpu_avg} % (max {cpu_max} %)"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:297
+#: crates/halcyon-app/src/ctl_perf.rs:598
 #, placeholders
 msgid "{ram_avg_mb} (max {ram_max_mb})"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:299
+#: crates/halcyon-app/src/ctl_perf.rs:600
 #, placeholders
 msgid "{a} % (max {m} %)"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:300
+#: crates/halcyon-app/src/ctl_perf.rs:601
 msgid "non mesurée"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:327
+#: crates/halcyon-app/src/ctl_perf.rs:606
+#, placeholders
+msgid "{avg} i/s (1 % low {low})"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_perf.rs:633
 msgid "Aucun journal CSV dans le dossier choisi."
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:332
+#: crates/halcyon-app/src/ctl_perf.rs:638
 msgid "Journal de temps d'image (MangoHud, PresentMon)"
 msgstr ""
 
-#: crates/halcyon-app/src/ctl_perf.rs:372
+#: crates/halcyon-app/src/ctl_perf.rs:678
 #, placeholders
 msgid "{frames} images sur {duration} · {n} saccade (image > 2 × la médiane de {median_ms} ms)"
 msgid_plural "{frames} images sur {duration} · {n} saccades (image > 2 × la médiane de {median_ms} ms)"

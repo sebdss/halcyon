@@ -58,7 +58,7 @@ msgstr "Hinzufügen"
 msgid "Favoris"
 msgstr "Favoriten"
 
-#: crates/halcyon-app/ui/app.slint:890 crates/halcyon-app/ui/pages/game.slint:564 crates/halcyon-app/ui/pages/sessions.slint:97
+#: crates/halcyon-app/ui/app.slint:890 crates/halcyon-app/ui/pages/game.slint:564 crates/halcyon-app/ui/pages/sessions.slint:99
 msgid "Notes"
 msgstr "Notizen"
 
@@ -88,7 +88,7 @@ msgstr "Nicht installiert"
 #: crates/halcyon-app/ui/pages/appearance.slint:132 crates/halcyon-app/ui/pages/appearance.slint:132 crates/halcyon-app/ui/pages/appearance.slint:132
 #: crates/halcyon-app/ui/pages/appearance.slint:207 crates/halcyon-app/ui/pages/appearance.slint:212 crates/halcyon-app/ui/pages/downloads.slint:36
 #: crates/halcyon-app/ui/pages/game.slint:392 crates/halcyon-app/ui/pages/game.slint:1588 crates/halcyon-app/ui/pages/game.slint:1604
-#: crates/halcyon-app/ui/pages/performance.slint:99 crates/halcyon-app/ui/pages/performance.slint:105 crates/halcyon-app/ui/pages/settings.slint:908
+#: crates/halcyon-app/ui/pages/performance.slint:146 crates/halcyon-app/ui/pages/performance.slint:152 crates/halcyon-app/ui/pages/settings.slint:908
 #, placeholders
 msgid "{} %"
 msgstr "{} %"
@@ -356,8 +356,8 @@ msgstr "Ordner öffnen"
 msgid "Plein écran"
 msgstr "Vollbild"
 
-#: crates/halcyon-app/ui/pages/game.slint:695 crates/halcyon-app/ui/pages/performance.slint:104 crates/halcyon-app/ui/pages/performance.slint:227
-#: crates/halcyon-app/src/ctl_extras.rs:410 crates/halcyon-integrations/src/sysmon.rs:153
+#: crates/halcyon-app/ui/pages/game.slint:695 crates/halcyon-app/ui/pages/performance.slint:151 crates/halcyon-app/ui/pages/performance.slint:315
+#: crates/halcyon-app/src/ctl_extras.rs:410 crates/halcyon-app/src/ctl_perf.rs:397 crates/halcyon-integrations/src/sysmon.rs:153
 msgid "Carte graphique"
 msgstr "Grafikkarte"
 
@@ -502,33 +502,37 @@ msgstr "Suchen"
 msgid "Paramètres"
 msgstr "Einstellungen"
 
-#: crates/halcyon-app/ui/pages/performance.slint:62 crates/halcyon-app/ui/pages/sessions.slint:76 crates/halcyon-app/ui/shell.slint:375
+#: crates/halcyon-app/ui/pages/performance.slint:105 crates/halcyon-app/ui/pages/sessions.slint:76 crates/halcyon-app/ui/shell.slint:375
 #: crates/halcyon-app/src/ctl_system.rs:45
 msgid "Performances"
 msgstr "Leistung"
 
-#: crates/halcyon-app/ui/pages/performance.slint:69 crates/halcyon-app/src/ctl_bigpicture.rs:422 crates/halcyon-app/src/ctl_downloads.rs:45
+#: crates/halcyon-app/ui/pages/performance.slint:112 crates/halcyon-app/src/ctl_bigpicture.rs:422 crates/halcyon-app/src/ctl_downloads.rs:45
 msgid "En pause"
 msgstr "Pausiert"
 
-#: crates/halcyon-app/ui/pages/performance.slint:76 crates/halcyon-app/ui/pages/performance.slint:151 crates/halcyon-app/ui/pages/performance.slint:215
-#: crates/halcyon-app/src/ctl_extras.rs:396 crates/halcyon-app/src/ctl_perf.rs:122
+#: crates/halcyon-app/ui/pages/performance.slint:123 crates/halcyon-app/ui/pages/performance.slint:232 crates/halcyon-app/ui/pages/performance.slint:303
+#: crates/halcyon-app/src/ctl_extras.rs:396 crates/halcyon-app/src/ctl_perf.rs:159 crates/halcyon-app/src/ctl_perf.rs:392
 msgid "Processeur"
 msgstr "CPU"
 
-#: crates/halcyon-app/ui/pages/performance.slint:98 crates/halcyon-app/ui/pages/performance.slint:152 crates/halcyon-app/ui/pages/performance.slint:221
-#: crates/halcyon-app/src/ctl_extras.rs:398
+#: crates/halcyon-app/ui/pages/performance.slint:145 crates/halcyon-app/ui/pages/performance.slint:233 crates/halcyon-app/ui/pages/performance.slint:309
+#: crates/halcyon-app/src/ctl_extras.rs:398 crates/halcyon-app/src/ctl_perf.rs:394
 msgid "Mémoire"
 msgstr "Arbeitsspeicher"
 
-#: crates/halcyon-app/ui/pages/performance.slint:116 crates/halcyon-app/src/ctl_home.rs:35
+#: crates/halcyon-app/ui/pages/performance.slint:197 crates/halcyon-app/src/ctl_home.rs:35
 msgid "Recommandations"
 msgstr "Empfehlungen"
 
-#: crates/halcyon-app/ui/pages/performance.slint:176 crates/halcyon-app/ui/pages/storage.slint:70 crates/halcyon-app/ui/shell.slint:372
+#: crates/halcyon-app/ui/pages/performance.slint:257 crates/halcyon-app/ui/pages/storage.slint:70 crates/halcyon-app/ui/shell.slint:372
 #: crates/halcyon-app/src/ctl_home.rs:32
 msgid "Stockage"
 msgstr "Speicher"
+
+#: crates/halcyon-app/ui/pages/performance.slint:297 crates/halcyon-app/src/dialogs.rs:19
+msgid "Images"
+msgstr "Bilder"
 
 #: crates/halcyon-app/ui/pages/recap.slint:225 crates/halcyon-app/ui/pages/stats.slint:95
 #, placeholders
@@ -543,20 +547,20 @@ msgstr "Meistgespielte Spiele"
 msgid "Ouvrir la fiche"
 msgstr "Spielseite öffnen"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:121 crates/halcyon-app/ui/shell.slint:366 crates/halcyon-app/src/ctl_system.rs:40
+#: crates/halcyon-app/ui/pages/sessions.slint:123 crates/halcyon-app/ui/shell.slint:366 crates/halcyon-app/src/ctl_system.rs:40
 #: crates/halcyon-app/src/ctl_tracking.rs:369 crates/halcyon-storage/src/activity.rs:33
 msgid "Sessions"
 msgstr "Sitzungen"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:127 crates/halcyon-app/ui/pages/stats.slint:118
+#: crates/halcyon-app/ui/pages/sessions.slint:129 crates/halcyon-app/ui/pages/stats.slint:118
 msgid "7 jours"
 msgstr "7 Tage"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:127 crates/halcyon-app/ui/pages/stats.slint:118
+#: crates/halcyon-app/ui/pages/sessions.slint:129 crates/halcyon-app/ui/pages/stats.slint:118
 msgid "30 jours"
 msgstr "30 Tage"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:127 crates/halcyon-app/ui/pages/stats.slint:118
+#: crates/halcyon-app/ui/pages/sessions.slint:129 crates/halcyon-app/ui/pages/stats.slint:118
 msgid "12 mois"
 msgstr "12 Monate"
 
@@ -657,7 +661,7 @@ msgstr "Kein Profil"
 msgid "Ne pas changer les mods"
 msgstr "Mods nicht ändern"
 
-#: crates/halcyon-app/src/controller.rs:1074 crates/halcyon-app/src/controller.rs:1092 crates/halcyon-app/src/controller.rs:1303
+#: crates/halcyon-app/src/controller.rs:1078 crates/halcyon-app/src/controller.rs:1096 crates/halcyon-app/src/controller.rs:1307
 #: crates/halcyon-app/src/ctl_achievements.rs:591 crates/halcyon-app/src/ctl_collections.rs:250 crates/halcyon-app/src/ctl_collections.rs:398
 #: crates/halcyon-app/src/ctl_collections.rs:430 crates/halcyon-app/src/ctl_collections.rs:611 crates/halcyon-app/src/ctl_collections.rs:647
 #: crates/halcyon-app/src/ctl_collections.rs:665 crates/halcyon-app/src/ctl_collections.rs:681 crates/halcyon-app/src/ctl_collections.rs:700
@@ -666,45 +670,45 @@ msgstr "Mods nicht ändern"
 msgid "Erreur : {e}"
 msgstr "Fehler: {e}"
 
-#: crates/halcyon-app/src/controller.rs:1124 crates/halcyon-app/src/controller.rs:1133 crates/halcyon-app/src/ctl_home.rs:557
+#: crates/halcyon-app/src/controller.rs:1128 crates/halcyon-app/src/controller.rs:1137 crates/halcyon-app/src/ctl_home.rs:557
 #: crates/halcyon-app/src/ctl_home.rs:566
 #, placeholders
 msgid "Ouverture impossible : {e}"
 msgstr "Öffnen nicht möglich: {e}"
 
-#: crates/halcyon-app/src/controller.rs:1168 crates/halcyon-app/src/controller.rs:1278 crates/halcyon-app/src/ctl_profiles.rs:559
+#: crates/halcyon-app/src/controller.rs:1172 crates/halcyon-app/src/controller.rs:1282 crates/halcyon-app/src/ctl_profiles.rs:559
 #, placeholders
 msgid "Répertoire introuvable : {wd}"
 msgstr "Verzeichnis nicht gefunden: {wd}"
 
-#: crates/halcyon-app/src/controller.rs:1179 crates/halcyon-app/src/controller.rs:1210 crates/halcyon-app/src/controller.rs:1235
+#: crates/halcyon-app/src/controller.rs:1183 crates/halcyon-app/src/controller.rs:1214 crates/halcyon-app/src/controller.rs:1239
 #: crates/halcyon-app/src/ctl_mods.rs:212 crates/halcyon-app/src/ctl_mods.rs:306 crates/halcyon-app/src/ctl_mods.rs:335
-#: crates/halcyon-app/src/ctl_profiles.rs:604 crates/halcyon-app/src/ctl_saves.rs:392 crates/halcyon-app/src/ctl_sessions.rs:214
+#: crates/halcyon-app/src/ctl_profiles.rs:604 crates/halcyon-app/src/ctl_saves.rs:392 crates/halcyon-app/src/ctl_sessions.rs:220
 #: crates/halcyon-app/src/ctl_tracking.rs:144 crates/halcyon-app/src/ctl_tracking.rs:155 crates/halcyon-app/src/ctl_tracking.rs:174
 #, placeholders
 msgid "Enregistrement impossible : {e}"
 msgstr "Speichern nicht möglich: {e}"
 
-#: crates/halcyon-app/src/controller.rs:1223 crates/halcyon-app/src/ctl_collections.rs:628
+#: crates/halcyon-app/src/controller.rs:1227 crates/halcyon-app/src/ctl_collections.rs:628
 #, placeholders
 msgid "Image illisible : {src}"
 msgstr "Bild nicht lesbar: {src}"
 
-#: crates/halcyon-app/src/controller.rs:1231 crates/halcyon-app/src/ctl_collections.rs:635
+#: crates/halcyon-app/src/controller.rs:1235 crates/halcyon-app/src/ctl_collections.rs:635
 #, placeholders
 msgid "Copie impossible : {e}"
 msgstr "Kopieren nicht möglich: {e}"
 
-#: crates/halcyon-app/src/controller.rs:1800 crates/halcyon-integrations/src/artwork.rs:31
+#: crates/halcyon-app/src/controller.rs:1804 crates/halcyon-integrations/src/artwork.rs:31
 msgid "accès refusé (clé d'API invalide ou profil privé)"
 msgstr "Zugriff verweigert (ungültiger API-Schlüssel oder privates Profil)"
 
-#: crates/halcyon-app/src/controller.rs:2028 crates/halcyon-app/src/ctl_emulators.rs:372
+#: crates/halcyon-app/src/controller.rs:2032 crates/halcyon-app/src/ctl_emulators.rs:372
 #, placeholders
 msgid "Dossier introuvable : {path}"
 msgstr "Ordner nicht gefunden: {path}"
 
-#: crates/halcyon-app/src/controller.rs:2150 crates/halcyon-app/src/ctl_minecraft.rs:953
+#: crates/halcyon-app/src/controller.rs:2154 crates/halcyon-app/src/ctl_minecraft.rs:953
 msgid "Enregistré"
 msgstr "Gespeichert"
 
@@ -722,14 +726,14 @@ msgid_plural "{n} succès débloqués"
 msgstr[0] "{n} Erfolg freigeschaltet"
 msgstr[1] "{n} Erfolge freigeschaltet"
 
-#: crates/halcyon-app/src/ctl_achievements.rs:392 crates/halcyon-app/src/ctl_achievements.rs:436 crates/halcyon-app/src/ctl_perf.rs:57
-#: crates/halcyon-app/src/ctl_perf.rs:165 crates/halcyon-app/src/ctl_sessions.rs:48 crates/halcyon-app/src/ctl_update.rs:295
+#: crates/halcyon-app/src/ctl_achievements.rs:392 crates/halcyon-app/src/ctl_achievements.rs:436 crates/halcyon-app/src/ctl_perf.rs:80
+#: crates/halcyon-app/src/ctl_perf.rs:202 crates/halcyon-app/src/ctl_sessions.rs:48 crates/halcyon-app/src/ctl_update.rs:295
 #, placeholders
 msgid "{v} %"
 msgstr "{v} %"
 
 #: crates/halcyon-app/src/ctl_backup.rs:96 crates/halcyon-app/src/ctl_backup.rs:97 crates/halcyon-app/src/ctl_backup.rs:98
-#: crates/halcyon-app/src/ctl_themes.rs:550 crates/halcyon-app/src/ctl_tracking.rs:885
+#: crates/halcyon-app/src/ctl_perf.rs:449 crates/halcyon-app/src/ctl_themes.rs:550 crates/halcyon-app/src/ctl_tracking.rs:885
 #, placeholders
 msgid "Export impossible : {e}"
 msgstr "Export fehlgeschlagen: {e}"
@@ -790,6 +794,20 @@ msgstr "Import fehlgeschlagen: {e}"
 msgid "Big Picture"
 msgstr "Big Picture"
 
+#: crates/halcyon-app/src/ctl_perf.rs:68 crates/halcyon-app/src/ctl_sessions.rs:49
+#, placeholders
+msgid "{v} °C"
+msgstr "{v} °C"
+
+#: crates/halcyon-app/src/ctl_perf.rs:256 crates/halcyon-app/src/ctl_sessions.rs:180
+#, placeholders
+msgid "{v} W"
+msgstr "{v} W"
+
+#: crates/halcyon-app/src/ctl_perf.rs:407 crates/halcyon-core/src/desktop.rs:25 crates/halcyon-storage/src/repo.rs:396
+msgid "Jeu"
+msgstr "Spiel"
+
 #: crates/halcyon-app/src/ctl_profiles.rs:617 crates/halcyon-app/src/ctl_saves.rs:583 crates/halcyon-app/src/ctl_tracking.rs:814
 #, placeholders
 msgid "Suppression impossible : {e}"
@@ -820,10 +838,6 @@ msgstr "Notizen gespeichert"
 #, placeholders
 msgid "JSON invalide : {e}"
 msgstr "Ungültiges JSON: {e}"
-
-#: crates/halcyon-core/src/desktop.rs:25 crates/halcyon-storage/src/repo.rs:396
-msgid "Jeu"
-msgstr "Spiel"
 
 #: crates/halcyon-core/src/model.rs:94 crates/halcyon-storage/src/repo.rs:416
 msgid "Ajout manuel"

@@ -576,6 +576,10 @@ impl Controller {
         perf.on_set_history(with!(|c, on| c.set_perf_history(on)));
         perf.on_open_frame_log(with!(|c| c.perf_open_frame_log(false)));
         perf.on_open_latest_log(with!(|c| c.perf_open_frame_log(true)));
+        perf.on_set_monitoring(with!(|c, key, on| c.set_monitoring_flag(&key, on)));
+        perf.on_set_interval(with!(|c, kind, idx| c.set_monitoring_interval(&kind, idx)));
+        perf.on_adjust_threshold(with!(|c, kind, delta| c.adjust_alert_threshold(&kind, delta)));
+        perf.on_export_report(with!(|c| c.perf_export_report()));
 
         let aui = app.global::<crate::AssistUi>();
         aui.on_refresh(with!(|c| c.refresh_assistant()));

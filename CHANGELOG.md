@@ -25,6 +25,20 @@
   valeur des barres au survol.
 - Outil de démonstration (`tools/make_demo_fixture.py`) : police corrigée.
 
+### Performance Center (phase 4)
+
+- **Capteurs en direct** : températures, puissance et ventilation des cartes graphiques,
+  ventilateurs, débit réseau, activité des disques (volumes d'un même disque comptés une
+  fois). Non disponible = dit et expliqué, jamais estimé.
+- **Alertes configurables** pendant les parties (processeur, carte graphique, mémoire) :
+  deux relevés au-dessus du seuil, une notification, puis silence jusqu'à redescente.
+- **FPS automatiques** : le journal MangoHud / PresentMon écrit pendant la partie est lu à la
+  fin et enregistré avec elle (dossier choisi, sinon `output_folder` de `MangoHud.conf`).
+- **Réglages de la surveillance** dans la page : interrupteur général, capteurs, mode
+  économie, fréquences, seuils. Surveillance coupée : aucune valeur périmée affichée.
+- **Rapport de performances** exportable (Markdown).
+- Historique des parties : FPS affichés, un clic ouvre *Activité › Sessions*.
+
 - Base de données **v8** : colonnes et table ajoutées seulement, aucune donnée réécrite ;
   une base v8 reste lisible par la 1.0.x.
 

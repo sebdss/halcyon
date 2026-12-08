@@ -8,6 +8,7 @@
 #[macro_use]
 extern crate halcyon_i18n;
 
+pub mod alerts;
 pub mod archive;
 pub mod artwork;
 pub mod config_archive;

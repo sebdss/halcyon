@@ -63,7 +63,11 @@ fn delta(m: Metric, d: Option<f32>) -> (String, i32) {
 }
 
 fn bytes(b: u64) -> String {
-    fmt_mb(b / (1024 * 1024))
+    if b < 1024 * 1024 {
+        tr!("{v} Ko", v = halcyon_i18n::number(b / 1024))
+    } else {
+        fmt_mb(b / (1024 * 1024))
+    }
 }
 
 impl Controller {
@@ -155,7 +159,9 @@ impl Controller {
                 rows.push(SessionFigure { label: metric_label(f.metric).into(), value: metric_value(f.metric, f.value).into(), delta: d.into(), tone });
             }
             if let Some(low) = p.fps_low01 {
-                rows.push(SessionFigure { label: tr!("0,1 % low").into(), value: metric_value(Metric::FpsLow1, low).into(), delta: "".into(), tone: 0 });
+                // Juste après le 1 % low, avec les autres mesures d'images.
+                let at = rows.iter().position(|r| r.label.as_str() == metric_label(Metric::FpsLow1)).map(|i| i + 1).unwrap_or(rows.len());
+                rows.insert(at, SessionFigure { label: tr!("0,1 % low").into(), value: metric_value(Metric::FpsLow1, low).into(), delta: "".into(), tone: 0 });
             }
             if p.ram_max_mb > 0 {
                 rows.push(SessionFigure {
