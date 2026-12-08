@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## 1.5.1 — en cours
+## 1.5.1 — Barre de titre Linux, temps de jeu sous Bazzite, statistiques Fortnite
 
 - **Linux : barre de titre intégrée**, comme sous Windows : la barre du bureau (KDE Plasma,
   GNOME…) disparaît, la barre supérieure de Halcyon porte Réduire, Agrandir et Fermer, et ses
