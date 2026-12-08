@@ -3,6 +3,7 @@ import { Theme, Icons, Art } from "../theme.slint";
 import { AchievementRow, ProfileRow, ModRow } from "../types.slint";
 import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../state.slint";
 import { SessionsUi } from "../sessions_state.slint";
+import { FortniteUi } from "../fortnite_state.slint";
 import {
     GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
     SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
@@ -506,11 +507,98 @@ component StatusChips inherits HorizontalLayout {
     }
 }
 
+/// Statistiques Fortnite du compte (1.5.1), par fortnite-api.com.
+component FortniteStats inherits VerticalLayout {
+    in-out property <string> fn-name: FortniteUi.name;
+    in-out property <string> fn-key: FortniteUi.key;
+    in-out property <int> fn-account: FortniteUi.account-idx;
+    property <bool> editing: !FortniteUi.configured;
+    spacing: 16px;
+    alignment: start;
+
+    HeadRule { }
+    HorizontalLayout {
+        spacing: 12px;
+        SectionTitle { text: @tr("Statistiques Fortnite"); vertical-alignment: center; horizontal-stretch: 1; }
+        if FortniteUi.configured && !root.editing: TextButton { text: @tr("Compte…"); clicked => { root.editing = true; } }
+        if FortniteUi.configured && !root.editing: SecondaryButton {
+            h: 32px;
+            text: FortniteUi.loading ? @tr("Actualisation…") : @tr("Actualiser");
+            icon: Icons.refresh;
+            has-icon: true;
+            enabled: !FortniteUi.loading;
+            clicked => { FortniteUi.refresh(true); }
+        }
+    }
+
+    if root.editing: VerticalLayout {
+        spacing: 10px;
+        Text {
+            text: @tr("Epic ne publie pas les statistiques des joueurs : Halcyon les demande au service communautaire fortnite-api.com, avec votre pseudo Epic et votre clé gratuite (dash.fortnite-api.com, connexion par Discord). Dans Fortnite, activez aussi Paramètres › Compte et confidentialité › Statistiques de jeu publiques.");
+            color: Theme.text-dim;
+            font-size: Theme.t-caption;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            TextField { text <=> root.fn-name; placeholder: @tr("Pseudo Epic"); horizontal-stretch: 1; }
+            Segmented { items: ["Epic", "PlayStation", "Xbox"]; selected <=> root.fn-account; }
+        }
+        TextField { text <=> root.fn-key; placeholder: @tr("Clé d'API fortnite-api.com"); mono: true; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            PrimaryButton {
+                text: @tr("Enregistrer");
+                enabled: root.fn-name != "" && root.fn-key != "";
+                clicked => {
+                    FortniteUi.save-config(root.fn-name, root.fn-key, root.fn-account);
+                    root.editing = false;
+                }
+            }
+            if FortniteUi.configured: SecondaryButton { text: @tr("Annuler"); clicked => { root.editing = false; } }
+        }
+    }
+
+    if !root.editing && FortniteUi.loading && !FortniteUi.has-data: Text { text: @tr("Lecture des statistiques…"); color: Theme.text-dim; font-size: Theme.t-small; }
+    if !root.editing && FortniteUi.message != "": Notice { text: FortniteUi.message; warning: true; }
+    if !root.editing && FortniteUi.has-data: VerticalLayout {
+        spacing: 18px;
+        HorizontalLayout {
+            spacing: 12px;
+            Segmented { items: FortniteUi.modes; selected <=> FortniteUi.mode-idx; activated => { FortniteUi.mode-changed(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Segmented { items: [@tr("Depuis toujours"), @tr("Saison")]; selected <=> FortniteUi.window-idx; activated => { FortniteUi.refresh(false); } }
+        }
+        HorizontalLayout {
+            spacing: 36px;
+            alignment: start;
+            for t in FortniteUi.tiles: VerticalLayout {
+                spacing: 4px;
+                Text { text: t.value; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title + 6px; font-weight: 800; }
+                Text { text: t.label; color: Theme.text-dim; font-size: Theme.t-caption; }
+            }
+        }
+        if FortniteUi.places.length > 0: HorizontalLayout {
+            spacing: 28px;
+            alignment: start;
+            for t in FortniteUi.places: HorizontalLayout {
+                spacing: 6px;
+                Text { text: t.label; color: Theme.text-dim; font-size: Theme.t-small; }
+                Text { text: t.value; color: Theme.text; font-size: Theme.t-small; font-weight: 700; }
+            }
+        }
+        Text { text: FortniteUi.account + " · " + FortniteUi.info; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+    }
+}
+
 component TrackingTab inherits VerticalLayout {
     in-out property <string> notes: DetailUi.game.notes;
     in-out property <string> manual;
     spacing: 18px;
     alignment: start;
+
+    if FortniteUi.visible: FortniteStats { }
 
     Head { text: @tr("Statut"); }
     StatusChips { }

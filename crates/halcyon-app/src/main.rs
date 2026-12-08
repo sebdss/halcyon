@@ -20,6 +20,7 @@ mod ctl_shelf;
 mod ctl_downloads;
 mod ctl_emulators;
 mod ctl_extras;
+mod ctl_fortnite;
 mod ctl_frame;
 mod ctl_home;
 mod ctl_lang;
@@ -98,6 +99,7 @@ fn main() {
     log::info!("{} jeux chargés depuis la base ({} ms)", games.len(), t_db.elapsed().as_millis());
 
     let t_ui = Instant::now();
+    ctl_frame::select_backend();
     let app = match AppWindow::new() {
         Ok(app) => app,
         Err(e) => {

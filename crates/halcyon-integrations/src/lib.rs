@@ -15,6 +15,7 @@ pub mod config_archive;
 pub mod discord;
 pub mod emulators;
 pub mod engines;
+pub mod fortnite;
 pub mod frametimes;
 pub mod epic;
 pub mod epic_free;

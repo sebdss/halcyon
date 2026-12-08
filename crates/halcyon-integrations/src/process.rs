@@ -32,7 +32,8 @@ pub struct Watcher {
     /// `None` si le système ne permet pas de lister les processus.
     sys: Option<System>,
     probe: GameProbe,
-    dir_key: Option<String>,
+    /// Formes du dossier du jeu reconnues dans les chemins des processus.
+    dir_keys: Vec<String>,
 }
 
 fn normalize(s: &str) -> String {
@@ -44,17 +45,43 @@ fn normalize(s: &str) -> String {
     s
 }
 
+/// Formes sous lesquelles un dossier peut apparaître dans les chemins des processus :
+/// tel qu'enregistré, résolu (liens symboliques), et, sur les systèmes atomiques (Bazzite,
+/// Silverblue, Kinoite…) où `/home` est un lien vers `/var/home`, sous ses deux noms — le
+/// noyau donne le chemin réel (`/var/home/…`) alors que lanceurs et Halcyon notent `/home/…`.
+pub fn dir_keys(dir: &Path) -> Vec<String> {
+    let mut forms = vec![normalize(&dir.to_string_lossy())];
+    if let Ok(real) = std::fs::canonicalize(dir) {
+        forms.push(normalize(&real.to_string_lossy()));
+    }
+    for f in forms.clone() {
+        if let Some(rest) = f.strip_prefix("/var/home/") {
+            forms.push(format!("/home/{rest}"));
+        } else if let Some(rest) = f.strip_prefix("/home/") {
+            forms.push(format!("/var/home/{rest}"));
+        }
+    }
+    let mut keys: Vec<String> = forms
+        .into_iter()
+        .map(|d| d.trim_end_matches('/').to_string() + "/")
+        // Un dossier trop court (« c:/ ») reconnaîtrait n'importe quoi.
+        .filter(|d| d.len() > 8)
+        .collect();
+    keys.sort();
+    keys.dedup();
+    keys
+}
+
 impl Watcher {
     pub fn new(probe: GameProbe) -> Self {
-        let dir_key = probe
-            .install_dir
-            .as_deref()
-            .map(|d| normalize(&d.to_string_lossy()))
-            .map(|d| d.trim_end_matches('/').to_string() + "/")
-            // Un dossier trop court (« c:/ ») reconnaîtrait n'importe quoi.
-            .filter(|d| d.len() > 8);
+        let dir_keys = probe.install_dir.as_deref().map(dir_keys).unwrap_or_default();
         let sys = System::new().map_err(|e| log::warn!("liste des processus indisponible : {e}")).ok();
-        Self { sys, probe, dir_key }
+        Self { sys, probe, dir_keys }
+    }
+
+    /// Dossiers surveillés (journal de diagnostic quand un jeu n'est pas détecté).
+    pub fn watched(&self) -> &[String] {
+        &self.dir_keys
     }
 
     /// Le jeu tourne-t-il en ce moment ?
@@ -64,12 +91,19 @@ impl Watcher {
                 return true;
             }
         }
-        let (Some(dir), Some(sys)) = (&self.dir_key, self.sys.as_mut()) else { return false };
+        let Some(sys) = self.sys.as_mut() else { return false };
+        if self.dir_keys.is_empty() {
+            return false;
+        }
         let kind = ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet).with_cmd(UpdateKind::OnlyIfNotSet);
         sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
+        let keys = &self.dir_keys;
         sys.processes().values().any(|p| {
-            p.exe().is_some_and(|e| normalize(&e.to_string_lossy()).starts_with(dir.as_str()))
-                || p.cmd().iter().any(|a| is_program_in(&normalize(&a.to_string_lossy()), dir))
+            let exe = p.exe().map(|e| normalize(&e.to_string_lossy()));
+            keys.iter().any(|dir| {
+                exe.as_deref().is_some_and(|e| e.starts_with(dir.as_str()))
+                    || p.cmd().iter().any(|a| is_program_in(&normalize(&a.to_string_lossy()), dir))
+            })
         })
     }
 
@@ -149,6 +183,16 @@ mod tests {
         assert!(is_program_in("/home/a/games/hades/bin/hades", dir));
         assert!(!is_program_in("/home/a/games/hades/config.ini", dir), "éditeur ouvrant un fichier");
         assert!(!is_program_in("vim /home/a/games/hades/hades.exe", dir));
+    }
+
+    #[test]
+    fn home_and_var_home_are_the_same_place() {
+        let k = dir_keys(Path::new("/home/sebi/Games/Heroic/Fortnite"));
+        assert!(k.contains(&"/home/sebi/games/heroic/fortnite/".to_string()));
+        assert!(k.contains(&"/var/home/sebi/games/heroic/fortnite/".to_string()), "Bazzite : chemin réel des processus");
+        let k = dir_keys(Path::new("/var/home/sebi/Jeux/X"));
+        assert!(k.contains(&"/home/sebi/jeux/x/".to_string()));
+        assert!(dir_keys(Path::new("C:\\")).is_empty(), "dossier trop court ignoré");
     }
 
     #[test]

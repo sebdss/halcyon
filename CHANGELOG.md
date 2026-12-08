@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## 1.5.1 — Barre de titre Linux, temps de jeu sous Bazzite, statistiques Fortnite
+
+- **Linux : barre de titre intégrée**, comme sous Windows : la barre du bureau (KDE Plasma,
+  GNOME…) disparaît, la barre supérieure de Halcyon porte Réduire, Agrandir et Fermer, et ses
+  zones vides déplacent la fenêtre (double-clic : agrandir). Ancrage aux bords et
+  redimensionnement restent ceux du bureau. `HALCYON_SYSTEM_FRAME=1` rend la barre du bureau.
+- **Linux : icône de Halcyon** dans la barre des tâches et le sélecteur de fenêtres :
+  la fenêtre porte l'identifiant `halcyon` (Wayland et X11), celui du fichier `.desktop`.
+- **Temps de jeu sous Bazzite (et Fedora Silverblue / Kinoite)** : `/home` y est un lien vers
+  `/var/home`, et le système donne aux processus leur chemin réel ; Halcyon cherchait le jeu
+  sous `/home/…` et ne le voyait jamais tourner (Fortnite et les autres jeux Epic, Heroic,
+  standalone). Le dossier du jeu est maintenant reconnu sous ses deux noms et sous son chemin
+  résolu. Si un jeu n'est toujours pas détecté, le journal indique les dossiers surveillés.
+- **Statistiques Fortnite** dans la fiche du jeu (onglet *Statistiques*) : victoires (top 1),
+  éliminations, parties, ratio éliminations / morts, % de victoires, temps de jeu et
+  classements, par mode, depuis toujours ou pour la saison. Données de fortnite-api.com (clé
+  gratuite, rangée dans le coffre des secrets) ; il faut activer *Statistiques de jeu
+  publiques* dans Fortnite. Profil privé, clé refusée ou pseudo inconnu sont expliqués.
+
 ## 1.5.0 — Écosystème gaming
 
 Version publiée sur le canal **Stable**. Notes : `docs/NOTES-1.5.0.md`.

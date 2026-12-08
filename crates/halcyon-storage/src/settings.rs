@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// Champs de [`Settings`] conservés dans le coffre des secrets, jamais dans le JSON.
-pub const SECRET_FIELDS: &[&str] = &["steam_api_key", "ra_api_key", "nexus_api_key", "steamgriddb_api_key", "curseforge_api_key"];
+pub const SECRET_FIELDS: &[&str] = &["steam_api_key", "ra_api_key", "nexus_api_key", "steamgriddb_api_key", "curseforge_api_key", "fortnite_api_key"];
 
 /// Coffre voisin du fichier de configuration (`<données>/secrets`).
 pub fn secret_store(settings_path: &Path) -> crate::secrets::SecretStore {
@@ -154,6 +154,11 @@ pub struct Settings {
     pub nexus_api_key: String,
     /// Clé d'API SteamGridDB (visuels des jeux standalone et ajoutés à la main).
     pub steamgriddb_api_key: String,
+    /// Statistiques Fortnite (1.5.1) : clé fortnite-api.com (coffre des secrets), pseudo Epic
+    /// du compte et sa plateforme (« epic », « psn », « xbl »).
+    pub fortnite_api_key: String,
+    pub fortnite_name: String,
+    pub fortnite_account: String,
     /// Aucune requête réseau, même si une connexion est disponible.
     pub offline_forced: bool,
     /// Performance Center : résumé processeur / mémoire / carte graphique de chaque partie
@@ -522,6 +527,9 @@ impl Default for Settings {
             machine_name: String::new(),
             nexus_api_key: String::new(),
             steamgriddb_api_key: String::new(),
+            fortnite_api_key: String::new(),
+            fortnite_name: String::new(),
+            fortnite_account: "epic".into(),
             offline_forced: false,
             appearance: Appearance::default(),
             pad_profiles: Vec::new(),
@@ -701,6 +709,7 @@ impl Settings {
             "nexus_api_key" => &mut self.nexus_api_key,
             "steamgriddb_api_key" => &mut self.steamgriddb_api_key,
             "curseforge_api_key" => &mut self.curseforge_api_key,
+            "fortnite_api_key" => &mut self.fortnite_api_key,
             _ => unreachable!("champ secret inconnu : {name}"),
         }
     }
