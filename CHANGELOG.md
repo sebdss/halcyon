@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.5.1 — en cours
+
+- **Linux : barre de titre intégrée**, comme sous Windows : la barre du bureau (KDE Plasma,
+  GNOME…) disparaît, la barre supérieure de Halcyon porte Réduire, Agrandir et Fermer, et ses
+  zones vides déplacent la fenêtre (double-clic : agrandir). Ancrage aux bords et
+  redimensionnement restent ceux du bureau. `HALCYON_SYSTEM_FRAME=1` rend la barre du bureau.
+- **Linux : icône de Halcyon** dans la barre des tâches et le sélecteur de fenêtres :
+  la fenêtre porte l'identifiant `halcyon` (Wayland et X11), celui du fichier `.desktop`.
+
 ## 1.5.0 — Écosystème gaming
 
 Version publiée sur le canal **Stable**. Notes : `docs/NOTES-1.5.0.md`.

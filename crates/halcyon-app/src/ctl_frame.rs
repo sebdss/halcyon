@@ -4,7 +4,11 @@
 //! Halcyon porte les boutons Réduire / Agrandir / Fermer, et ses zones vides déplacent la
 //! fenêtre. Le déplacement et le redimensionnement passent par le système (`drag_window`,
 //! `drag_resize_window`) : ancrage aux bords (Aero Snap), Win + flèches et écrans multiples
-//! restent ceux de Windows. Sous Linux, le cadre du bureau est conservé (GNOME, KDE…).
+//! restent ceux de Windows.
+//!
+//! Sous Linux (1.5.1), même barre : la barre de titre du bureau (KDE Plasma, GNOME…) est
+//! retirée ; déplacement, double-clic, ancrage aux bords et redimensionnement restent ceux
+//! du gestionnaire de fenêtres (Wayland : `xdg_toplevel.move` / `resize` ; X11 : `_NET_WM_MOVERESIZE`).
 
 use crate::controller::Controller;
 use crate::AppUi;
@@ -19,12 +23,36 @@ const DOUBLE_CLICK: Duration = Duration::from_millis(450);
 
 /// Vrai si la barre de titre intégrée remplace celle du système.
 /// `HALCYON_SYSTEM_FRAME=1` rend le cadre du système ; `HALCYON_CUSTOM_FRAME=1` force la
-/// barre intégrée ailleurs que sous Windows (essais).
+/// barre intégrée ailleurs (essais sur d'autres systèmes).
 pub(crate) fn custom_frame() -> bool {
     if std::env::var_os("HALCYON_SYSTEM_FRAME").is_some() {
         return false;
     }
-    cfg!(windows) || std::env::var_os("HALCYON_CUSTOM_FRAME").is_some()
+    cfg!(windows) || cfg!(target_os = "linux") || std::env::var_os("HALCYON_CUSTOM_FRAME").is_some()
+}
+
+/// Identifiant de l'application pour le bureau Linux (`app_id` Wayland, `WM_CLASS` X11) :
+/// le même que `StartupWMClass` du fichier `.desktop`. Sans lui, KDE et GNOME ne
+/// rattachent pas la fenêtre à Halcyon et affichent une icône générique.
+pub(crate) const LINUX_APP_ID: &str = "halcyon";
+
+/// Choix du moteur d'affichage avec l'identifiant de l'application (Linux). `SLINT_BACKEND`
+/// reste respecté.
+pub(crate) fn select_backend() {
+    #[cfg(target_os = "linux")]
+    {
+        use slint::winit_030::winit::platform::wayland::WindowAttributesExtWayland;
+        use slint::winit_030::winit::platform::x11::WindowAttributesExtX11;
+        let r = slint::BackendSelector::new()
+            .with_winit_window_attributes_hook(|a| {
+                let a = WindowAttributesExtWayland::with_name(a, LINUX_APP_ID, LINUX_APP_ID);
+                WindowAttributesExtX11::with_name(a, LINUX_APP_ID, LINUX_APP_ID)
+            })
+            .select();
+        if let Err(e) = r {
+            log::warn!("moteur d'affichage par défaut : {e}");
+        }
+    }
 }
 
 impl Controller {
