@@ -240,15 +240,15 @@ textures) est très léger.
   premier ; faces générées (jaquette de repli, tranche, dos) composées au plus six par image.
 - **Repli** : rendu logiciel de Slint (pas d'OpenGL) → 2,5D, mesures de la section précédente.
 
-## 1.5.0-beta.1 — sessions, capteurs, Gaming Hub
+## 1.5.0 — sessions, capteurs, Gaming Hub
 
 Comparaison avec la 1.0.2 **sur la même machine** (2 cœurs virtuels, sans carte graphique,
 Xvfb, rendu logiciel, builds de développement identiques, 5 000 jeux générés par
 `tools/make_big_library.py`, deux séries par version ; médianes). Les valeurs absolues ne
 sont pas comparables aux sections précédentes (autre machine, build de développement) :
-seul l'écart entre les deux versions compte. Données : `bench-1.5.0-beta.1.json`.
+seul l'écart entre les deux versions compte. Données : `bench-1.5.0.json`.
 
-| 2e lancement (base remplie) | 1.0.2 | 1.5.0-beta.1 | Écart |
+| 2e lancement (base remplie) | 1.0.2 | 1.5.0 | Écart |
 |---|---|---|---|
 | Mémoire à l'accueil | 106 Mo | 108,5 Mo | +2,5 Mo (widgets *Dernière session*, *Performances récentes*) |
 | Mémoire après défilement de la bibliothèque | 141,5 Mo | 144 Mo | +2,5 Mo |

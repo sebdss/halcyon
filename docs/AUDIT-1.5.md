@@ -51,7 +51,7 @@ La coquille à espaces fait déjà office de hub. **Manques** : réorganisation 
    **MangoHud** (Linux, intégré à Bazzite ; activé par jeu dans le profil de lancement, journaux
    relus par Halcyon) et **fenêtre compagnon** + RTSS/PresentMon sous Windows.
 3. **Méthode** : une seule branche `v1.5`, une demande de fusion à la fin.
-4. **Numérotation** : 1.0.2 → `1.5.0-beta.N` sur le canal Beta, puis `1.5.0` Stable.
+4. **Numérotation** : 1.0.2 → `1.5.0`, publiée directement sur le canal Stable (choix de Sebi, sans préversion Beta).
 
 ## 4. Faisabilité technique des capteurs
 
@@ -79,7 +79,7 @@ Phase 2 (fondations) ──► Phase 3 (Stats + Sessions) ──► Phase 6 (Lib
 
 | Phase | Contenu | Livrable |
 |---|---|---|
-| 2 — Fondations | Migration **v8** (additive, base lisible par 1.0.x) : `play_sessions.notes`, `play_sessions.perf_id`, `perf_sessions` + colonnes temp/réseau/fps, `mod_history`, `perf_alerts`. Module `core::session` (bilan pur, testé). Trait `SensorSource` par OS dans `integrations::sensors` (Linux hwmon/NVML/sysfs, Windows NVML/PDH). Réglages : monitoring global on/off, intervalles, mode économie. | 1.5.0-beta.1 interne |
+| 2 — Fondations | Migration **v8** (additive, base lisible par 1.0.x) : `play_sessions.notes`, `play_sessions.perf_id`, `perf_sessions` + colonnes temp/réseau/fps, `mod_history`, `perf_alerts`. Module `core::session` (bilan pur, testé). Trait `SensorSource` par OS dans `integrations::sensors` (Linux hwmon/NVML/sysfs, Windows NVML/PDH). Réglages : monitoring global on/off, intervalles, mode économie. | 1.5.0 interne |
 | 3 — Stats + Sessions | Page **Sessions** (historique, filtre par jeu, bilan : durée, jeu, perfs, notes). Liaison session ↔ perf. Stats : heatmap quotidienne, comparaison de deux périodes, vue annuelle, survol des graphiques. | beta.1 |
 | 4 — Performance Center | Capteurs du § 4, alertes (seuils + hystérésis, notification sans vol de focus), ingestion auto MangoHud à la fin d'une partie (chemin `MANGOHUD_CONFIG=output_folder`), comparaison de sessions, rapport exportable (Markdown/CSV). | beta.2 |
 | 5 — Mod Manager | Adaptateurs déclaratifs JSON, dépendances (graphe + ordre, détection de manquants/cycles), historique, export/import de profils (`.halcyonmods` = JSON, sans fichiers de mods), 7z, page Mods globale. Confirmation avant toute suppression. | beta.3 |
@@ -113,10 +113,10 @@ Après chaque phase : `cargo test --workspace`, clippy, build release, contrôle
 | 6 — Library + Hub | ✅ | navigation du cahier des charges (7 espaces, `Spaces.tabbed`), Minecraft dans la Bibliothèque, widgets *Dernière session* et *Performances récentes*, lien fiche → sessions du jeu |
 
 | 7 — Interface | ✅ | Sessions au clavier et à la manette (`SessionsUi.step`, routé par le gestionnaire de touches global), vérification à 1024 × 700 (Sessions, Statistiques, Performances), libellés du bilan sur deux lignes |
-| 8 — Optimisation | ✅ | 1.0.2 contre 1.5.0-beta.1 sur la même machine : +2,5 Mo à l'accueil (objectif ≤ +5 Mo), 0,1 % de processeur au repos dans les deux cas, démarrage inchangé ; aucun fil permanent ajouté (`docs/PERFORMANCES.md`, `bench-1.5.0-beta.1.json`) |
-| 9 — Préparation | ✅ | version `1.5.0-beta.1`, notes `NOTES-1.5.0-beta.1.md`, section du CHANGELOG reprise par `release.yml`, tests (hors interface en local, interface par la CI), demande de fusion `v1.5` → `main` |
+| 8 — Optimisation | ✅ | 1.0.2 contre 1.5.0 sur la même machine : +2,5 Mo à l'accueil (objectif ≤ +5 Mo), 0,1 % de processeur au repos dans les deux cas, démarrage inchangé ; aucun fil permanent ajouté (`docs/PERFORMANCES.md`, `bench-1.5.0.json`) |
+| 9 — Préparation | ✅ | version `1.5.0` (canal Stable, choix de Sebi), notes `NOTES-1.5.0.md`, section du CHANGELOG reprise par `release.yml`, tests (hors interface en local, interface par la CI), demande de fusion `v1.5` → `main` |
 
-**À valider sur une vraie machine avant la 1.5.0 Stable** : capteurs NVIDIA (NVML) et hwmon
+**À valider sur une vraie machine après publication** : capteurs NVIDIA (NVML) et hwmon
 sur Bazzite, lecture d'un vrai journal MangoHud, alertes (notification pendant un jeu en plein
 écran), installateur Windows et AppImage de la préversion.
 

@@ -1,11 +1,11 @@
-# Halcyon 1.5.0-beta.1 — l'écosystème gaming
+# Halcyon 1.5.0 — l'écosystème gaming
 
 La 1.5 fait de Halcyon le centre de contrôle de vos parties : chaque session a son bilan,
 les statistiques s'enrichissent, le Performance Center lit enfin les capteurs du PC et les
 FPS de vos jeux, et la navigation est réorganisée autour de ces usages. Tout reste local :
 aucun compte, aucune donnée envoyée.
 
-Préversion publiée sur le canal **Beta**. Plan et décisions : [`AUDIT-1.5.md`](AUDIT-1.5.md) ·
+Version publiée sur le canal **Stable**. Plan et décisions : [`AUDIT-1.5.md`](AUDIT-1.5.md) ·
 guide : [`GUIDE.md`](GUIDE.md) · détail : [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Ce qui change pour vous
