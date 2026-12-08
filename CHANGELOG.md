@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## 1.5.0-beta.1 — Écosystème gaming
+## 1.5.0 — Écosystème gaming
 
-Première préversion de la 1.5 (canal Beta). Notes : `docs/NOTES-1.5.0-beta.1.md`.
+Version publiée sur le canal **Stable**. Notes : `docs/NOTES-1.5.0.md`.
 
 ### Fondations (phase 2)
 
