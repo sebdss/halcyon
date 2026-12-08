@@ -369,7 +369,9 @@ impl Controller {
                     .spawn(move || {
                         let cancel = AtomicBool::new(false);
                         // Jeu lancé par sa plateforme : confirmation sonore quand il apparaît.
-                        let observed = Watcher::new(probe).wait_session_with(Duration::from_secs(150), &cancel, || {
+                        let mut watcher = Watcher::new(probe);
+                        let watched = watcher.watched().join(", ");
+                        let observed = watcher.wait_session_with(Duration::from_secs(150), &cancel, || {
                             post(move |c| {
                                 c.sound(halcyon_audio::Cue::Launched);
                                 c.launch_screen_running(id);
@@ -385,7 +387,11 @@ impl Controller {
                                 post(move |c| c.on_session_ended(id, o.duration_secs, true));
                             }
                             None => {
-                                log::info!("« {name} » n'a pas été détecté en cours d'exécution : durée non mesurée");
+                                if watched.is_empty() {
+                                    log::info!("« {name} » n'a pas été détecté en cours d'exécution (dossier d'installation inconnu) : durée non mesurée");
+                                } else {
+                                    log::info!("« {name} » n'a pas été détecté en cours d'exécution (aucun processus dans {watched}) : durée non mesurée");
+                                }
                                 // Les compagnons restent ouverts : on ignore quand le jeu se termine.
                                 drop(cleanup.gpu);
                                 post(move |c| c.on_session_ended(id, 0, false));
