@@ -23,7 +23,9 @@ ureq.workspace = true
 zip.workspace = true
 flate2.workspace = true
 sha2.workspace = true
-sysinfo = { version = "0.40", default-features = false, features = ["system", "disk", "gpu"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system", "disk", "gpu", "network"] }
+# NVML (capteurs NVIDIA), chargée à la demande ; déjà présente dans l'arbre via Slint.
+libloading = "0.8"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## 1.5.0 — en cours
+
+### Fondations (phase 2)
+
+- **Sessions de jeu** : chaque session peut porter ses propres notes et est reliée au résumé
+  des performances de la même partie, quel que soit l'ordre d'écriture des deux.
+- **Capteurs** : températures du processeur (Linux : `coretemp`, `k10temp`, `zenpower`) et des
+  cartes graphiques (NVIDIA par NVML sous Windows et Linux ; AMD et pilotes libres par hwmon),
+  puissance et ventilation des cartes graphiques, ventilateurs de la carte mère (Linux),
+  débit réseau. Maximum des températures, puissance moyenne et données échangées sont
+  enregistrés avec chaque partie. Sous Windows, la température du processeur reste « non
+  disponible » : elle exige un pilote noyau, que Halcyon n'installe pas.
+- **Surveillance réglable** : interrupteur général (aucune mesure, même page Performances
+  ouverte), intervalles de la page et des parties, mode économie de ressources.
+- **Historique des mods** : chaque opération est conservée par jeu (500 au plus).
+- Base de données **v8** : colonnes et table ajoutées seulement, aucune donnée réécrite ;
+  une base v8 reste lisible par la 1.0.x.
+
 ## 1.0.2 — Nouveau launcher Epic
 
 ### Bibliothèque

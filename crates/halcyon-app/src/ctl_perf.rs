@@ -4,8 +4,10 @@
 //! Coût maîtrisé :
 //! - mesures en direct sur un fil dédié, **uniquement quand la page est affichée**
 //!   (échantillon toutes les 1,5 s ; arrêt dès qu'on change de page) ;
-//! - pendant une partie (si l'historique est activé) : un échantillon toutes les 10 s,
-//!   sans liste des processus, résumé écrit en base à la fin ;
+//! - pendant une partie (si l'historique est activé) : un échantillon toutes les 10 s par
+//!   défaut, sans liste des processus, avec les capteurs (températures, puissance, réseau)
+//!   si le réglage l'autorise ; résumé écrit en base à la fin et relié à la session ;
+//! - intervalles, mode économie et interrupteur général : `Settings::monitoring` ;
 //! - rien d'autre ne tourne.
 
 use crate::controller::{post, Controller};
@@ -17,10 +19,7 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
 
-const LIVE_INTERVAL: Duration = Duration::from_millis(1500);
-const SESSION_INTERVAL: Duration = Duration::from_secs(10);
 /// Points des courbes (1,5 s chacun : 90 s affichées).
 const CURVE_POINTS: usize = 60;
 
@@ -67,17 +66,19 @@ impl Controller {
         if st.live.is_some() {
             return;
         }
+        // Surveillance désactivée dans les réglages : aucune mesure, même page ouverte.
+        let Some(plan) = self.settings.borrow().monitoring.plan() else { return };
         st.history = History::new(CURVE_POINTS);
         st.samples = 0;
-        st.live = spawn("perf-live", |stop| {
+        st.live = spawn("perf-live", move |stop| {
             let mut m = Monitor::new();
             let mut n: u64 = 0;
             while !stop.load(Ordering::Relaxed) {
                 // Disques : une fois sur dix (leur taille change lentement).
-                let snap = m.sample(true, n.is_multiple_of(10));
+                let snap = m.sample(plan.apps, n.is_multiple_of(10));
                 n += 1;
                 post(move |c| c.perf_publish(snap));
-                std::thread::park_timeout(LIVE_INTERVAL);
+                std::thread::park_timeout(plan.live);
             }
         });
         drop(st);
@@ -203,23 +204,39 @@ impl Controller {
 
     /// Début d'une partie : échantillons espacés, résumé enregistré à la fin.
     pub(crate) fn perf_session_start(&self, game: GameId) {
-        if !self.settings.borrow().perf_history {
-            return;
-        }
+        let plan = {
+            let s = self.settings.borrow();
+            if !s.perf_history {
+                return;
+            }
+            let Some(plan) = s.monitoring.plan() else { return };
+            plan
+        };
         let db = self.db.clone();
         let started_at = halcyon_storage::now_unix();
         let worker = spawn("perf-session", move |stop| {
             let mut m = Monitor::new();
             let mut acc = sysmon::SessionAccumulator::default();
+            let mut sensors = plan.sensors.then(halcyon_integrations::sensors::Sensors::new);
+            let mut sacc = halcyon_integrations::sensors::SensorAccumulator::default();
             let begin = std::time::Instant::now();
-            // Premier échantillon (référence du processeur), puis toutes les 10 s.
+            // Premier échantillon (référence du processeur et du réseau), puis selon le réglage.
             let _ = m.sample(false, false);
+            if let Some(s) = sensors.as_mut() {
+                sacc.add(&s.read());
+            }
             while !stop.load(Ordering::Relaxed) {
-                std::thread::park_timeout(SESSION_INTERVAL);
+                std::thread::park_timeout(plan.session);
                 if stop.load(Ordering::Relaxed) {
                     break;
                 }
                 acc.add(&m.sample(false, false));
+                if let Some(s) = sensors.as_mut() {
+                    sacc.add(&s.read());
+                }
+            }
+            if let Some(s) = sensors.as_mut() {
+                sacc.add(&s.read());
             }
             if acc.samples < 3 {
                 return;
@@ -237,6 +254,12 @@ impl Controller {
                 gpu_avg: acc.gpu_avg(),
                 gpu_max: acc.gpu_max,
                 vram_max_mb: acc.vram_max_mb,
+                cpu_temp_max: sacc.cpu_temp_max,
+                gpu_temp_max: sacc.gpu_temp_max,
+                gpu_power_avg_w: sacc.gpu_power_avg_w(),
+                net_rx_bytes: sacc.net_bytes().map(|b| b.0),
+                net_tx_bytes: sacc.net_bytes().map(|b| b.1),
+                ..Default::default()
             };
             if let Err(e) = db.lock().unwrap_or_else(|e| e.into_inner()).record_perf_session(&p) {
                 log::error!("historique des performances : {e}");

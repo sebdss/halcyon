@@ -73,6 +73,27 @@ pub fn monthly(items: impl IntoIterator<Item = (i64, u64)>, now: i64, tz: i64, n
     out
 }
 
+/// `n` derniers jours (activité quotidienne, carte de chaleur), le plus ancien en premier.
+/// Libellé : jour du mois.
+pub fn daily(items: impl IntoIterator<Item = (i64, u64)>, now: i64, tz: i64, n: usize) -> Vec<Bucket> {
+    let today = local_day(now, tz);
+    let mut out: Vec<Bucket> = (0..n)
+        .rev()
+        .map(|i| {
+            let day = today - i as i64;
+            let (_, _, d) = civil_from_days(day);
+            Bucket { label: d.to_string(), start: day * DAY - tz, value: 0 }
+        })
+        .collect();
+    for (t, v) in items {
+        let idx = today - local_day(t, tz);
+        if (0..n as i64).contains(&idx) {
+            out[n - 1 - idx as usize].value += v;
+        }
+    }
+    out
+}
+
 /// Ratio de chaque barre par rapport à la plus haute (pour l'affichage).
 pub fn ratios(buckets: &[Bucket]) -> Vec<f32> {
     let max = buckets.iter().map(|b| b.value).max().unwrap_or(0).max(1);
@@ -126,5 +147,14 @@ mod tests {
         assert_eq!(ratios(&b), [0.4, 0.0, 1.0]);
         assert_eq!(streak([NOW, NOW - DAY, NOW - 2 * DAY, NOW - 5 * DAY], NOW, 0), 3);
         assert_eq!(streak([NOW - 3 * DAY], NOW, 0), 0);
+    }
+
+    #[test]
+    fn days_in_local_time() {
+        // 23:30 UTC le 2 novembre = 0:30 le 3 novembre à UTC+1.
+        let late = NOW - 12 * 3600 - 1800;
+        let b = daily([(NOW, 60), (late, 30), (NOW - DAY - 7200, 5), (NOW - 30 * DAY, 99), (NOW + DAY, 1)], NOW, 3600, 3);
+        assert_eq!(b.iter().map(|x| x.label.as_str()).collect::<Vec<_>>(), ["1", "2", "3"]);
+        assert_eq!(b.iter().map(|x| x.value).collect::<Vec<_>>(), [0, 5, 90]);
     }
 }

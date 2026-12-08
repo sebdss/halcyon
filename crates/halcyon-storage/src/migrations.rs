@@ -209,4 +209,32 @@ pub const MIGRATIONS: &[&str] = &[
     ALTER TABLE collection_games ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
     CREATE INDEX IF NOT EXISTS idx_collection_games_game ON collection_games(game_id);
     "#,
+    // v8 (Halcyon 1.5) — sessions de jeu : notes par session et lien vers le résumé des
+    // performances ; capteurs et FPS dans le résumé (colonnes facultatives : NULL = non
+    // mesuré) ; historique des opérations sur les mods. Colonnes et table ajoutées
+    // seulement : une base v8 reste lisible par la 1.0.x.
+    r#"
+    ALTER TABLE play_sessions ADD COLUMN notes TEXT NOT NULL DEFAULT '';
+    ALTER TABLE play_sessions ADD COLUMN perf_id INTEGER REFERENCES perf_sessions(id) ON DELETE SET NULL;
+
+    ALTER TABLE perf_sessions ADD COLUMN cpu_temp_max REAL;
+    ALTER TABLE perf_sessions ADD COLUMN gpu_temp_max REAL;
+    ALTER TABLE perf_sessions ADD COLUMN gpu_power_avg_w REAL;
+    ALTER TABLE perf_sessions ADD COLUMN net_rx_bytes INTEGER;
+    ALTER TABLE perf_sessions ADD COLUMN net_tx_bytes INTEGER;
+    ALTER TABLE perf_sessions ADD COLUMN fps_avg REAL;
+    ALTER TABLE perf_sessions ADD COLUMN fps_low1 REAL;
+    ALTER TABLE perf_sessions ADD COLUMN fps_low01 REAL;
+    ALTER TABLE perf_sessions ADD COLUMN frame_log TEXT;
+
+    CREATE TABLE mod_history (
+        id       INTEGER PRIMARY KEY,
+        game_id  INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+        at       INTEGER NOT NULL,
+        action   TEXT    NOT NULL,
+        mod_name TEXT    NOT NULL DEFAULT '',
+        detail   TEXT    NOT NULL DEFAULT ''
+    );
+    CREATE INDEX idx_mod_history_game ON mod_history(game_id, at);
+    "#,
 ];

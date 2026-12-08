@@ -31,6 +31,7 @@ pub mod rahash;
 pub mod retro;
 pub mod roms;
 pub mod saves;
+pub mod sensors;
 pub mod standalone;
 pub mod steam;
 pub mod steam_appinfo;

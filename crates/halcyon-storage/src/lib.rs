@@ -18,17 +18,19 @@ pub mod perf;
 pub mod repo;
 pub mod saves_mods;
 pub mod secrets;
+pub mod sessions;
 pub mod settings;
 pub mod tracking;
 
 pub use db::Database;
-pub use perf::PerfSession;
+pub use perf::{PerfSession, StoredPerfSession};
+pub use sessions::{GameSession, ModAction, ModEvent, SessionFilter};
 pub use paths::AppPaths;
 pub use activity::{Activity, ActivityKind};
 pub use repo::{ArtworkKind, MergeStats};
 pub use saves_mods::{ModEntry, ModProfile, ModState, SaveConfig};
 pub use tracking::{Session, SmartCollection, VersionChange};
-pub use settings::{EmulatorSettings, RomFolder, Settings};
+pub use settings::{EmulatorSettings, MonitoringPlan, MonitoringSettings, RomFolder, Settings};
 
 #[derive(Debug, thiserror::Error)]
 pub enum StorageError {

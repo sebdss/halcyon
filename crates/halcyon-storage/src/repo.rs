@@ -459,6 +459,7 @@ impl Database {
             "INSERT INTO play_sessions (game_id, started_at, duration_secs) VALUES (?1, ?2, ?3)",
             params![id, started_at, duration_secs as i64],
         )?;
+        self.link_play_to_perf(self.conn.last_insert_rowid())?;
         self.conn.execute(
             "UPDATE games SET playtime_secs = playtime_secs + ?2, last_played = MAX(COALESCE(last_played, 0), ?3)
              WHERE id = ?1",
