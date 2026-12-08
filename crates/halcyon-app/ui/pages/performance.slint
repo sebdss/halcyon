@@ -5,7 +5,50 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { Nav, Page } from "../state.slint";
 import { PerfUi } from "../perf_state.slint";
-import { Panel, SectionTitle, Overline, PageHeader, SecondaryButton, PrimaryButton, Badge, Notice, Toggle, MeterRow, BigStat, Icon } from "../components.slint";
+import { Panel, SectionTitle, Overline, PageHeader, SecondaryButton, PrimaryButton, Badge, Notice, Toggle, MeterRow, BigStat, Icon, Segmented, Rubric } from "../components.slint";
+
+/// Réglage à interrupteur : libellé, explication, bascule.
+component SwitchRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> detail;
+    in property <bool> checked;
+    callback toggled(bool);
+    spacing: 16px;
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 3px;
+        alignment: center;
+        Text { text: root.label; color: Theme.text; font-size: Theme.t-small; font-weight: 600; }
+        if root.detail != "": Text { text: root.detail; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+    }
+    VerticalLayout {
+        alignment: center;
+        Toggle { checked: root.checked; toggled(on) => { root.toggled(on); } }
+    }
+}
+
+/// Seuil d'alerte : moins, valeur, plus (0 = alerte coupée).
+component ThresholdRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <int> value;
+    in property <string> unit;
+    in property <bool> enabled: true;
+    callback step(int);
+    spacing: 10px;
+    Text { text: root.label; color: root.enabled ? Theme.text : Theme.text-dim; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+    SecondaryButton { h: 30px; text: "−"; enabled: root.enabled; clicked => { root.step(-1); } }
+    Text {
+        width: 78px;
+        text: root.value == 0 ? @tr("coupée") : root.value + " " + root.unit;
+        color: root.enabled ? Theme.text : Theme.text-dim;
+        font-family: Theme.display;
+        font-size: Theme.t-small;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    SecondaryButton { h: 30px; text: "+"; enabled: root.enabled; clicked => { root.step(1); } }
+}
 
 /// Courbe en barres (valeurs 0–1), la plus récente à droite.
 component Curve inherits Rectangle {
@@ -70,7 +113,11 @@ export component PerformancePage inherits Rectangle {
                 }
             }
 
-            HorizontalLayout {
+            if !PerfUi.mon-enabled: Notice {
+                text: @tr("La surveillance matérielle est désactivée : Halcyon ne lit aucun compteur ni capteur, ni sur cette page ni pendant les parties. Réactivez-la dans « Réglages de la surveillance », en bas de cette page.");
+            }
+
+            if PerfUi.mon-enabled: HorizontalLayout {
                 spacing: Theme.s6;
                 MeasureCard {
                     title: @tr("Processeur");
@@ -113,9 +160,43 @@ export component PerformancePage inherits Rectangle {
                 }
             }
 
-            SectionTitle { text: @tr("Recommandations"); }
-            if !PerfUi.recos-ready: Text { text: @tr("Analyse en cours (quelques secondes de mesures sont nécessaires)…"); color: Theme.text-dim; font-size: Theme.t-small; }
-            if PerfUi.recos-ready && PerfUi.recos.length == 0: Notice { text: @tr("Rien à signaler : mémoire, processeur et stockage laissent de la marge pour jouer."); }
+            if PerfUi.sensors-on && PerfUi.mon-enabled: HorizontalLayout {
+                spacing: Theme.s6;
+                MeasureCard {
+                    title: @tr("Températures");
+                    value: PerfUi.cpu-temp;
+                    caption: PerfUi.cpu-temp-note != "" ? PerfUi.cpu-temp-note : @tr("processeur");
+                    for g in PerfUi.gpu-sensors: VerticalLayout {
+                        spacing: 2px;
+                        Text { text: g.name; color: Theme.text; font-size: Theme.t-small; font-weight: 600; overflow: elide; }
+                        Text {
+                            text: g.temp + (g.power != "" ? " · " + g.power : "") + (g.fan != "" ? " · " + g.fan : "");
+                            color: Theme.text-dim;
+                            font-size: Theme.t-caption;
+                            overflow: elide;
+                        }
+                    }
+                    if PerfUi.gpu-sensors.length == 0: Text { text: @tr("Aucun capteur de carte graphique lisible."); color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+                    for f in PerfUi.fans: HorizontalLayout {
+                        Text { text: f.label; color: Theme.text-dim; font-size: Theme.t-caption; horizontal-stretch: 1; overflow: elide; }
+                        Text { text: f.value; color: Theme.text-muted; font-size: Theme.t-caption; }
+                    }
+                }
+                MeasureCard {
+                    title: @tr("Réseau");
+                    value: "↓ " + PerfUi.net-down;
+                    caption: "↑ " + PerfUi.net-up;
+                }
+                MeasureCard {
+                    title: @tr("Activité des disques");
+                    value: PerfUi.disk-read;
+                    caption: @tr("en lecture, {} en écriture", PerfUi.disk-write);
+                }
+            }
+
+            if PerfUi.mon-enabled: SectionTitle { text: @tr("Recommandations"); }
+            if PerfUi.mon-enabled && !PerfUi.recos-ready: Text { text: @tr("Analyse en cours (quelques secondes de mesures sont nécessaires)…"); color: Theme.text-dim; font-size: Theme.t-small; }
+            if PerfUi.mon-enabled && PerfUi.recos-ready && PerfUi.recos.length == 0: Notice { text: @tr("Rien à signaler : mémoire, processeur et stockage laissent de la marge pour jouer."); }
             for r in PerfUi.recos: Rectangle {
                 height: row.preferred-height;
                 Rectangle { x: 0; width: 2px; background: r.warning ? Theme.warm : Theme.accent; }
@@ -135,7 +216,7 @@ export component PerformancePage inherits Rectangle {
                 }
             }
 
-            HorizontalLayout {
+            if PerfUi.mon-enabled: HorizontalLayout {
                 spacing: 18px;
                 alignment: stretch;
                 Rectangle {
@@ -183,11 +264,12 @@ export component PerformancePage inherits Rectangle {
             HorizontalLayout {
                 spacing: 12px;
                 SectionTitle { text: @tr("Historique des parties"); vertical-alignment: center; horizontal-stretch: 1; }
+                SecondaryButton { h: 32px; text: @tr("Exporter un rapport"); icon: Icons.upload; has-icon: true; clicked => { PerfUi.export-report(); } }
                 Text { text: @tr("Mesurer pendant les parties"); color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; }
                 Toggle { y: 4px; checked: PerfUi.history-enabled; toggled(on) => { PerfUi.set-history(on); } }
             }
             Text {
-                text: @tr("Un relevé toutes les 10 secondes pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus.");
+                text: @tr("Des relevés réguliers pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique, capteurs du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus, avec les FPS si un journal MangoHud ou PresentMon a été écrit pendant la partie. Le bilan de chaque partie est dans Sessions.");
                 color: Theme.text-dim;
                 font-size: Theme.t-caption;
                 wrap: word-wrap;
@@ -198,7 +280,7 @@ export component PerformancePage inherits Rectangle {
                 border-radius: Theme.radius;
                 background: touch.has-hover ? Theme.surface : transparent;
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
-                touch := TouchArea { mouse-cursor: pointer; clicked => { Nav.go(Page.library); } }
+                touch := TouchArea { mouse-cursor: pointer; clicked => { Nav.go(Page.sessions); } }
                 HorizontalLayout {
                     padding-left: 16px;
                     padding-right: 16px;
@@ -208,6 +290,12 @@ export component PerformancePage inherits Rectangle {
                         horizontal-stretch: 2;
                         Text { text: s.game; color: Theme.text; font-size: Theme.t-small; font-weight: 650; overflow: elide; }
                         Text { text: s.date + ", " + s.duration; color: Theme.text-dim; font-size: Theme.t-overline; overflow: elide; }
+                    }
+                    if s.fps != "": VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        Text { text: @tr("Images"); color: Theme.text-dim; font-size: Theme.t-overline; }
+                        Text { text: s.fps; color: Theme.text-muted; font-size: Theme.t-caption; overflow: elide; }
                     }
                     VerticalLayout {
                         alignment: center;
@@ -237,7 +325,7 @@ export component PerformancePage inherits Rectangle {
                 SecondaryButton { h: 36px; text: @tr("Ouvrir un journal…"); icon: Icons.folder; has-icon: true; clicked => { PerfUi.open-frame-log(); } }
             }
             Notice {
-                text: @tr("Halcyon n'injecte rien dans les jeux (anti-triche, stabilité). Les images sont mesurées par MangoHud sous Linux (option output_folder, puis Maj+F2 pendant la partie) ou PresentMon sous Windows (export CSV), dont Halcyon lit le journal. Sans journal, aucune valeur n'est affichée.");
+                text: @tr("Halcyon n'injecte rien dans les jeux (anti-triche, stabilité). Les images sont mesurées par MangoHud sous Linux (overlay ; option output_folder, puis Maj+F2 ou autostart_log=1) ou PresentMon sous Windows (export CSV). À la fin d'une partie mesurée, Halcyon lit le journal écrit pendant cette partie dans le dossier choisi ici ou, à défaut, dans l'output_folder de MangoHud.conf. Sans journal, aucune valeur n'est affichée.");
             }
             if PerfUi.frame-error != "": Notice { text: PerfUi.frame-error; warning: true; }
             if PerfUi.frame-ready: Rectangle {
@@ -274,6 +362,61 @@ export component PerformancePage inherits Rectangle {
                         }
                     }
                     Text { text: PerfUi.frame-info; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+                }
+            }
+
+            Rubric {
+                title: @tr("Réglages de la surveillance");
+                note: @tr("appliqués immédiatement");
+                HorizontalLayout {
+                    spacing: Theme.s6;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 16px;
+                        alignment: start;
+                        SwitchRow {
+                            label: @tr("Surveillance matérielle");
+                            detail: @tr("Désactivée, Halcyon ne lit plus aucun compteur : ni sur cette page, ni pendant les parties.");
+                            checked: PerfUi.mon-enabled;
+                            toggled(on) => { PerfUi.set-monitoring("enabled", on); }
+                        }
+                        SwitchRow {
+                            label: @tr("Capteurs");
+                            detail: @tr("Températures, ventilateurs, puissance, réseau et activité des disques.");
+                            checked: PerfUi.mon-sensors;
+                            toggled(on) => { PerfUi.set-monitoring("sensors", on); }
+                        }
+                        SwitchRow {
+                            label: @tr("Mode économie de ressources");
+                            detail: @tr("Relevés espacés (3 s au moins sur cette page, 30 s pendant les parties) et sans liste des applications.");
+                            checked: PerfUi.mon-eco;
+                            toggled(on) => { PerfUi.set-monitoring("eco", on); }
+                        }
+                        HorizontalLayout {
+                            spacing: 16px;
+                            Text { text: @tr("Rafraîchissement de cette page"); color: Theme.text; font-size: Theme.t-small; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
+                            Segmented { items: [@tr("1 s"), @tr("1,5 s"), @tr("3 s"), @tr("5 s")]; selected: PerfUi.live-idx; activated(i) => { PerfUi.set-interval("live", i); } }
+                        }
+                        HorizontalLayout {
+                            spacing: 16px;
+                            Text { text: @tr("Relevés pendant les parties"); color: Theme.text; font-size: Theme.t-small; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
+                            Segmented { items: [@tr("5 s"), @tr("10 s"), @tr("30 s"), @tr("60 s")]; selected: PerfUi.session-idx; activated(i) => { PerfUi.set-interval("session", i); } }
+                        }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 14px;
+                        alignment: start;
+                        SwitchRow {
+                            label: @tr("Alertes pendant les parties");
+                            detail: @tr("Notification du système, sans quitter le jeu, quand un seuil est dépassé deux relevés de suite ; une seule fois tant que la valeur ne redescend pas.");
+                            checked: PerfUi.mon-alerts;
+                            toggled(on) => { PerfUi.set-monitoring("alerts", on); }
+                        }
+                        ThresholdRow { label: @tr("Température du processeur"); value: PerfUi.alert-cpu; unit: "°C"; enabled: PerfUi.mon-alerts; step(d) => { PerfUi.adjust-threshold("cpu", d); } }
+                        ThresholdRow { label: @tr("Température de la carte graphique"); value: PerfUi.alert-gpu; unit: "°C"; enabled: PerfUi.mon-alerts; step(d) => { PerfUi.adjust-threshold("gpu", d); } }
+                        ThresholdRow { label: @tr("Mémoire utilisée"); value: PerfUi.alert-ram; unit: "%"; enabled: PerfUi.mon-alerts; step(d) => { PerfUi.adjust-threshold("ram", d); } }
+                    }
                 }
             }
         }

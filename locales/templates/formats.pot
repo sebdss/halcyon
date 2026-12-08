@@ -12,7 +12,7 @@ msgstr ""
 "X-Halcyon-Decimal-Separator: ,\n"
 "X-Halcyon-Domain: formats\n"
 
-#: crates/halcyon-app/src/ctl_home.rs:99 crates/halcyon-app/src/ctl_home.rs:101 crates/halcyon-installer/src/engine.rs:432
+#: crates/halcyon-app/src/ctl_home.rs:101 crates/halcyon-app/src/ctl_home.rs:103 crates/halcyon-installer/src/engine.rs:432
 #: crates/halcyon-integrations/src/sysmon.rs:374 crates/halcyon-minecraft/src/mods.rs:512 crates/halcyon-update/src/download.rs:245
 #, placeholders
 msgid "{v} Go"
@@ -42,6 +42,11 @@ msgstr ""
 #, placeholders
 msgctxt "date"
 msgid "{month} {year}"
+msgstr ""
+
+#: crates/halcyon-app/src/ctl_sessions.rs:67 crates/halcyon-minecraft/src/mods.rs:514 crates/halcyon-update/src/download.rs:249
+#, placeholders
+msgid "{v} Ko"
 msgstr ""
 
 #: crates/halcyon-app/src/ctl_tracking.rs:38 crates/halcyon-core/src/util.rs:107
@@ -172,11 +177,6 @@ msgstr ""
 #: crates/halcyon-integrations/src/launchbox.rs:219 crates/halcyon-integrations/src/launchbox.rs:220 crates/halcyon-update/src/download.rs:220
 #, placeholders
 msgid "écriture : {e}"
-msgstr ""
-
-#: crates/halcyon-minecraft/src/mods.rs:514 crates/halcyon-update/src/download.rs:249
-#, placeholders
-msgid "{v} Ko"
 msgstr ""
 
 #: crates/halcyon-minecraft/src/mods.rs:515 crates/halcyon-update/src/download.rs:251

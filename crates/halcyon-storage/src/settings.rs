@@ -167,6 +167,8 @@ pub struct Settings {
     pub ui_profiles: Vec<UiProfile>,
     /// Dossier des journaux de temps d'image (MangoHud `output_folder`, PresentMon).
     pub frametime_dir: Option<PathBuf>,
+    /// Surveillance matérielle (1.5) : interrupteur général, intervalles, mode économie.
+    pub monitoring: MonitoringSettings,
 
     pub appearance: Appearance,
     /// Profils de manette (touches de navigation, options des émulateurs).
@@ -309,7 +311,10 @@ pub mod widget {
     pub const SUGGESTIONS: u8 = 11;
     pub const ADDED: u8 = 12;
     pub const PLAYING: u8 = 13;
-    pub const COUNT: u8 = 14;
+    /// 1.5 : bilan de la dernière session, puis FPS des dernières parties mesurées.
+    pub const LAST_SESSION: u8 = 14;
+    pub const PERF_TREND: u8 = 15;
+    pub const COUNT: u8 = 16;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -329,8 +334,10 @@ impl Appearance {
         vec![
             on(CONTINUE, 3),
             on(RECENT, 3),
+            on(LAST_SESSION, 2),
             on(PLAYTIME, 1),
             on(STATS, 2),
+            on(PERF_TREND, 1),
             on(FAVORITES, 3),
             on(ACHIEVEMENTS, 2),
             on(LIBRARY, 1),
@@ -378,7 +385,9 @@ impl Appearance {
         }
         for d in Self::default_widgets() {
             if !out.iter().any(|o| o.kind == d.kind) {
-                out.push(WidgetConf { enabled: false, ..d });
+                // « Dernière session » (1.5) apparaît d'emblée ; les autres nouveaux widgets
+                // attendent d'être activés.
+                out.push(WidgetConf { enabled: d.kind == LAST_SESSION, ..d });
             }
         }
         out
@@ -532,7 +541,89 @@ impl Default for Settings {
             download_concurrency: 2,
             ui_profiles: Vec::new(),
             frametime_dir: None,
+            monitoring: MonitoringSettings::default(),
         }
+    }
+}
+
+/// Réglages de la surveillance matérielle (Performance Center, sessions).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MonitoringSettings {
+    /// Interrupteur général : désactivé, Halcyon ne lit aucun compteur ni capteur
+    /// (page Performances comprise).
+    pub enabled: bool,
+    /// Températures, ventilateurs, puissance et réseau, en plus du processeur et de la mémoire.
+    pub sensors: bool,
+    /// Rafraîchissement de la page Performances (ms).
+    pub live_interval_ms: u32,
+    /// Échantillonnage pendant une partie (s).
+    pub session_interval_secs: u32,
+    /// Mode économie de ressources : intervalles allongés, sans liste des applications.
+    pub eco: bool,
+    /// Alertes pendant les parties (notification système, sans prendre le focus).
+    pub alerts: bool,
+    /// Seuils des alertes (0 = alerte désactivée).
+    pub alert_cpu_temp_c: u32,
+    pub alert_gpu_temp_c: u32,
+    pub alert_ram_percent: u32,
+}
+
+impl Default for MonitoringSettings {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            sensors: true,
+            live_interval_ms: 1_500,
+            session_interval_secs: 10,
+            eco: false,
+            alerts: true,
+            alert_cpu_temp_c: 90,
+            alert_gpu_temp_c: 85,
+            alert_ram_percent: 92,
+        }
+    }
+}
+
+/// Intervalles réellement appliqués (bornés, mode économie compris).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MonitoringPlan {
+    pub live: std::time::Duration,
+    pub session: std::time::Duration,
+    pub apps: bool,
+    pub sensors: bool,
+}
+
+impl MonitoringSettings {
+    pub const LIVE_MS: std::ops::RangeInclusive<u32> = 500..=10_000;
+    pub const SESSION_SECS: std::ops::RangeInclusive<u32> = 2..=60;
+    /// Bornes des seuils proposés (au-delà : valeur jugée erronée, ramenée dans l'intervalle).
+    pub const TEMP_C: std::ops::RangeInclusive<u32> = 50..=110;
+    pub const RAM_PERCENT: std::ops::RangeInclusive<u32> = 50..=99;
+
+    /// Seuils effectifs (°C, °C, %), 0 si l'alerte est coupée.
+    pub fn thresholds(&self) -> (u32, u32, u32) {
+        if !self.alerts {
+            return (0, 0, 0);
+        }
+        let clamp = |v: u32, r: &std::ops::RangeInclusive<u32>| if v == 0 { 0 } else { v.clamp(*r.start(), *r.end()) };
+        (clamp(self.alert_cpu_temp_c, &Self::TEMP_C), clamp(self.alert_gpu_temp_c, &Self::TEMP_C), clamp(self.alert_ram_percent, &Self::RAM_PERCENT))
+    }
+
+    /// `None` : surveillance désactivée, aucun fil de mesure ne doit démarrer.
+    pub fn plan(&self) -> Option<MonitoringPlan> {
+        if !self.enabled {
+            return None;
+        }
+        let live = self.live_interval_ms.clamp(*Self::LIVE_MS.start(), *Self::LIVE_MS.end());
+        let session = self.session_interval_secs.clamp(*Self::SESSION_SECS.start(), *Self::SESSION_SECS.end());
+        let (live, session) = if self.eco { ((live * 2).max(3_000), (session * 3).max(30)) } else { (live, session) };
+        Some(MonitoringPlan {
+            live: std::time::Duration::from_millis(live as u64),
+            session: std::time::Duration::from_secs(session as u64),
+            apps: !self.eco,
+            sensors: self.sensors,
+        })
     }
 }
 
@@ -855,6 +946,25 @@ mod tests {
         assert!(w.iter().filter(|x| x.kind == widget::CAPTURES).all(|x| !x.enabled));
         // Sans rien : disposition par défaut.
         assert_eq!(Appearance::default().widgets(), Appearance::default_widgets());
+    }
+
+    #[test]
+    fn monitoring_plan_bounds_eco_and_off() {
+        let m = MonitoringSettings::default();
+        let p = m.plan().unwrap();
+        assert_eq!((p.live.as_millis(), p.session.as_secs(), p.apps, p.sensors), (1_500, 10, true, true));
+        let wild = MonitoringSettings { live_interval_ms: 1, session_interval_secs: 9_999, ..m.clone() };
+        let p = wild.plan().unwrap();
+        assert_eq!((p.live.as_millis(), p.session.as_secs()), (500, 60));
+        let eco = MonitoringSettings { eco: true, ..m.clone() }.plan().unwrap();
+        assert_eq!((eco.live.as_millis(), eco.session.as_secs(), eco.apps), (3_000, 30, false));
+        assert_eq!(MonitoringSettings { enabled: false, ..m.clone() }.plan(), None);
+        assert_eq!(m.thresholds(), (90, 85, 92));
+        assert_eq!(MonitoringSettings { alert_cpu_temp_c: 500, alert_gpu_temp_c: 0, alert_ram_percent: 3, ..m.clone() }.thresholds(), (110, 0, 50));
+        assert_eq!(MonitoringSettings { alerts: false, ..m }.thresholds(), (0, 0, 0));
+        // Réglages 1.0.x : la section absente prend les valeurs par défaut.
+        let old: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(old.monitoring, MonitoringSettings::default());
     }
 }
 

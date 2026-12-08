@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/halcyon-demo").resolve()
 COUNT = int(sys.argv[2]) if len(sys.argv) > 2 else 36
-FONT = Path(__file__).resolve().parent.parent / "crates/halcyon-app/ui/fonts/Inter-Bold.ttf"
+FONT = Path(__file__).resolve().parent.parent / "crates/halcyon-app/ui/fonts/Archivo-Bold.ttf"
 
 WORDS_A = ["Ember", "Salt", "Neon", "Hollow", "Iron", "Velvet", "Glass", "Solar", "Rust", "Frost", "Echo",
            "Paper", "Cinder", "Quiet", "Lunar", "Wild", "Static", "Amber", "Tidal", "Copper"]

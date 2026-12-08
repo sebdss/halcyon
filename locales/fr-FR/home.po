@@ -122,22 +122,42 @@ msgid "ces 7 derniers jours (suivi local)"
 msgstr "ces 7 derniers jours (suivi local)"
 
 #: crates/halcyon-app/ui/pages/home.slint:516
+msgid "Toutes les sessions"
+msgstr "Toutes les sessions"
+
+#: crates/halcyon-app/ui/pages/home.slint:518
+msgid "Aucune session suivie pour l'instant."
+msgstr "Aucune session suivie pour l'instant."
+
+#: crates/halcyon-app/ui/pages/home.slint:532
+msgid "Pas de mesures pour cette partie."
+msgstr "Pas de mesures pour cette partie."
+
+#: crates/halcyon-app/ui/pages/home.slint:550
+msgid "Aucune partie avec des FPS mesurés : lancez vos jeux avec MangoHud (Linux) ou PresentMon (Windows)."
+msgstr "Aucune partie avec des FPS mesurés : lancez vos jeux avec MangoHud (Linux) ou PresentMon (Windows)."
+
+#: crates/halcyon-app/ui/pages/home.slint:551
+msgid "FPS moyens des dernières parties mesurées"
+msgstr "FPS moyens des dernières parties mesurées"
+
+#: crates/halcyon-app/ui/pages/home.slint:560
 msgid "Aucun temps de jeu connu."
 msgstr "Aucun temps de jeu connu."
 
-#: crates/halcyon-app/ui/pages/home.slint:527
+#: crates/halcyon-app/ui/pages/home.slint:571
 msgid "Aucune activité enregistrée."
 msgstr "Aucune activité enregistrée."
 
-#: crates/halcyon-app/ui/pages/home.slint:544
+#: crates/halcyon-app/ui/pages/home.slint:588
 msgid "Aucune information de stockage disponible."
 msgstr "Aucune information de stockage disponible."
 
-#: crates/halcyon-app/ui/pages/home.slint:558
+#: crates/halcyon-app/ui/pages/home.slint:602
 msgid "Gérer"
 msgstr "Gérer"
 
-#: crates/halcyon-app/ui/pages/home.slint:560
+#: crates/halcyon-app/ui/pages/home.slint:604
 msgid "Aucun émulateur détecté. Ajoutez un dossier de ROM et installez un émulateur pris en charge."
 msgstr "Aucun émulateur détecté. Ajoutez un dossier de ROM et installez un émulateur pris en charge."
 
@@ -161,110 +181,131 @@ msgstr "Activité récente"
 msgid "Ajoutés récemment"
 msgstr "Ajoutés récemment"
 
-#: crates/halcyon-app/src/ctl_home.rs:97
+#: crates/halcyon-app/src/ctl_home.rs:39
+msgid "Performances récentes"
+msgstr "Performances récentes"
+
+#: crates/halcyon-app/src/ctl_home.rs:99
 #, placeholders
 msgid "{v} To"
 msgstr "{v} To"
 
-#: crates/halcyon-app/src/ctl_home.rs:256
+#: crates/halcyon-app/src/ctl_home.rs:145
+#, placeholders
+msgid " (1 % low {v})"
+msgstr " (1 % low {v})"
+
+#: crates/halcyon-app/src/ctl_home.rs:146
+msgid "Images par seconde"
+msgstr "Images par seconde"
+
+#: crates/halcyon-app/src/ctl_home.rs:149
+msgid "Processeur (max)"
+msgstr "Processeur (max)"
+
+#: crates/halcyon-app/src/ctl_home.rs:152
+msgid "Carte graphique (max)"
+msgstr "Carte graphique (max)"
+
+#: crates/halcyon-app/src/ctl_home.rs:155
+msgid "Charge du processeur"
+msgstr "Charge du processeur"
+
+#: crates/halcyon-app/src/ctl_home.rs:315
 msgid "saisi"
 msgstr "saisi"
 
-#: crates/halcyon-app/src/ctl_home.rs:332
+#: crates/halcyon-app/src/ctl_home.rs:395
 msgctxt "weekday"
 msgid "jeu"
 msgstr "jeu"
 
-#: crates/halcyon-app/src/ctl_home.rs:332
+#: crates/halcyon-app/src/ctl_home.rs:395
 msgctxt "weekday"
 msgid "ven"
 msgstr "ven"
 
-#: crates/halcyon-app/src/ctl_home.rs:332
+#: crates/halcyon-app/src/ctl_home.rs:395
 msgctxt "weekday"
 msgid "sam"
 msgstr "sam"
 
-#: crates/halcyon-app/src/ctl_home.rs:332
+#: crates/halcyon-app/src/ctl_home.rs:395
 msgctxt "weekday"
 msgid "dim"
 msgstr "dim"
 
-#: crates/halcyon-app/src/ctl_home.rs:332
+#: crates/halcyon-app/src/ctl_home.rs:395
 msgctxt "weekday"
 msgid "lun"
 msgstr "lun"
 
-#: crates/halcyon-app/src/ctl_home.rs:332
+#: crates/halcyon-app/src/ctl_home.rs:395
 msgctxt "weekday"
 msgid "mar"
 msgstr "mar"
 
-#: crates/halcyon-app/src/ctl_home.rs:332
+#: crates/halcyon-app/src/ctl_home.rs:395
 msgctxt "weekday"
 msgid "mer"
 msgstr "mer"
 
-#: crates/halcyon-app/src/ctl_home.rs:340
+#: crates/halcyon-app/src/ctl_home.rs:403
 msgctxt "weekday"
 msgid "auj."
 msgstr "auj."
 
-#: crates/halcyon-app/src/ctl_home.rs:348
+#: crates/halcyon-app/src/ctl_home.rs:411
 msgid "0 min"
 msgstr "0 min"
 
-#: crates/halcyon-app/src/ctl_home.rs:399
+#: crates/halcyon-app/src/ctl_home.rs:462
 msgid "détecté"
 msgstr "détecté"
 
-#: crates/halcyon-app/src/ctl_home.rs:438
+#: crates/halcyon-app/src/ctl_home.rs:501
 #, placeholders
 msgid "{used} libres sur {total}"
 msgstr "{used} libres sur {total}"
 
-#: crates/halcyon-app/src/ctl_home.rs:444
+#: crates/halcyon-app/src/ctl_home.rs:507
 #, placeholders
 msgid "Jeux installés ({with_size} avec taille connue)"
 msgstr "Jeux installés ({with_size} avec taille connue)"
 
-#: crates/halcyon-app/src/ctl_home.rs:462
+#: crates/halcyon-app/src/ctl_home.rs:525
 msgid "Aucune source de captures : Steam n'est pas installé ou introuvable."
 msgstr "Aucune source de captures : Steam n'est pas installé ou introuvable."
 
-#: crates/halcyon-app/src/ctl_home.rs:502
+#: crates/halcyon-app/src/ctl_home.rs:565
 msgid "Aucune capture Steam trouvée. Les captures prises avec F12 dans Steam apparaîtront ici."
 msgstr "Aucune capture Steam trouvée. Les captures prises avec F12 dans Steam apparaîtront ici."
 
-#: crates/halcyon-app/src/ctl_home.rs:626
+#: crates/halcyon-app/src/ctl_home.rs:689
 msgid "Disposition de l'accueil réinitialisée"
 msgstr "Disposition de l'accueil réinitialisée"
 
-#: crates/halcyon-app/src/ctl_home.rs:649
-msgid "Ouvrir la fiche"
-msgstr "Ouvrir la fiche"
-
-#: crates/halcyon-app/src/ctl_home.rs:654
+#: crates/halcyon-app/src/ctl_home.rs:717
 msgid "Ajouter la sélection à une collection…"
 msgstr "Ajouter la sélection à une collection…"
 
-#: crates/halcyon-app/src/ctl_home.rs:662
+#: crates/halcyon-app/src/ctl_home.rs:725
 msgid "Créer un raccourci sur le bureau"
 msgstr "Créer un raccourci sur le bureau"
 
-#: crates/halcyon-app/src/ctl_home.rs:663
+#: crates/halcyon-app/src/ctl_home.rs:726
 msgid "Afficher dans la bibliothèque"
 msgstr "Afficher dans la bibliothèque"
 
-#: crates/halcyon-app/src/ctl_home.rs:669
+#: crates/halcyon-app/src/ctl_home.rs:732
 msgid "Retirer de Halcyon…"
 msgstr "Retirer de Halcyon…"
 
-#: crates/halcyon-app/src/ctl_home.rs:713
+#: crates/halcyon-app/src/ctl_home.rs:776
 msgid "Retirer ce jeu ?"
 msgstr "Retirer ce jeu ?"
 
-#: crates/halcyon-app/src/ctl_home.rs:714
+#: crates/halcyon-app/src/ctl_home.rs:777
 #, placeholders
 msgid "« {name} » sera retiré de Halcyon. Les fichiers du jeu ne sont pas supprimés."
 msgstr "« {name} » sera retiré de Halcyon. Les fichiers du jeu ne sont pas supprimés."

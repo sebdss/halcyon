@@ -204,7 +204,7 @@ impl Controller {
                 c.settings.borrow_mut().disk_alert_day = today;
                 c.save_settings();
                 let list: Vec<String> = low.iter().map(|d| tr!("{mount} ({free} libres)", mount = d.mount, free = util::format_size(d.free_mb * 1024 * 1024))).collect();
-                let msg = tr!("Disque presque plein : {list}. Voyez Outils › Stockage pour faire de la place.", list = list.join(", "));
+                let msg = tr!("Disque presque plein : {list}. Voyez Téléchargements › Stockage pour faire de la place.", list = list.join(", "));
                 crate::notify::info("Halcyon", &msg);
                 c.toast(msg, true);
             });

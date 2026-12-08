@@ -558,6 +558,13 @@ impl Controller {
         tui.on_delete_profile(with!(|c, i| c.delete_ui_profile(i.max(0) as usize)));
 
         app.global::<crate::StatsUi>().on_export(with!(|c, f| c.export_stats(&f)));
+        app.global::<crate::StatsUi>().on_compare_changed(with!(|c| c.refresh_stats()));
+
+        let sess = app.global::<crate::SessionsUi>();
+        sess.on_filter_changed(with!(|c| c.refresh_sessions()));
+        sess.on_select(with!(|c, id| c.session_select(id as i64)));
+        sess.on_step(with!(|c, d| c.session_step(d)));
+        sess.on_save_notes(with!(|c, id, notes| c.session_save_notes(id as i64, &notes)));
 
         let dl = app.global::<crate::DownloadsUi>();
         dl.on_set_paused(with!(|c, on| c.set_downloads_paused(on)));
@@ -570,6 +577,10 @@ impl Controller {
         perf.on_set_history(with!(|c, on| c.set_perf_history(on)));
         perf.on_open_frame_log(with!(|c| c.perf_open_frame_log(false)));
         perf.on_open_latest_log(with!(|c| c.perf_open_frame_log(true)));
+        perf.on_set_monitoring(with!(|c, key, on| c.set_monitoring_flag(&key, on)));
+        perf.on_set_interval(with!(|c, kind, idx| c.set_monitoring_interval(&kind, idx)));
+        perf.on_adjust_threshold(with!(|c, kind, delta| c.adjust_alert_threshold(&kind, delta)));
+        perf.on_export_report(with!(|c| c.perf_export_report()));
 
         let aui = app.global::<crate::AssistUi>();
         aui.on_refresh(with!(|c| c.refresh_assistant()));
@@ -982,6 +993,7 @@ impl Controller {
             }
             Page::Home => self.refresh_home(),
             Page::Stats => self.refresh_stats(),
+            Page::Sessions => self.refresh_sessions(),
             Page::Journal => self.refresh_journal(),
             Page::Recap => self.refresh_recap(),
             Page::Storage => self.refresh_storage(),

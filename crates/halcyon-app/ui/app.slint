@@ -39,6 +39,8 @@ import { SmartDialog } from "pages/smart.slint";
 import { SavesPage } from "pages/saves.slint";
 import { AppearancePage } from "pages/appearance.slint";
 import { PerformancePage } from "pages/performance.slint";
+import { SessionsPage } from "pages/sessions.slint";
+import { SessionsUi } from "sessions_state.slint";
 import { DownloadsPage } from "pages/downloads.slint";
 import { AssistantPage } from "pages/assistant.slint";
 import { CollectionsPage, CollectionPicker, CreateCollectionDialog } from "pages/collections.slint";
@@ -57,7 +59,8 @@ export {
 export { MenuEntry, CaptureItem, NewsRow } from "types.slint";
 export { DownloadsUi } from "downloads_state.slint";
 export { HusUi } from "hus_state.slint";
-export { PerfUi, PerfGpuRow, PerfDiskRow, PerfAppRow, PerfRecoRow, PerfSessionRow } from "perf_state.slint";
+export { SessionsUi, SessionItem, SessionFigure } from "sessions_state.slint";
+export { PerfUi, PerfGpuRow, PerfDiskRow, PerfAppRow, PerfRecoRow, PerfSessionRow, PerfSensorRow, PerfFanRow } from "perf_state.slint";
 export { CollUi, CollRow, CollGame, SeriesRow } from "collections_state.slint";
 export { ShelfUi, ShelfBox, MuseumUi, MuseumRow } from "console_state.slint";
 export { UninstallUi } from "uninstall_state.slint";
@@ -66,6 +69,7 @@ export {
     Nav, Page, Actions, LibraryUi, HomeUi, DetailUi, SettingsUi, AppUi, AchUi, EmuUi, McUi, BpUi, StatsUi, JournalUi,
     UpdatesUi, SmartUi, SavesUi, ThemeUi, AssistUi, QuickUi, SystemUi, CommandUi, GameMenu, RecapUi, LaunchUi, StorageUi
 }
+export { HeatCell, CompareRow } from "state.slint";
 export { StoryPage, WorkshopRow, StorageDisk, StorageGame, ReqRow } from "types.slint";
 
 /// Menu contextuel d'un jeu : superposition (pas de fenêtre surgissante) pour rester
@@ -460,8 +464,8 @@ export component AppWindow inherits Window {
     // fenêtre basse ; masqué en mode cinéma.
     property <bool> sidebar-collapsed: AppUi.sidebar-collapsed || AppUi.ui-mode == 1 || root.width < 1080px;
     property <length> sidebar-width: AppUi.ui-mode == 2 ? 0px : root.sidebar-collapsed ? 64px : 212px;
-    // Espaces à onglets (Activité, Outils, Système) : barre d'espace sous la barre supérieure.
-    property <bool> tabbed: Spaces.current >= 3;
+    // Espaces à onglets : barre d'espace sous la barre supérieure.
+    property <bool> tabbed: Spaces.tabbed(Spaces.current);
     changed tabbed => { Layout.tabbed = self.tabbed; }
     init => { Layout.tabbed = self.tabbed; }
     /// Apparition de la page : masquée une image, puis fondu et glissement courts.
@@ -588,6 +592,17 @@ export component AppWindow inherits Window {
                 }
                 return reject;
             }
+            // Sessions (1.5) : flèches haut / bas (clavier et manette) pour changer de session.
+            if (Nav.page == Page.sessions && !event.modifiers.control && !event.modifiers.alt) {
+                if (event.text == Key.DownArrow) {
+                    SessionsUi.step(1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    SessionsUi.step(-1);
+                    return accept;
+                }
+            }
             // Raccourcis personnalisables, interprétés côté Rust.
             if (SystemUi.shortcut(event.text, event.modifiers.control, event.modifiers.alt, event.modifiers.shift, event.modifiers.meta)) {
                 return accept;
@@ -661,6 +676,7 @@ export component AppWindow inherits Window {
                     if Nav.page == Page.emulators: EmulatorsPage { }
                     if Nav.page == Page.minecraft: MinecraftPage { }
                     if Nav.page == Page.stats: StatsPage { }
+                    if Nav.page == Page.sessions: SessionsPage { }
                     if Nav.page == Page.journal: JournalPage { }
                     if Nav.page == Page.recap: RecapPage { }
                     if Nav.page == Page.storage: StoragePage { }

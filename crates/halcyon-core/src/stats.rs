@@ -73,6 +73,61 @@ pub fn monthly(items: impl IntoIterator<Item = (i64, u64)>, now: i64, tz: i64, n
     out
 }
 
+/// `n` dernières années civiles, la plus ancienne en premier.
+pub fn yearly(items: impl IntoIterator<Item = (i64, u64)>, now: i64, tz: i64, n: usize) -> Vec<Bucket> {
+    let (current, _, _) = civil_from_days(local_day(now, tz));
+    let mut out: Vec<Bucket> = (0..n)
+        .rev()
+        .map(|i| {
+            let y = current - i as i64;
+            Bucket { label: y.to_string(), start: days_from_civil(y, 1, 1) * DAY - tz, value: 0 }
+        })
+        .collect();
+    for (t, v) in items {
+        let (y, _, _) = civil_from_days(local_day(t, tz));
+        let idx = current - y;
+        if (0..n as i64).contains(&idx) {
+            out[n - 1 - idx as usize].value += v;
+        }
+    }
+    out
+}
+
+/// Grille de la carte de chaleur : `weeks` colonnes (lundi → dimanche), la dernière
+/// contenant aujourd'hui. Renvoie `(colonne, ligne, jour)` pour chaque jour jusqu'à
+/// aujourd'hui compris ; `jour` = numéro de jour local (`days_from_civil`).
+pub fn heat_grid(now: i64, tz: i64, weeks: usize) -> Vec<(usize, usize, i64)> {
+    let today = local_day(now, tz);
+    let first = monday(today) - 7 * (weeks.max(1) as i64 - 1);
+    (first..=today).map(|d| (((d - first) / 7) as usize, ((d - first) % 7) as usize, d)).collect()
+}
+
+/// Jour local d'un horodatage (pour la carte de chaleur).
+pub fn day_of(t: i64, tz: i64) -> i64 {
+    local_day(t, tz)
+}
+
+/// `n` derniers jours (activité quotidienne, carte de chaleur), le plus ancien en premier.
+/// Libellé : jour du mois.
+pub fn daily(items: impl IntoIterator<Item = (i64, u64)>, now: i64, tz: i64, n: usize) -> Vec<Bucket> {
+    let today = local_day(now, tz);
+    let mut out: Vec<Bucket> = (0..n)
+        .rev()
+        .map(|i| {
+            let day = today - i as i64;
+            let (_, _, d) = civil_from_days(day);
+            Bucket { label: d.to_string(), start: day * DAY - tz, value: 0 }
+        })
+        .collect();
+    for (t, v) in items {
+        let idx = today - local_day(t, tz);
+        if (0..n as i64).contains(&idx) {
+            out[n - 1 - idx as usize].value += v;
+        }
+    }
+    out
+}
+
 /// Ratio de chaque barre par rapport à la plus haute (pour l'affichage).
 pub fn ratios(buckets: &[Bucket]) -> Vec<f32> {
     let max = buckets.iter().map(|b| b.value).max().unwrap_or(0).max(1);
@@ -126,5 +181,26 @@ mod tests {
         assert_eq!(ratios(&b), [0.4, 0.0, 1.0]);
         assert_eq!(streak([NOW, NOW - DAY, NOW - 2 * DAY, NOW - 5 * DAY], NOW, 0), 3);
         assert_eq!(streak([NOW - 3 * DAY], NOW, 0), 0);
+    }
+
+    #[test]
+    fn years_and_heat_grid() {
+        let b = yearly([(NOW, 5), (NOW - 400 * DAY, 2), (NOW - 4000 * DAY, 9)], NOW, 0, 3);
+        assert_eq!(b.iter().map(|x| x.label.as_str()).collect::<Vec<_>>(), ["2024", "2025", "2026"]);
+        assert_eq!(b.iter().map(|x| x.value).collect::<Vec<_>>(), [0, 2, 5]);
+        // Mardi : 2 semaines = 7 jours + lundi et mardi.
+        let g = heat_grid(NOW, 0, 2);
+        assert_eq!(g.len(), 9);
+        assert_eq!((g[0].0, g[0].1), (0, 0));
+        assert_eq!((g[8].0, g[8].1, g[8].2), (1, 1, day_of(NOW, 0)));
+    }
+
+    #[test]
+    fn days_in_local_time() {
+        // 23:30 UTC le 2 novembre = 0:30 le 3 novembre à UTC+1.
+        let late = NOW - 12 * 3600 - 1800;
+        let b = daily([(NOW, 60), (late, 30), (NOW - DAY - 7200, 5), (NOW - 30 * DAY, 99), (NOW + DAY, 1)], NOW, 3600, 3);
+        assert_eq!(b.iter().map(|x| x.label.as_str()).collect::<Vec<_>>(), ["1", "2", "3"]);
+        assert_eq!(b.iter().map(|x| x.value).collect::<Vec<_>>(), [0, 5, 90]);
     }
 }

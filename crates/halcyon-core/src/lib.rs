@@ -21,6 +21,7 @@ pub mod recommend;
 pub mod rules;
 pub mod scanner;
 pub mod search;
+pub mod session;
 pub mod stats;
 pub mod transfer;
 pub mod uninstall;

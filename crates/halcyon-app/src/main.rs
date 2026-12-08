@@ -32,6 +32,7 @@ mod ctl_perf;
 mod ctl_profiles;
 mod ctl_recap;
 mod ctl_saves;
+mod ctl_sessions;
 mod ctl_shell;
 mod ctl_sound;
 mod ctl_system;

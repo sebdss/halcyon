@@ -192,36 +192,45 @@ component NavItem inherits Rectangle {
     }
 }
 
-/// Espaces de navigation du bureau (1.0) : 0 Accueil, 1 Bibliothèque, 2 Minecraft,
-/// 3 Activité, 4 Outils, 5 Système.
+/// Espaces de navigation du bureau (1.5, « Gaming Hub ») : 0 Accueil, 1 Bibliothèque
+/// (jeux, fiches, collections, Minecraft), 2 Sessions, 3 Statistiques, 4 Performances,
+/// 5 Téléchargements, 6 Paramètres. Les espaces 2, 3, 5 et 6 ont des onglets.
 export global Spaces {
     /// Espace de la page affichée.
     out property <int> current: Spaces.of(Nav.page);
     // Dernière page visitée dans chaque espace à onglets (retour au même onglet).
-    in-out property <Page> last-activity: Page.achievements;
+    in-out property <Page> last-sessions: Page.sessions;
+    in-out property <Page> last-stats: Page.stats;
     in-out property <Page> last-tools: Page.downloads;
-    in-out property <Page> last-system: Page.performance;
+    in-out property <Page> last-settings: Page.settings;
 
     public pure function of(p: Page) -> int {
         if (p == Page.home) { return 0; }
-        if (p == Page.library || p == Page.game || p == Page.collections) { return 1; }
-        if (p == Page.minecraft) { return 2; }
-        if (p == Page.assistant || p == Page.achievements || p == Page.stats || p == Page.recap || p == Page.journal) { return 3; }
-        if (p == Page.performance || p == Page.appearance || p == Page.settings) { return 5; }
-        return 4;
+        if (p == Page.library || p == Page.game || p == Page.collections || p == Page.minecraft) { return 1; }
+        if (p == Page.sessions || p == Page.journal || p == Page.assistant) { return 2; }
+        if (p == Page.stats || p == Page.recap || p == Page.achievements) { return 3; }
+        if (p == Page.performance) { return 4; }
+        if (p == Page.settings || p == Page.appearance) { return 6; }
+        return 5;
+    }
+
+    /// L'espace a-t-il une barre d'onglets ?
+    public pure function tabbed(space: int) -> bool {
+        return space == 2 || space == 3 || space == 5 || space == 6;
     }
 
     public function open(space: int) {
         if (space == 0) { Nav.go(Page.home); }
         if (space == 1) { Nav.go(Page.library); }
-        if (space == 2) { Nav.go(Page.minecraft); }
-        if (space == 3) { Nav.go(Spaces.last-activity); }
-        if (space == 4) { Nav.go(Spaces.last-tools); }
-        if (space == 5) { Nav.go(Spaces.last-system); }
+        if (space == 2) { Nav.go(Spaces.last-sessions); }
+        if (space == 3) { Nav.go(Spaces.last-stats); }
+        if (space == 4) { Nav.go(Page.performance); }
+        if (space == 5) { Nav.go(Spaces.last-tools); }
+        if (space == 6) { Nav.go(Spaces.last-settings); }
     }
 }
 
-/// Colonne de navigation : les six espaces, puis le mode console et l'analyse des sources.
+/// Colonne de navigation : les sept espaces, puis le mode console et l'analyse des sources.
 export component Sidebar inherits Rectangle {
     /// Vrai : icônes seules (réglage « Libellés du menu » désactivé, fenêtre étroite).
     in property <bool> collapsed;
@@ -229,9 +238,10 @@ export component Sidebar inherits Rectangle {
     // Mémorise l'onglet ouvert dans chaque espace à onglets.
     property <Page> page: Nav.page;
     changed page => {
-        if (Spaces.of(self.page) == 3) { Spaces.last-activity = self.page; }
-        if (Spaces.of(self.page) == 4) { Spaces.last-tools = self.page; }
-        if (Spaces.of(self.page) == 5) { Spaces.last-system = self.page; }
+        if (Spaces.of(self.page) == 2) { Spaces.last-sessions = self.page; }
+        if (Spaces.of(self.page) == 3) { Spaces.last-stats = self.page; }
+        if (Spaces.of(self.page) == 5) { Spaces.last-tools = self.page; }
+        if (Spaces.of(self.page) == 6) { Spaces.last-settings = self.page; }
     }
 
     VerticalLayout {
@@ -264,19 +274,20 @@ export component Sidebar inherits Rectangle {
             }
         }
         NavItem { collapsed: root.collapsed; text: @tr("Accueil"); icon: Icons.home; active: Spaces.current == 0; clicked => { Spaces.open(0); } }
-        NavItem { collapsed: root.collapsed; text: @tr("Bibliothèque"); icon: Icons.library; active: Spaces.current == 1; clicked => { Spaces.open(1); } }
-        NavItem { collapsed: root.collapsed; text: "Minecraft"; icon: Icons.cube; active: Spaces.current == 2; badge: McUi.playing ? @tr("en jeu") : ""; warm-badge: true; clicked => { Spaces.open(2); } }
-        NavItem { collapsed: root.collapsed; text: @tr("Activité"); icon: Icons.chart; active: Spaces.current == 3; clicked => { Spaces.open(3); } }
+        NavItem { collapsed: root.collapsed; text: @tr("Bibliothèque"); icon: Icons.library; active: Spaces.current == 1; badge: McUi.playing ? @tr("en jeu") : ""; warm-badge: true; clicked => { Spaces.open(1); } }
+        NavItem { collapsed: root.collapsed; text: @tr("Sessions"); icon: Icons.clock; active: Spaces.current == 2; clicked => { Spaces.open(2); } }
+        NavItem { collapsed: root.collapsed; text: @tr("Statistiques"); icon: Icons.chart; active: Spaces.current == 3; clicked => { Spaces.open(3); } }
+        NavItem { collapsed: root.collapsed; text: @tr("Performances"); icon: Icons.gauge; active: Spaces.current == 4; clicked => { Spaces.open(4); } }
         NavItem {
             collapsed: root.collapsed;
-            text: @tr("Outils");
-            icon: Icons.layers;
-            active: Spaces.current == 4;
+            text: @tr("Téléchargements");
+            icon: Icons.download;
+            active: Spaces.current == 5;
             badge: DownloadsUi.active.length > 0 ? DownloadsUi.active.length : UpdatesUi.pending.length > 0 ? UpdatesUi.pending.length : "";
             warm-badge: DownloadsUi.active.length > 0;
-            clicked => { Spaces.open(4); }
+            clicked => { Spaces.open(5); }
         }
-        NavItem { collapsed: root.collapsed; text: @tr("Système"); icon: Icons.sliders; active: Spaces.current == 5; badge: AppUi.update-version != "" ? "1" : ""; warm-badge: false; clicked => { Spaces.open(5); } }
+        NavItem { collapsed: root.collapsed; text: @tr("Paramètres"); icon: Icons.sliders; active: Spaces.current == 6; badge: AppUi.update-version != "" ? "1" : ""; warm-badge: false; clicked => { Spaces.open(6); } }
         Rectangle { vertical-stretch: 1; }
         if AppUi.nav.big-picture: NavItem { quiet: true; collapsed: root.collapsed; text: @tr("Console"); icon: Icons.tv; clicked => { Actions.enter-big-picture(); } }
         NavItem { quiet: true; collapsed: root.collapsed; text: AppUi.scanning ? @tr("Analyse…") : @tr("Analyser"); icon: Icons.refresh; clicked => { if (!AppUi.scanning) { Actions.rescan(); } } }
@@ -339,7 +350,7 @@ component SpaceTab inherits Rectangle {
     }
 }
 
-/// Barre d'un espace à onglets (Activité, Outils, Système) : titre et onglets communs, sous
+/// Barre d'un espace à onglets (Sessions, Statistiques, Téléchargements, Paramètres) : titre et onglets communs, sous
 /// la barre supérieure. Les pages n'y répètent pas leur titre (`Layout.tabbed`).
 export component SpaceBar inherits Rectangle {
     height: 56px;
@@ -350,7 +361,7 @@ export component SpaceBar inherits Rectangle {
         padding-right: Theme.page-padding;
         spacing: 36px;
         Text {
-            text: Spaces.current == 3 ? @tr("Activité") : Spaces.current == 4 ? @tr("Outils") : @tr("Système");
+            text: Spaces.current == 2 ? @tr("Sessions") : Spaces.current == 3 ? @tr("Statistiques") : Spaces.current == 5 ? @tr("Téléchargements") : @tr("Paramètres");
             color: Theme.text;
             font-family: Theme.display;
             font-size: 20px;
@@ -361,19 +372,19 @@ export component SpaceBar inherits Rectangle {
             spacing: 26px;
             alignment: start;
             horizontal-stretch: 1;
-            if Spaces.current == 3 && AppUi.nav.assistant: SpaceTab { text: @tr("Que jouer ?"); active: Nav.page == Page.assistant; clicked => { Nav.go(Page.assistant); } }
+            if Spaces.current == 2: SpaceTab { text: @tr("Historique"); active: Nav.page == Page.sessions; clicked => { Nav.go(Page.sessions); } }
+            if Spaces.current == 2 && AppUi.nav.journal: SpaceTab { text: @tr("Journal"); active: Nav.page == Page.journal; clicked => { Nav.go(Page.journal); } }
+            if Spaces.current == 2 && AppUi.nav.assistant: SpaceTab { text: @tr("Que jouer ?"); active: Nav.page == Page.assistant; clicked => { Nav.go(Page.assistant); } }
+            if Spaces.current == 3: SpaceTab { text: @tr("Vue d'ensemble"); active: Nav.page == Page.stats; clicked => { Nav.go(Page.stats); } }
+            if Spaces.current == 3: SpaceTab { text: @tr("Récap"); active: Nav.page == Page.recap; clicked => { Nav.go(Page.recap); } }
             if Spaces.current == 3 && AppUi.nav.achievements: SpaceTab { text: @tr("Succès"); active: Nav.page == Page.achievements; count: AchUi.unlocked > 0 ? AchUi.unlocked : ""; clicked => { Nav.go(Page.achievements); } }
-            if Spaces.current == 3 && AppUi.nav.stats: SpaceTab { text: @tr("Statistiques"); active: Nav.page == Page.stats; clicked => { Nav.go(Page.stats); } }
-            if Spaces.current == 3 && AppUi.nav.stats: SpaceTab { text: @tr("Récap"); active: Nav.page == Page.recap; clicked => { Nav.go(Page.recap); } }
-            if Spaces.current == 3 && AppUi.nav.journal: SpaceTab { text: @tr("Journal"); active: Nav.page == Page.journal; clicked => { Nav.go(Page.journal); } }
-            if Spaces.current == 4: SpaceTab { text: @tr("Téléchargements"); active: Nav.page == Page.downloads; count: DownloadsUi.active.length > 0 ? DownloadsUi.active.length : ""; warm: true; clicked => { Nav.go(Page.downloads); } }
-            if Spaces.current == 4 && AppUi.nav.updates: SpaceTab { text: @tr("Mises à jour"); active: Nav.page == Page.updates; count: UpdatesUi.pending.length > 0 ? UpdatesUi.pending.length : ""; warm: true; clicked => { Nav.go(Page.updates); } }
-            if Spaces.current == 4: SpaceTab { text: @tr("Stockage"); active: Nav.page == Page.storage; clicked => { Nav.go(Page.storage); } }
-            if Spaces.current == 4 && AppUi.nav.saves: SpaceTab { text: @tr("Sauvegardes"); active: Nav.page == Page.saves; clicked => { Nav.go(Page.saves); } }
-            if Spaces.current == 4 && AppUi.nav.emulators: SpaceTab { text: @tr("Émulateurs"); active: Nav.page == Page.emulators; count: EmuUi.rom-count > 0 ? EmuUi.rom-count : ""; clicked => { Nav.go(Page.emulators); } }
-            if Spaces.current == 5: SpaceTab { text: @tr("Performances"); active: Nav.page == Page.performance; clicked => { Nav.go(Page.performance); } }
-            if Spaces.current == 5: SpaceTab { text: @tr("Apparence"); active: Nav.page == Page.appearance; clicked => { Nav.go(Page.appearance); } }
-            if Spaces.current == 5: SpaceTab { text: @tr("Paramètres"); active: Nav.page == Page.settings; count: AppUi.update-version != "" ? @tr("nouvelle version") : ""; clicked => { Nav.go(Page.settings); } }
+            if Spaces.current == 5: SpaceTab { text: @tr("Téléchargements"); active: Nav.page == Page.downloads; count: DownloadsUi.active.length > 0 ? DownloadsUi.active.length : ""; warm: true; clicked => { Nav.go(Page.downloads); } }
+            if Spaces.current == 5 && AppUi.nav.updates: SpaceTab { text: @tr("Mises à jour"); active: Nav.page == Page.updates; count: UpdatesUi.pending.length > 0 ? UpdatesUi.pending.length : ""; warm: true; clicked => { Nav.go(Page.updates); } }
+            if Spaces.current == 5: SpaceTab { text: @tr("Stockage"); active: Nav.page == Page.storage; clicked => { Nav.go(Page.storage); } }
+            if Spaces.current == 5 && AppUi.nav.saves: SpaceTab { text: @tr("Sauvegardes"); active: Nav.page == Page.saves; clicked => { Nav.go(Page.saves); } }
+            if Spaces.current == 5 && AppUi.nav.emulators: SpaceTab { text: @tr("Émulateurs"); active: Nav.page == Page.emulators; count: EmuUi.rom-count > 0 ? EmuUi.rom-count : ""; clicked => { Nav.go(Page.emulators); } }
+            if Spaces.current == 6: SpaceTab { text: @tr("Paramètres"); active: Nav.page == Page.settings; count: AppUi.update-version != "" ? @tr("nouvelle version") : ""; clicked => { Nav.go(Page.settings); } }
+            if Spaces.current == 6: SpaceTab { text: @tr("Apparence"); active: Nav.page == Page.appearance; clicked => { Nav.go(Page.appearance); } }
         }
     }
 }

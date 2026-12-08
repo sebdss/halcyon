@@ -1,0 +1,173 @@
+{
+ "note": "Comparaison 1.0.2 / 1.5.0-beta.1, même machine (2 cœurs, sans GPU), builds dev identiques, Xvfb, rendu logiciel, 5 000 jeux (tools/make_big_library.py)",
+ "results": {
+  "1.0.2": {
+   "1er lancement": {
+    "raw": {
+     "ready_ms": [
+      171,
+      118
+     ],
+     "scan_done_s": [
+      1.61,
+      0.8
+     ],
+     "rss_home_mb": [
+      101,
+      103
+     ],
+     "idle_cpu_pct": [
+      0.1,
+      0.1
+     ],
+     "scroll_150_s": [
+      15.92,
+      15.94
+     ],
+     "rss_after_scroll_mb": [
+      149,
+      150
+     ],
+     "db_mb": [
+      3.38,
+      3.38
+     ]
+    },
+    "median": {
+     "ready_ms": 144.5,
+     "scan_done_s": 1.205,
+     "rss_home_mb": 102.0,
+     "idle_cpu_pct": 0.1,
+     "scroll_150_s": 15.93,
+     "rss_after_scroll_mb": 149.5,
+     "db_mb": 3.38
+    }
+   },
+   "2e lancement": {
+    "raw": {
+     "ready_ms": [
+      279,
+      168
+     ],
+     "scan_done_s": [
+      1.01,
+      0.8
+     ],
+     "rss_home_mb": [
+      106,
+      106
+     ],
+     "idle_cpu_pct": [
+      0.1,
+      0.1
+     ],
+     "scroll_150_s": [
+      15.74,
+      15.78
+     ],
+     "rss_after_scroll_mb": [
+      142,
+      141
+     ],
+     "db_mb": [
+      3.38,
+      3.38
+     ]
+    },
+    "median": {
+     "ready_ms": 223.5,
+     "scan_done_s": 0.905,
+     "rss_home_mb": 106.0,
+     "idle_cpu_pct": 0.1,
+     "scroll_150_s": 15.76,
+     "rss_after_scroll_mb": 141.5,
+     "db_mb": 3.38
+    }
+   }
+  },
+  "1.5.0-beta.1": {
+   "1er lancement": {
+    "raw": {
+     "ready_ms": [
+      168,
+      96
+     ],
+     "scan_done_s": [
+      0.81,
+      0.8
+     ],
+     "rss_home_mb": [
+      104,
+      105
+     ],
+     "idle_cpu_pct": [
+      0.1,
+      0.1
+     ],
+     "scroll_150_s": [
+      16.04,
+      15.93
+     ],
+     "rss_after_scroll_mb": [
+      152,
+      153
+     ],
+     "db_mb": [
+      3.4,
+      3.4
+     ]
+    },
+    "median": {
+     "ready_ms": 132.0,
+     "scan_done_s": 0.805,
+     "rss_home_mb": 104.5,
+     "idle_cpu_pct": 0.1,
+     "scroll_150_s": 15.985,
+     "rss_after_scroll_mb": 152.5,
+     "db_mb": 3.4
+    }
+   },
+   "2e lancement": {
+    "raw": {
+     "ready_ms": [
+      205,
+      205
+     ],
+     "scan_done_s": [
+      0.8,
+      0.9
+     ],
+     "rss_home_mb": [
+      108,
+      109
+     ],
+     "idle_cpu_pct": [
+      0.1,
+      0.1
+     ],
+     "scroll_150_s": [
+      15.71,
+      15.71
+     ],
+     "rss_after_scroll_mb": [
+      144,
+      144
+     ],
+     "db_mb": [
+      3.4,
+      3.4
+     ]
+    },
+    "median": {
+     "ready_ms": 205.0,
+     "scan_done_s": 0.8500000000000001,
+     "rss_home_mb": 108.5,
+     "idle_cpu_pct": 0.1,
+     "scroll_150_s": 15.71,
+     "rss_after_scroll_mb": 144.0,
+     "db_mb": 3.4
+    }
+   }
+  }
+ }
+}

@@ -35,6 +35,8 @@ pub const WIDGET_TITLES: [&str; widget::COUNT as usize] = [
     tr_noop!("Recommandations"),
     tr_noop!("Ajoutés récemment"),
     tr_noop!("En cours"),
+    tr_noop!("Dernière session"),
+    tr_noop!("Performances récentes"),
 ];
 
 /// Nombre de jeux par étagère.
@@ -135,10 +137,67 @@ fn disks_for(paths: &[PathBuf]) -> Vec<DiskUse> {
     out.into_iter().map(|(_, d)| d).collect()
 }
 
+/// Mesures de la dernière session pour l'accueil : seulement celles qui existent.
+fn session_lines(p: &halcyon_storage::PerfSession) -> Vec<KeyValue> {
+    let n = |v: f32| halcyon_i18n::number(v.round().max(0.0) as u64);
+    let mut out = Vec::new();
+    if let Some(f) = p.fps_avg {
+        let low = p.fps_low1.map(|l| tr!(" (1 % low {v})", v = n(l))).unwrap_or_default();
+        out.push(KeyValue { label: tr!("Images par seconde").into(), value: format!("{}{low}", tr!("{v} i/s", v = n(f))).into(), ratio: 0.0 });
+    }
+    if let Some(t) = p.cpu_temp_max {
+        out.push(KeyValue { label: tr!("Processeur (max)").into(), value: tr!("{v} °C", v = n(t)).into(), ratio: 0.0 });
+    }
+    if let Some(t) = p.gpu_temp_max {
+        out.push(KeyValue { label: tr!("Carte graphique (max)").into(), value: tr!("{v} °C", v = n(t)).into(), ratio: 0.0 });
+    }
+    if p.samples > 0 {
+        out.push(KeyValue { label: tr!("Charge du processeur").into(), value: tr!("{v} %", v = n(p.cpu_avg)).into(), ratio: 0.0 });
+    }
+    out
+}
+
 impl Controller {
     fn home_widgets(&self) -> (Vec<WidgetConf>, bool) {
         let s = self.settings.borrow();
         (s.appearance.widgets(), s.appearance.ui_mode == 1)
+    }
+
+    /// Widgets « Dernière session » et « Performances récentes » (1.5).
+    fn publish_session_widgets(&self, last: bool, trend: bool) {
+        let Some(app) = self.app() else { return };
+        let home = app.global::<HomeUi>();
+        if last {
+            let s = self.db().last_game_session().ok().flatten();
+            home.set_last_session_has(s.is_some());
+            if let Some(s) = s {
+                home.set_last_session_game(s.game_name.as_str().into());
+                home.set_last_session_when(crate::ctl_tracking::date_time(s.started_at).into());
+                home.set_last_session_duration(util::format_playtime(s.duration_secs).into());
+                let lines = s.perf.as_ref().map(session_lines).unwrap_or_default();
+                home.set_last_session_measured(s.perf.is_some());
+                home.set_last_session_lines(ModelRc::new(VecModel::from(lines)));
+                home.set_last_session_note(s.notes.as_str().into());
+            }
+        }
+        if trend {
+            // FPS moyens des huit dernières parties qui en ont, la plus ancienne à gauche.
+            let mut rows: Vec<halcyon_storage::PerfSession> =
+                self.db().perf_sessions(None, 60).unwrap_or_default().into_iter().filter(|p| p.fps_avg.is_some()).take(8).collect();
+            rows.reverse();
+            let max = rows.iter().filter_map(|p| p.fps_avg).fold(1.0f32, f32::max);
+            let lib = self.lib.borrow();
+            let bars: Vec<BarItem> = rows
+                .iter()
+                .map(|p| {
+                    let f = p.fps_avg.unwrap_or(0.0);
+                    let name = lib.get(p.game_id).map(|g| g.name.clone()).unwrap_or_default();
+                    let initials: String = name.split_whitespace().filter_map(|w| w.chars().next()).take(3).collect();
+                    BarItem { label: initials.into(), value: halcyon_i18n::number(f.round().max(0.0) as u64).into(), ratio: f / max }
+                })
+                .collect();
+            home.set_perf_trend(ModelRc::new(VecModel::from(bars)));
+        }
     }
 
     /// Recalcule l'accueil : disposition, puis données des seuls widgets affichés.
@@ -280,6 +339,10 @@ impl Controller {
         if on(widget::STATS) {
             self.publish_week();
             sw.lap("semaine");
+        }
+        if on(widget::LAST_SESSION) || on(widget::PERF_TREND) {
+            self.publish_session_widgets(on(widget::LAST_SESSION), on(widget::PERF_TREND));
+            sw.lap("sessions");
         }
         if on(widget::ACTIVITY) {
             self.publish_home_activity();

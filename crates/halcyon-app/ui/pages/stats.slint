@@ -8,7 +8,7 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { Actions, StatsUi } from "../state.slint";
 import { BarItem } from "../types.slint";
-import { SectionTitle, BigStat, BarChart, MeterRow, Notice, GameCover, SecondaryButton, Rubric } from "../components.slint";
+import { SectionTitle, BigStat, BarChart, MeterRow, Notice, GameCover, SecondaryButton, Rubric, Segmented } from "../components.slint";
 
 component ChartRubric inherits Rubric {
     in property <bool> empty;
@@ -23,6 +23,37 @@ component ChartRubric inherits Rubric {
             background: Theme.bg;
             Text { x: 0; text: root.empty-text; color: Theme.text-dim; font-size: Theme.t-small; wrap: word-wrap; vertical-alignment: center; }
         }
+    }
+}
+
+/// Carte de chaleur : une colonne par semaine, une ligne par jour (lundi en haut).
+/// Le survol d'une case affiche son jour et son temps de jeu.
+component HeatMap inherits VerticalLayout {
+    property <length> cell: 12px;
+    property <length> step: 15px;
+    property <string> hovered;
+    spacing: 10px;
+    Rectangle {
+        width: StatsUi.heat-cols * root.step;
+        height: 7 * root.step;
+        for c in StatsUi.heat: Rectangle {
+            x: c.col * root.step;
+            y: c.row * root.step;
+            width: root.cell;
+            height: root.cell;
+            border-radius: 2px;
+            background: c.level <= 0 ? Theme.surface : Theme.accent.with-alpha(0.3 + 0.7 * c.level);
+            border-width: cta.has-hover ? 1px : 0px;
+            border-color: Theme.text;
+            cta := TouchArea {
+                changed has-hover => { if (self.has-hover) { root.hovered = c.tip; } }
+            }
+        }
+    }
+    Text {
+        text: root.hovered != "" ? root.hovered : StatsUi.heat-total;
+        color: Theme.text-muted;
+        font-size: Theme.t-caption;
     }
 }
 
@@ -69,6 +100,54 @@ export component StatsPage inherits Rectangle {
                 text: @tr("Aucune session n'a encore été suivie par Halcyon. Les graphiques hebdomadaires et mensuels se remplissent à mesure que vous lancez vos jeux depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution).");
             }
 
+            if StatsUi.has-local: HorizontalLayout {
+                spacing: Theme.s6;
+                Rubric {
+                    horizontal-stretch: 3;
+                    title: @tr("Activité quotidienne");
+                    note: @tr("suivi local, 26 semaines");
+                    HeatMap { }
+                }
+                Rubric {
+                    horizontal-stretch: 2;
+                    title: @tr("Comparer");
+                    note: @tr("période glissante et la précédente");
+                    HorizontalLayout {
+                        alignment: start;
+                        Segmented {
+                            items: [@tr("7 jours"), @tr("30 jours"), @tr("12 mois")];
+                            selected <=> StatsUi.compare-kind;
+                            activated => { StatsUi.compare-changed(); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 12px;
+                        Text { text: ""; horizontal-stretch: 1; }
+                        Text { text: @tr("maintenant"); color: Theme.text-dim; font-size: Theme.t-caption; width: 90px; horizontal-alignment: right; }
+                        Text { text: @tr("avant"); color: Theme.text-dim; font-size: Theme.t-caption; width: 90px; horizontal-alignment: right; }
+                        Text { text: ""; width: 70px; }
+                    }
+                    for r in StatsUi.compare: Rectangle {
+                        height: 34px;
+                        Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            Text { text: r.label; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                            Text { text: r.current; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; width: 90px; horizontal-alignment: right; overflow: elide; }
+                            Text { text: r.previous; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; width: 90px; horizontal-alignment: right; overflow: elide; }
+                            Text {
+                                text: r.change;
+                                color: r.tone > 0 ? Theme.success : r.tone < 0 ? Theme.warm : Theme.text-dim;
+                                font-size: Theme.t-caption;
+                                vertical-alignment: center;
+                                width: 70px;
+                                horizontal-alignment: right;
+                            }
+                        }
+                    }
+                }
+            }
+
             HorizontalLayout {
                 spacing: Theme.s6;
                 ChartRubric {
@@ -84,6 +163,14 @@ export component StatsPage inherits Rectangle {
                     empty: !StatsUi.has-local;
                     empty-text: @tr("Pas encore de session suivie.");
                     items: StatsUi.months;
+                }
+                ChartRubric {
+                    horizontal-stretch: 0.6;
+                    title: @tr("Par année");
+                    note: @tr("suivi local");
+                    empty: !StatsUi.has-local;
+                    empty-text: @tr("Pas encore de session suivie.");
+                    items: StatsUi.years;
                 }
             }
 

@@ -420,7 +420,9 @@ impl Controller {
         let detail = if measured { tr!("Session de {secs}", secs = halcyon_core::util::format_playtime(secs)) } else { tr!("Session terminée (durée non mesurée)") };
         let task = self.tasks.borrow().find_kind("session");
         if let Some(task) = task {
-            self.task_finish(task, true, detail, crate::tasks::Action::OpenGame(id));
+            // Le bilan de la partie est dans Sessions (mesures, notes).
+            let action = if measured { crate::tasks::Action::OpenPage("sessions") } else { crate::tasks::Action::OpenGame(id) };
+            self.task_finish(task, true, detail, action);
         }
         if measured {
             if let Some(g) = self.lib.borrow_mut().get_mut(id) {
@@ -429,6 +431,9 @@ impl Controller {
         }
         self.game_changed(id);
         self.refresh_home();
+        if self.app().is_some_and(|a| a.global::<crate::Nav>().get_page() == crate::Page::Sessions) {
+            self.refresh_sessions();
+        }
         self.stop_polling();
         if self.detail_id.get() == Some(id) {
             self.refresh_game_tools();

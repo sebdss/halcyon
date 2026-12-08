@@ -1,5 +1,66 @@
 # Journal des modifications
 
+## 1.5.0-beta.1 — Écosystème gaming
+
+Première préversion de la 1.5 (canal Beta). Notes : `docs/NOTES-1.5.0-beta.1.md`.
+
+### Fondations (phase 2)
+
+- **Sessions de jeu** : chaque session peut porter ses propres notes et est reliée au résumé
+  des performances de la même partie, quel que soit l'ordre d'écriture des deux.
+- **Capteurs** : températures du processeur (Linux : `coretemp`, `k10temp`, `zenpower`) et des
+  cartes graphiques (NVIDIA par NVML sous Windows et Linux ; AMD et pilotes libres par hwmon),
+  puissance et ventilation des cartes graphiques, ventilateurs de la carte mère (Linux),
+  débit réseau. Maximum des températures, puissance moyenne et données échangées sont
+  enregistrés avec chaque partie. Sous Windows, la température du processeur reste « non
+  disponible » : elle exige un pilote noyau, que Halcyon n'installe pas.
+- **Surveillance réglable** : interrupteur général (aucune mesure, même page Performances
+  ouverte), intervalles de la page et des parties, mode économie de ressources.
+- **Historique des mods** : chaque opération est conservée par jeu (500 au plus).
+### Sessions et statistiques (phase 3)
+
+- **Nouvelle page Activité › Sessions** : historique filtrable (période, nom du jeu), bilan de
+  chaque partie (durée, mesures comparées à vos parties précédentes du même jeu), notes par
+  session. La notification de fin de partie y mène.
+- **Statistiques** : carte de chaleur de l'activité quotidienne (26 semaines, détail au
+  survol), comparaison de périodes glissantes (7 jours, 30 jours, 12 mois), temps par année,
+  valeur des barres au survol.
+- Outil de démonstration (`tools/make_demo_fixture.py`) : police corrigée.
+
+### Performance Center (phase 4)
+
+- **Capteurs en direct** : températures, puissance et ventilation des cartes graphiques,
+  ventilateurs, débit réseau, activité des disques (volumes d'un même disque comptés une
+  fois). Non disponible = dit et expliqué, jamais estimé.
+- **Alertes configurables** pendant les parties (processeur, carte graphique, mémoire) :
+  deux relevés au-dessus du seuil, une notification, puis silence jusqu'à redescente.
+- **FPS automatiques** : le journal MangoHud / PresentMon écrit pendant la partie est lu à la
+  fin et enregistré avec elle (dossier choisi, sinon `output_folder` de `MangoHud.conf`).
+- **Réglages de la surveillance** dans la page : interrupteur général, capteurs, mode
+  économie, fréquences, seuils. Surveillance coupée : aucune valeur périmée affichée.
+- **Rapport de performances** exportable (Markdown).
+- Historique des parties : FPS affichés, un clic ouvre *Activité › Sessions*.
+
+### Gaming Hub (phase 6)
+
+- **Nouvelle navigation** : Accueil, Bibliothèque, Sessions, Statistiques, Performances,
+  Téléchargements, Paramètres. Minecraft Java Edition rejoint la Bibliothèque (colonne des
+  filtres › Espaces ; `Ctrl+8`). `Ctrl+1` … `Ctrl+7` suivent le menu.
+- **Accueil** : widgets *Dernière session* (activé d'office) et *Performances récentes*.
+- **Fiche d'un jeu** : lien vers les bilans, performances et notes de ses sessions.
+- Messages qui citaient l'ancienne navigation mis à jour ; allemand : vouvoiement rétabli
+  dans les textes 1.5.
+
+### Harmonisation, mesures, préparation (phases 7 à 9)
+
+- **Sessions** au clavier et à la manette (flèches haut / bas) ; libellés du bilan sur deux
+  lignes dans une fenêtre étroite (vérifié à 1024 × 700).
+- **Mesures** : +2,5 Mo de mémoire à l'accueil par rapport à la 1.0.2, processeur au repos
+  inchangé (0,1 %), démarrage dans le bruit de mesure (`docs/PERFORMANCES.md`).
+
+- Base de données **v8** : colonnes et table ajoutées seulement, aucune donnée réécrite ;
+  une base v8 reste lisible par la 1.0.x.
+
 ## 1.0.2 — Nouveau launcher Epic
 
 ### Bibliothèque

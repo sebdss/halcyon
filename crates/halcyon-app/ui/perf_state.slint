@@ -30,6 +30,19 @@ export struct PerfRecoRow {
     action: string,
 }
 
+/// Capteurs d'une carte graphique (1.5) ; texte vide = non fourni.
+export struct PerfSensorRow {
+    name: string,
+    temp: string,
+    power: string,
+    fan: string,
+}
+
+export struct PerfFanRow {
+    label: string,
+    value: string,
+}
+
 export struct PerfSessionRow {
     id: int,
     game: string,
@@ -39,9 +52,39 @@ export struct PerfSessionRow {
     ram: string,
     gpu: string,
     vram: string,
+    /// « 117 i/s (1 % low 82) », vide sans journal d'images.
+    fps: string,
 }
 
 export global PerfUi {
+    // Capteurs (1.5).
+    in property <bool> sensors-on;
+    in property <string> cpu-temp: "—";
+    in property <string> cpu-temp-note;
+    in property <[PerfSensorRow]> gpu-sensors;
+    in property <[PerfFanRow]> fans;
+    in property <string> net-down: "…";
+    in property <string> net-up: "…";
+    in property <string> disk-read: "…";
+    in property <string> disk-write: "…";
+    // Réglages de la surveillance (1.5).
+    in property <bool> mon-enabled: true;
+    in property <bool> mon-sensors: true;
+    in property <bool> mon-eco;
+    in property <bool> mon-alerts: true;
+    in property <int> live-idx: 1;
+    in property <int> session-idx: 1;
+    in property <int> alert-cpu;
+    in property <int> alert-gpu;
+    in property <int> alert-ram;
+    /// « enabled », « sensors », « eco », « alerts ».
+    callback set-monitoring(string, bool);
+    /// « live » ou « session », indice du choix.
+    callback set-interval(string, int);
+    /// « cpu », « gpu », « ram » ; +1 ou -1 pas.
+    callback adjust-threshold(string, int);
+    callback export-report();
+
     in property <bool> sampling;
     in property <string> cpu-name;
     in property <float> cpu;

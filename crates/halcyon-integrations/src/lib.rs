@@ -8,6 +8,7 @@
 #[macro_use]
 extern crate halcyon_i18n;
 
+pub mod alerts;
 pub mod archive;
 pub mod artwork;
 pub mod config_archive;
@@ -31,6 +32,7 @@ pub mod rahash;
 pub mod retro;
 pub mod roms;
 pub mod saves;
+pub mod sensors;
 pub mod standalone;
 pub mod steam;
 pub mod steam_appinfo;

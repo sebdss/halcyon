@@ -185,100 +185,128 @@ msgstr "Ninguna entrada coincide con estos filtros."
 msgid "Vos sessions, succès, installations et mises à jour s'y inscriront au fil de l'eau."
 msgstr "Tus sesiones, logros, instalaciones y actualizaciones se irán registrando aquí."
 
-#: crates/halcyon-app/ui/pages/stats.slint:46
+#: crates/halcyon-app/ui/pages/stats.slint:77
 #, placeholders
 msgid "Temps de jeu total retenu. {}"
 msgstr "Tiempo de juego total contabilizado. {}"
 
-#: crates/halcyon-app/ui/pages/stats.slint:51
+#: crates/halcyon-app/ui/pages/stats.slint:82
 msgid "Temps par jeu (CSV)"
 msgstr "Tiempo por juego (CSV)"
 
-#: crates/halcyon-app/ui/pages/stats.slint:52
+#: crates/halcyon-app/ui/pages/stats.slint:83
 msgid "Sessions (CSV)"
 msgstr "Sesiones (CSV)"
 
-#: crates/halcyon-app/ui/pages/stats.slint:53
+#: crates/halcyon-app/ui/pages/stats.slint:84
 msgid "Tout (JSON)"
 msgstr "Todo (JSON)"
 
-#: crates/halcyon-app/ui/pages/stats.slint:60
+#: crates/halcyon-app/ui/pages/stats.slint:91
 msgid "jeux lancés au moins une fois"
 msgstr "juegos iniciados al menos una vez"
 
-#: crates/halcyon-app/ui/pages/stats.slint:61
+#: crates/halcyon-app/ui/pages/stats.slint:92
 msgid "sessions suivies"
 msgstr "sesiones registradas"
 
-#: crates/halcyon-app/ui/pages/stats.slint:62
+#: crates/halcyon-app/ui/pages/stats.slint:93
 msgid "durée moyenne d'une session"
 msgstr "duración media de una sesión"
 
-#: crates/halcyon-app/ui/pages/stats.slint:63
+#: crates/halcyon-app/ui/pages/stats.slint:94
 msgid "joué cette semaine"
 msgstr "jugado esta semana"
 
-#: crates/halcyon-app/ui/pages/stats.slint:64
+#: crates/halcyon-app/ui/pages/stats.slint:95
 msgid "série de jours joués"
 msgstr "racha de días jugados"
 
-#: crates/halcyon-app/ui/pages/stats.slint:65
+#: crates/halcyon-app/ui/pages/stats.slint:96
 msgid "jeux terminés"
 msgstr "juegos terminados"
 
-#: crates/halcyon-app/ui/pages/stats.slint:69
+#: crates/halcyon-app/ui/pages/stats.slint:100
 msgid "Aucune session n'a encore été suivie par Halcyon. Les graphiques hebdomadaires et mensuels se remplissent à mesure que vous lancez vos jeux depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution)."
 msgstr "Halcyon aún no ha registrado ninguna sesión. Los gráficos semanales y mensuales se irán llenando a medida que inicies tus juegos desde Halcyon (incluidos los de Steam y Epic, detectados mientras se ejecutan)."
 
-#: crates/halcyon-app/ui/pages/stats.slint:75
+#: crates/halcyon-app/ui/pages/stats.slint:107
+msgid "Activité quotidienne"
+msgstr "Actividad diaria"
+
+#: crates/halcyon-app/ui/pages/stats.slint:108
+msgid "suivi local, 26 semaines"
+msgstr "seguimiento local, 26 semanas"
+
+#: crates/halcyon-app/ui/pages/stats.slint:113
+msgid "Comparer"
+msgstr "Comparar"
+
+#: crates/halcyon-app/ui/pages/stats.slint:114
+msgid "période glissante et la précédente"
+msgstr "periodo móvil y el anterior"
+
+#: crates/halcyon-app/ui/pages/stats.slint:126
+msgid "maintenant"
+msgstr "ahora"
+
+#: crates/halcyon-app/ui/pages/stats.slint:127
+msgid "avant"
+msgstr "antes"
+
+#: crates/halcyon-app/ui/pages/stats.slint:154
 msgid "Par semaine"
 msgstr "Por semana"
 
-#: crates/halcyon-app/ui/pages/stats.slint:76
+#: crates/halcyon-app/ui/pages/stats.slint:155
 msgid "suivi local, 12 semaines"
 msgstr "seguimiento local, 12 semanas"
 
-#: crates/halcyon-app/ui/pages/stats.slint:78 crates/halcyon-app/ui/pages/stats.slint:85
+#: crates/halcyon-app/ui/pages/stats.slint:157 crates/halcyon-app/ui/pages/stats.slint:164 crates/halcyon-app/ui/pages/stats.slint:172
 msgid "Pas encore de session suivie."
 msgstr "Aún no hay sesiones registradas."
 
-#: crates/halcyon-app/ui/pages/stats.slint:82
+#: crates/halcyon-app/ui/pages/stats.slint:161
 msgid "Par mois"
 msgstr "Por mes"
 
-#: crates/halcyon-app/ui/pages/stats.slint:83
+#: crates/halcyon-app/ui/pages/stats.slint:162
 msgid "suivi local, 12 mois"
 msgstr "seguimiento local, 12 meses"
 
-#: crates/halcyon-app/ui/pages/stats.slint:95
+#: crates/halcyon-app/ui/pages/stats.slint:169
+msgid "Par année"
+msgstr "Por año"
+
+#: crates/halcyon-app/ui/pages/stats.slint:182
 msgid "Aucun temps de jeu connu pour l'instant."
 msgstr "Aún no hay tiempo de juego registrado."
 
-#: crates/halcyon-app/ui/pages/stats.slint:129
+#: crates/halcyon-app/ui/pages/stats.slint:216
 msgid "Par source"
 msgstr "Por fuente"
 
-#: crates/halcyon-app/ui/pages/stats.slint:137
+#: crates/halcyon-app/ui/pages/stats.slint:224
 msgid "Succès débloqués"
 msgstr "Logros desbloqueados"
 
-#: crates/halcyon-app/ui/pages/stats.slint:138
+#: crates/halcyon-app/ui/pages/stats.slint:225
 msgid "données des plateformes, 12 mois"
 msgstr "datos de las plataformas, 12 meses"
 
-#: crates/halcyon-app/ui/pages/stats.slint:143
+#: crates/halcyon-app/ui/pages/stats.slint:230
 msgid "Jeux terminés"
 msgstr "Juegos terminados"
 
-#: crates/halcyon-app/ui/pages/stats.slint:144
+#: crates/halcyon-app/ui/pages/stats.slint:231
 msgid "statut « Terminé », 12 mois"
 msgstr "estado «Terminado», 12 meses"
 
-#: crates/halcyon-app/ui/pages/stats.slint:151
+#: crates/halcyon-app/ui/pages/stats.slint:238
 msgid "Sessions récentes"
 msgstr "Sesiones recientes"
 
-#: crates/halcyon-app/ui/pages/stats.slint:152
+#: crates/halcyon-app/ui/pages/stats.slint:239
 msgid "Aucune session suivie."
 msgstr "No hay sesiones registradas."
 

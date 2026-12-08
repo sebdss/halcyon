@@ -508,6 +508,50 @@ export component HomePage inherits Rectangle {
                         BarChart { items: HomeUi.week-bars; height: 120px; }
                     }
 
+                    // Dernière session (1.5) : bilan court, le détail est dans Sessions.
+                    if s.kind == 14: WidgetFrame {
+                        slot: s;
+                        first: is-first;
+                        last: is-last;
+                        action: @tr("Toutes les sessions");
+                        action-clicked => { Nav.go(Page.sessions); }
+                        if !HomeUi.last-session-has: NoData { text: @tr("Aucune session suivie pour l'instant."); }
+                        if HomeUi.last-session-has: HorizontalLayout {
+                            spacing: Theme.s4;
+                            VerticalLayout {
+                                spacing: 4px;
+                                alignment: start;
+                                Text { text: HomeUi.last-session-duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title + 6px; font-weight: 800; }
+                                Text { text: HomeUi.last-session-game; color: Theme.text; font-size: Theme.t-small; font-weight: 600; overflow: elide; }
+                                Text { text: HomeUi.last-session-when; color: Theme.text-dim; font-size: Theme.t-caption; overflow: elide; }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 6px;
+                                alignment: start;
+                                if !HomeUi.last-session-measured: Text { text: @tr("Pas de mesures pour cette partie."); color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+                                for kv in HomeUi.last-session-lines: HorizontalLayout {
+                                    spacing: 8px;
+                                    Text { text: kv.label; color: Theme.text-muted; font-size: Theme.t-caption; horizontal-stretch: 1; overflow: elide; }
+                                    Text { text: kv.value; color: Theme.text; font-size: Theme.t-caption; font-weight: 600; }
+                                }
+                                if HomeUi.last-session-note != "": Text { text: "« " + HomeUi.last-session-note + " »"; color: Theme.text-muted; font-size: Theme.t-caption; font-italic: true; overflow: elide; }
+                            }
+                        }
+                    }
+
+                    // Performances récentes (1.5) : FPS moyens des dernières parties mesurées.
+                    if s.kind == 15: WidgetFrame {
+                        slot: s;
+                        first: is-first;
+                        last: is-last;
+                        action: @tr("Performances");
+                        action-clicked => { Nav.go(Page.performance); }
+                        if HomeUi.perf-trend.length == 0: NoData { text: @tr("Aucune partie avec des FPS mesurés : lancez vos jeux avec MangoHud (Linux) ou PresentMon (Windows)."); }
+                        if HomeUi.perf-trend.length > 0: Text { text: @tr("FPS moyens des dernières parties mesurées"); color: Theme.text-dim; font-size: Theme.t-caption; }
+                        if HomeUi.perf-trend.length > 0: BarChart { items: HomeUi.perf-trend; height: 110px; bar-color: Theme.success; }
+                    }
+
                     // Temps de jeu : jeux les plus joués.
                     if s.kind == 6: WidgetFrame {
                         slot: s;

@@ -451,6 +451,34 @@ rubriques de réglages dans une colonne de 880 px), `pages/journal.slint` (index
 (`Head` : filet de tête et titre ; rangées ouvertes au lieu de cartes). Aucun global ni
 rappel Slint n'a changé pour ces pages.
 
+## 5 nonies. Version 1.5 — fondations de l'écosystème
+
+Audit et plan : [`AUDIT-1.5.md`](AUDIT-1.5.md).
+
+**Sessions** (`halcyon-storage::sessions`) : `GameSession` = session + nom du jeu + notes +
+résumé de performances facultatif. La session (`play_sessions`, écrite à la fin du suivi du
+processus) et le résumé (`perf_sessions`, écrit à l'arrêt de la mesure) viennent de deux fils ;
+le second écrit relie les deux (`link_play_to_perf` / `link_perf_to_play`) si leurs périodes se
+recouvrent pour le même jeu, à 3 min près, un résumé pour une session. Aucune modification
+des contrôleurs n'a été nécessaire pour ce lien.
+
+**Bilans** (`halcyon-core::session`) : `PeriodTotals` (sessions, total, plus longue, jeux,
+jeu le plus joué), `change` (aucune comparaison si la référence est vide), `figures` (mesures
+de la partie et écart à la moyenne des parties précédentes, seulement pour les mesures
+présentes des deux côtés). `stats::daily` pour la carte de chaleur.
+
+**Capteurs** (`halcyon-integrations::sensors`) : lecture `hwmon` injectable (testée sur une
+arborescence factice), NVML chargée par `libloading` (déjà dans l'arbre via Slint), réseau par
+`sysinfo` (fonctionnalité `network`). `SensorAccumulator` : maximum des températures, moyenne
+de la puissance, octets échangés (rien si un compteur recule). Aucune lecture hors des fils
+de mesure existants.
+
+**Réglages** : `Settings::monitoring` → `MonitoringPlan` (`None` = aucune mesure ; intervalles
+bornés ; mode économie : intervalles allongés, sans liste des applications).
+
+**Schéma v8** : `play_sessions.notes`, `play_sessions.perf_id`, neuf colonnes facultatives de
+`perf_sessions` (températures, puissance, réseau, FPS, journal d'images), table `mod_history`.
+
 ## 6. Arborescence
 
 ```
