@@ -1,0 +1,35 @@
+// Statistiques Fortnite (1.5.1) : données publiées par `src/ctl_fortnite.rs`.
+
+export struct FnTile {
+    value: string,
+    label: string,
+}
+
+export global FortniteUi {
+    /// La fiche ouverte est celle de Fortnite.
+    in property <bool> visible;
+    /// Pseudo et clé renseignés.
+    in property <bool> configured;
+    in property <bool> loading;
+    /// Raison de l'absence de chiffres (profil privé, clé refusée…), vide sinon.
+    in property <string> message;
+    in property <bool> has-data;
+    in property <string> account;
+    /// « Passe de combat niveau 87 · actualisé à 21:04 · fortnite-api.com ».
+    in property <string> info;
+    /// Modes présents dans les données (Tous, Solo, Duo…).
+    in property <[string]> modes;
+    in-out property <int> mode-idx;
+    /// 0 : depuis toujours, 1 : saison en cours.
+    in-out property <int> window-idx;
+    in property <[FnTile]> tiles;
+    in property <[FnTile]> places;
+    // Réglages (pré-remplis).
+    in property <string> name;
+    in property <string> key;
+    in property <int> account-idx;
+
+    callback refresh(bool);
+    callback mode-changed();
+    callback save-config(string, string, int);
+}

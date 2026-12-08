@@ -8,6 +8,11 @@
   redimensionnement restent ceux du bureau. `HALCYON_SYSTEM_FRAME=1` rend la barre du bureau.
 - **Linux : icône de Halcyon** dans la barre des tâches et le sélecteur de fenêtres :
   la fenêtre porte l'identifiant `halcyon` (Wayland et X11), celui du fichier `.desktop`.
+- **Statistiques Fortnite** dans la fiche du jeu (onglet *Statistiques*) : victoires (top 1),
+  éliminations, parties, ratio éliminations / morts, % de victoires, temps de jeu et
+  classements, par mode, depuis toujours ou pour la saison. Données de fortnite-api.com (clé
+  gratuite, rangée dans le coffre des secrets) ; il faut activer *Statistiques de jeu
+  publiques* dans Fortnite. Profil privé, clé refusée ou pseudo inconnu sont expliqués.
 
 ## 1.5.0 — Écosystème gaming
 

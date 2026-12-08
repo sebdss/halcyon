@@ -71,6 +71,20 @@ impl Downloader {
         serde_json::from_slice(&bytes).map_err(|e| FetchError::Unavailable(tr!("JSON invalide : {e}", e = e)))
     }
 
+    /// GET renvoyant le code HTTP et le JSON, même en cas d'erreur (API qui expliquent leurs
+    /// refus dans le corps de la réponse : profil privé, clé invalide…).
+    pub fn get_json_status(&self, url: &str, headers: &[(&str, &str)]) -> Result<(u16, serde_json::Value), FetchError> {
+        let mut req = self.agent.get(url).config().http_status_as_error(false).build();
+        for (k, v) in headers {
+            req = req.header(*k, *v);
+        }
+        let mut resp = req.call().map_err(classify)?;
+        let status = resp.status().as_u16();
+        let bytes = resp.body_mut().with_config().limit(MAX_BYTES).read_to_vec().map_err(classify)?;
+        let json = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
+        Ok((status, json))
+    }
+
     /// POST de formulaire renvoyant du JSON (API publiques de Steam).
     pub fn post_form_json(&self, url: &str, form: &[(String, String)]) -> Result<serde_json::Value, FetchError> {
         let body = form.iter().map(|(k, v)| format!("{}={}", crate::url::encode(k), crate::url::encode(v))).collect::<Vec<_>>().join("&");

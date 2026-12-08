@@ -128,6 +128,7 @@ pub struct Controller {
     pub(crate) pads: RefCell<Vec<crate::gamepad::PadInfo>>,
     pub(crate) mc: RefCell<crate::ctl_minecraft::McState>,
     pub(crate) perfc: RefCell<crate::ctl_perf::PerfState>,
+    pub(crate) fortnite: RefCell<crate::ctl_fortnite::FortniteState>,
     pub(crate) downloads_timer: RefCell<Option<slint::Timer>>,
     pub(crate) news_cache: RefCell<HashMap<GameId, (i64, Vec<halcyon_integrations::news::NewsItem>)>>,
     pub(crate) tray: RefCell<Option<crate::tray::Tray>>,
@@ -229,6 +230,7 @@ impl Controller {
             tasks: RefCell::new(crate::tasks::TaskCenter::default()),
             perf_auto_active: Cell::new(false),
             perfc: RefCell::new(Default::default()),
+            fortnite: RefCell::new(Default::default()),
             downloads_timer: RefCell::new(None),
             news_cache: RefCell::new(HashMap::new()),
             audio,
@@ -560,6 +562,11 @@ impl Controller {
         app.global::<crate::StatsUi>().on_export(with!(|c, f| c.export_stats(&f)));
         app.global::<crate::StatsUi>().on_compare_changed(with!(|c| c.refresh_stats()));
 
+        let fnui = app.global::<crate::FortniteUi>();
+        fnui.on_refresh(with!(|c, force| c.fortnite_refresh(force)));
+        fnui.on_mode_changed(with!(|c| c.fortnite_publish()));
+        fnui.on_save_config(with!(|c, name, key, account| c.fortnite_save_config(&name, &key, account)));
+
         let sess = app.global::<crate::SessionsUi>();
         sess.on_filter_changed(with!(|c| c.refresh_sessions()));
         sess.on_select(with!(|c, id| c.session_select(id as i64)));
@@ -826,6 +833,7 @@ impl Controller {
         }
         let dui = app.global::<DetailUi>();
         dui.set_game(detail);
+        self.fortnite_detail(&g);
 
         self.publish_detail_shots(&g);
         // Fond d'ambiance (pas de bannière) et captures locales.

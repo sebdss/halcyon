@@ -425,6 +425,24 @@ Menu **Performances** (icône jauge).
     ancien que la partie n'est jamais utilisé. Sur Bazzite, MangoHud est déjà installé : avec
     `autostart_log=1` dans `MangoHud.conf`, chaque partie lancée avec MangoHud est mesurée.
 
+### Statistiques Fortnite (1.5.1)
+
+Fiche de **Fortnite** › onglet **Statistiques** › *Statistiques Fortnite* : victoires (top 1),
+éliminations, parties, ratio éliminations / morts, pourcentage de victoires, temps de jeu, et
+les classements (top 3, 10, 25…) du mode choisi ; *Depuis toujours* ou *Saison*.
+
+1. Créez une clé gratuite sur [dash.fortnite-api.com](https://dash.fortnite-api.com) (connexion
+   avec Discord).
+2. Dans Fortnite : *Paramètres › Compte et confidentialité › Statistiques de jeu publiques*.
+3. Dans la rubrique : pseudo Epic, plateforme du compte (Epic, PlayStation, Xbox), clé, puis
+   **Enregistrer**.
+
+Epic ne publie pas les statistiques des joueurs : elles viennent de **fortnite-api.com**, un
+service communautaire non officiel (le même principe que Fortnite Tracker). Seuls le pseudo et
+la clé lui sont envoyés ; la clé est rangée dans le coffre des secrets de Halcyon. Une lecture
+reste valable 10 minutes (*Actualiser* : au plus une fois par minute). Profil privé, clé
+refusée ou pseudo inconnu sont expliqués, jamais remplacés par des chiffres.
+
 ### Capteurs, alertes et réglages (1.5)
 
 - **Capteurs** (sous les trois mesures principales) : température du processeur, température,

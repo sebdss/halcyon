@@ -20,6 +20,7 @@ mod ctl_shelf;
 mod ctl_downloads;
 mod ctl_emulators;
 mod ctl_extras;
+mod ctl_fortnite;
 mod ctl_frame;
 mod ctl_home;
 mod ctl_lang;
