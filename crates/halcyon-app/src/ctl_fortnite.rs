@@ -116,19 +116,44 @@ impl Controller {
         self.fortnite_refresh(false);
     }
 
-    /// Lit la période choisie (cache de 10 min, sauf `force`), puis publie.
+    /// Lit la période choisie dans la fiche (cache de 10 min, sauf `force`), puis publie.
     pub(crate) fn fortnite_refresh(&self, force: bool) {
         let Some(app) = self.app() else { return };
-        let ui = app.global::<FortniteUi>();
+        let w = app.global::<FortniteUi>().get_window_idx().clamp(0, 1) as usize;
+        self.fortnite_fetch(w, force);
+    }
+
+    /// Temps de jeu de Fortnite repris des statistiques (depuis toujours) : au démarrage, au
+    /// retour de la connexion et après une partie. Sans effet si rien n'est configuré.
+    pub(crate) fn fortnite_sync(&self, force: bool) {
+        let configured = {
+            let s = self.settings.borrow();
+            !s.fortnite_name.trim().is_empty() && !s.fortnite_api_key.trim().is_empty()
+        };
+        if configured && self.fortnite_game().is_some() {
+            self.fortnite_fetch(0, force);
+        }
+    }
+
+    /// Jeu Fortnite de la bibliothèque (le premier reconnu).
+    fn fortnite_game(&self) -> Option<halcyon_core::GameId> {
+        self.lib.borrow().games.iter().find(|g| is_fortnite(g)).map(|g| g.id)
+    }
+
+    /// Lit une période (0 : depuis toujours, 1 : saison) si le cache est périmé ou si `force`.
+    fn fortnite_fetch(&self, w: usize, force: bool) {
+        let app = self.app();
+        let ui = app.as_ref().map(|a| a.global::<FortniteUi>());
         let (name, key, account) = {
             let s = self.settings.borrow();
             (s.fortnite_name.trim().to_string(), s.fortnite_api_key.trim().to_string(), AccountType::from_key(&s.fortnite_account))
         };
         if name.is_empty() || key.is_empty() {
-            ui.set_configured(false);
+            if let Some(ui) = &ui {
+                ui.set_configured(false);
+            }
             return;
         }
-        let w = ui.get_window_idx().clamp(0, 1) as usize;
         let owner = format!("{}|{}", name.to_lowercase(), account.key());
         {
             let mut st = self.fortnite.borrow_mut();
@@ -148,12 +173,16 @@ impl Controller {
         if !self.net_allowed() {
             self.fortnite.borrow_mut().pending = None;
             self.fortnite_publish();
-            if self.fortnite.borrow().cache[w].is_none() {
-                ui.set_message(tr!("Hors ligne : les statistiques Fortnite seront lues au retour de la connexion.").into());
+            if let Some(ui) = &ui {
+                if self.fortnite.borrow().cache[w].is_none() {
+                    ui.set_message(tr!("Hors ligne : les statistiques Fortnite seront lues au retour de la connexion.").into());
+                }
             }
             return;
         }
-        ui.set_loading(true);
+        if let Some(ui) = &ui {
+            ui.set_loading(true);
+        }
         let window = if w == 1 { Window::Season } else { Window::Lifetime };
         std::thread::Builder::new()
             .name("fortnite-stats".into())
@@ -163,6 +192,9 @@ impl Controller {
                     log::info!("statistiques Fortnite : {e:?}");
                 }
                 post(move |c| {
+                    if let (0, Ok(s)) = (w, &r) {
+                        c.fortnite_apply_playtime(s);
+                    }
                     {
                         let mut st = c.fortnite.borrow_mut();
                         st.pending = None;
@@ -172,6 +204,31 @@ impl Controller {
                 });
             })
             .ok();
+    }
+
+    /// Le temps de jeu « depuis toujours » du service devient celui de Fortnite.
+    fn fortnite_apply_playtime(&self, s: &Stats) {
+        let Some(id) = self.fortnite_game() else { return };
+        let Some(overall) = s.mode(Mode::Overall) else { return };
+        let secs = overall.minutes_played * 60;
+        let last = overall.last_modified.as_deref().and_then(halcyon_core::util::parse_datetime);
+        let current = self.lib.borrow().get(id).map(|g| (g.playtime_secs, g.playtime_platform_secs));
+        if current == Some((secs, Some(secs))) {
+            return;
+        }
+        if let Err(e) = self.db().set_service_playtime(id, secs, last) {
+            log::error!("temps de jeu Fortnite : {e}");
+            return;
+        }
+        if let Some(g) = self.lib.borrow_mut().get_mut(id) {
+            g.playtime_secs = secs;
+            g.playtime_platform_secs = Some(secs);
+            if let Some(t) = last {
+                g.last_played = Some(g.last_played.map_or(t, |l| l.max(t)));
+            }
+        }
+        log::info!("temps de jeu Fortnite repris de fortnite-api.com : {secs} s");
+        self.game_changed(id);
     }
 
     /// Publie la période et le mode choisis à partir du cache.
@@ -239,6 +296,8 @@ impl Controller {
         }
         *self.fortnite.borrow_mut() = FortniteState::default();
         self.fortnite_refresh(false);
+        // Le temps de jeu suit le compte : relu même si la fiche affiche la saison.
+        self.fortnite_sync(false);
     }
 }
 

@@ -437,6 +437,18 @@ impl Controller {
         }
         self.game_changed(id);
         self.refresh_home();
+        // Fortnite : le service met ses statistiques à jour après la partie ; on relit le
+        // temps de jeu un peu plus tard pour remplacer la durée mesurée localement.
+        let fortnite = self.lib.borrow().get(id).is_some_and(crate::ctl_fortnite::is_fortnite);
+        if fortnite {
+            std::thread::Builder::new()
+                .name("fortnite-after-match".into())
+                .spawn(|| {
+                    std::thread::sleep(std::time::Duration::from_secs(120));
+                    crate::controller::post(|c| c.fortnite_sync(true));
+                })
+                .ok();
+        }
         if self.app().is_some_and(|a| a.global::<crate::Nav>().get_page() == crate::Page::Sessions) {
             self.refresh_sessions();
         }

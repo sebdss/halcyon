@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 1.5.2 — Temps de jeu Fortnite du compte
+
+- **Fortnite : temps de jeu du compte.** Le temps « depuis toujours » de fortnite-api.com
+  devient celui de Fortnite dans Halcyon (fiche, bibliothèque, statistiques, accueil),
+  provenance « plateforme », toutes plateformes et tous PC confondus. Il est relu au démarrage,
+  au retour de la connexion, à l'ouverture de la fiche et deux minutes après chaque partie
+  (le temps mesuré par Halcyon est alors remplacé, sans double compte). La date de dernière
+  partie avance si le service en connaît une plus récente. Une correction manuelle reste
+  prioritaire. Sans pseudo ni clé configurés, rien ne change.
+
 ## 1.5.1 — Barre de titre Linux, temps de jeu sous Bazzite, statistiques Fortnite
 
 - **Linux : barre de titre intégrée**, comme sous Windows : la barre du bureau (KDE Plasma,
