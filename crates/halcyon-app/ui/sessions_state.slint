@@ -47,5 +47,7 @@ export global SessionsUi {
 
     callback filter-changed();
     callback select(int);
+    /// Session suivante (+1) ou précédente (-1) dans la liste affichée.
+    callback step(int);
     callback save-notes(int, string);
 }

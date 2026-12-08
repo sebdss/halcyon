@@ -12,7 +12,7 @@ use halcyon_core::session::{figures, Metric, PerfFigures};
 use halcyon_core::util::{self, search_key};
 use halcyon_integrations::sysmon::fmt_mb;
 use halcyon_storage::{now_unix, GameSession, PerfSession, SessionFilter};
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 const DAY: i64 = 86_400;
 const LIMIT: usize = 500;
@@ -70,6 +70,13 @@ fn bytes(b: u64) -> String {
     }
 }
 
+/// Voisin de `current` dans `ids` (bornes respectées) ; sans sélection, le premier.
+fn neighbour(ids: &[i32], current: Option<i32>, delta: i32) -> Option<i32> {
+    let Some(cur) = current.and_then(|c| ids.iter().position(|&i| i == c)) else { return ids.first().copied() };
+    let next = (cur as i64 + delta as i64).clamp(0, ids.len() as i64 - 1) as usize;
+    (next != cur).then(|| ids[next])
+}
+
 impl Controller {
     pub(crate) fn refresh_sessions(&self) {
         let Some(app) = self.app() else { return };
@@ -114,6 +121,17 @@ impl Controller {
             (true, _) => self.session_select(ui.get_sel_id() as i64),
             (false, Some(first)) => self.show_session(first),
             (false, None) => ui.set_has_selection(false),
+        }
+    }
+
+    /// Session voisine dans la liste affichée (flèches, manette).
+    pub(crate) fn session_step(&self, delta: i32) {
+        let Some(app) = self.app() else { return };
+        let ui = app.global::<SessionsUi>();
+        let ids: Vec<i32> = ui.get_items().iter().map(|s| s.id).collect();
+        if let Some(id) = neighbour(&ids, ui.get_has_selection().then(|| ui.get_sel_id()), delta) {
+            self.sound(halcyon_audio::Cue::Select);
+            self.session_select(id as i64);
         }
     }
 
@@ -234,6 +252,17 @@ mod tests {
         assert_eq!(delta(Metric::FpsAvg, Some(10.0)).1, 1);
         assert_eq!(delta(Metric::GpuTempMax, Some(10.0)).1, -1);
         assert_eq!(delta(Metric::CpuAvg, Some(-12.0)).1, 1);
+    }
+
+    #[test]
+    fn neighbours_stay_in_bounds() {
+        let ids = [5, 9, 2];
+        assert_eq!(neighbour(&ids, Some(9), 1), Some(2));
+        assert_eq!(neighbour(&ids, Some(9), -1), Some(5));
+        assert_eq!(neighbour(&ids, Some(2), 1), None);
+        assert_eq!(neighbour(&ids, Some(5), -1), None);
+        assert_eq!(neighbour(&ids, None, 1), Some(5));
+        assert_eq!(neighbour(&[], None, 1), None);
     }
 
     #[test]

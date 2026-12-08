@@ -1,6 +1,8 @@
 # Journal des modifications
 
-## 1.5.0 — en cours
+## 1.5.0-beta.1 — Écosystème gaming
+
+Première préversion de la 1.5 (canal Beta). Notes : `docs/NOTES-1.5.0-beta.1.md`.
 
 ### Fondations (phase 2)
 
@@ -48,6 +50,13 @@
 - **Fiche d'un jeu** : lien vers les bilans, performances et notes de ses sessions.
 - Messages qui citaient l'ancienne navigation mis à jour ; allemand : vouvoiement rétabli
   dans les textes 1.5.
+
+### Harmonisation, mesures, préparation (phases 7 à 9)
+
+- **Sessions** au clavier et à la manette (flèches haut / bas) ; libellés du bilan sur deux
+  lignes dans une fenêtre étroite (vérifié à 1024 × 700).
+- **Mesures** : +2,5 Mo de mémoire à l'accueil par rapport à la 1.0.2, processeur au repos
+  inchangé (0,1 %), démarrage dans le bruit de mesure (`docs/PERFORMANCES.md`).
 
 - Base de données **v8** : colonnes et table ajoutées seulement, aucune donnée réécrite ;
   une base v8 reste lisible par la 1.0.x.

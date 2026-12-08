@@ -563,6 +563,7 @@ impl Controller {
         let sess = app.global::<crate::SessionsUi>();
         sess.on_filter_changed(with!(|c| c.refresh_sessions()));
         sess.on_select(with!(|c, id| c.session_select(id as i64)));
+        sess.on_step(with!(|c, d| c.session_step(d)));
         sess.on_save_notes(with!(|c, id, notes| c.session_save_notes(id as i64, &notes)));
 
         let dl = app.global::<crate::DownloadsUi>();

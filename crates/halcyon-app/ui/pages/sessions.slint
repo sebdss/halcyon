@@ -82,7 +82,8 @@ component Detail inherits VerticalLayout {
             Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
             HorizontalLayout {
                 spacing: 12px;
-                Text { text: f.label; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                // Fenêtre étroite : le libellé passe sur deux lignes plutôt que d'être coupé.
+                Text { text: f.label; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                 Text {
                     text: f.delta;
                     color: f.tone > 0 ? Theme.success : f.tone < 0 ? Theme.warm : Theme.text-dim;

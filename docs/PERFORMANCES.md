@@ -239,3 +239,31 @@ textures) est très léger.
 - **Textures** : budget de 160 Mo de mémoire graphique, les moins récemment vues libérées en
   premier ; faces générées (jaquette de repli, tranche, dos) composées au plus six par image.
 - **Repli** : rendu logiciel de Slint (pas d'OpenGL) → 2,5D, mesures de la section précédente.
+
+## 1.5.0-beta.1 — sessions, capteurs, Gaming Hub
+
+Comparaison avec la 1.0.2 **sur la même machine** (2 cœurs virtuels, sans carte graphique,
+Xvfb, rendu logiciel, builds de développement identiques, 5 000 jeux générés par
+`tools/make_big_library.py`, deux séries par version ; médianes). Les valeurs absolues ne
+sont pas comparables aux sections précédentes (autre machine, build de développement) :
+seul l'écart entre les deux versions compte. Données : `bench-1.5.0-beta.1.json`.
+
+| 2e lancement (base remplie) | 1.0.2 | 1.5.0-beta.1 | Écart |
+|---|---|---|---|
+| Mémoire à l'accueil | 106 Mo | 108,5 Mo | +2,5 Mo (widgets *Dernière session*, *Performances récentes*) |
+| Mémoire après défilement de la bibliothèque | 141,5 Mo | 144 Mo | +2,5 Mo |
+| Processeur au repos | 0,1 % | 0,1 % | — |
+| Interface prête | 168 à 279 ms | 205 ms | dans le bruit de mesure |
+| Base de données | 3,38 Mo | 3,40 Mo | +0,02 Mo (schéma v8) |
+
+Coûts ajoutés, tous bornés à une page ouverte ou à une partie en cours :
+- **Capteurs** : une lecture de `hwmon` (quelques dizaines de petits fichiers), un appel NVML
+  et un relevé réseau et disques par échantillon, dans les fils de mesure existants (page
+  Performances : 1,5 s par défaut ; partie : 10 s). Aucun nouveau fil permanent.
+- **Fin de partie** : au plus 10 lectures du dossier des journaux d'images (1 s d'écart),
+  puis l'analyse d'un fichier, dans le fil de mesure de la partie qui se termine.
+- **Mode économie** : relevés espacés (3 s / 30 s) et sans liste des processus, la partie la
+  plus coûteuse d'un échantillon.
+- **Surveillance désactivée** : aucun fil de mesure ne démarre.
+- **Sessions** : une requête (500 sessions au plus, jointure indexée) à l'ouverture de la page
+  ou au changement de filtre.

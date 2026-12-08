@@ -40,6 +40,7 @@ import { SavesPage } from "pages/saves.slint";
 import { AppearancePage } from "pages/appearance.slint";
 import { PerformancePage } from "pages/performance.slint";
 import { SessionsPage } from "pages/sessions.slint";
+import { SessionsUi } from "sessions_state.slint";
 import { DownloadsPage } from "pages/downloads.slint";
 import { AssistantPage } from "pages/assistant.slint";
 import { CollectionsPage, CollectionPicker, CreateCollectionDialog } from "pages/collections.slint";
@@ -590,6 +591,17 @@ export component AppWindow inherits Window {
                     return accept;
                 }
                 return reject;
+            }
+            // Sessions (1.5) : flèches haut / bas (clavier et manette) pour changer de session.
+            if (Nav.page == Page.sessions && !event.modifiers.control && !event.modifiers.alt) {
+                if (event.text == Key.DownArrow) {
+                    SessionsUi.step(1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    SessionsUi.step(-1);
+                    return accept;
+                }
             }
             // Raccourcis personnalisables, interprétés côté Rust.
             if (SystemUi.shortcut(event.text, event.modifiers.control, event.modifiers.alt, event.modifiers.shift, event.modifiers.meta)) {
