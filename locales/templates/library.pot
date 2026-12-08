@@ -136,7 +136,7 @@ msgstr ""
 msgid "Aucune recherche"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/collections.slint:620 crates/halcyon-app/ui/pages/library.slint:759
+#: crates/halcyon-app/ui/pages/collections.slint:620 crates/halcyon-app/ui/pages/library.slint:767
 msgid "Aucun jeu ne correspond"
 msgstr ""
 
@@ -149,7 +149,7 @@ msgstr ""
 msgid "Tout cocher"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/collections.slint:628 crates/halcyon-app/ui/pages/library.slint:741
+#: crates/halcyon-app/ui/pages/collections.slint:628 crates/halcyon-app/ui/pages/library.slint:749
 msgid "Tout décocher"
 msgstr ""
 
@@ -212,118 +212,122 @@ msgstr ""
 msgid "Jeux masqués"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:433 crates/halcyon-app/ui/pages/library.slint:673 crates/halcyon-app/ui/pages/smart.slint:94
+#: crates/halcyon-app/ui/pages/library.slint:433 crates/halcyon-app/ui/pages/library.slint:681 crates/halcyon-app/ui/pages/smart.slint:94
 msgid "Collections intelligentes"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:436 crates/halcyon-core/src/rules.rs:66
+#: crates/halcyon-app/ui/pages/library.slint:437
+msgid "Espaces"
+msgstr ""
+
+#: crates/halcyon-app/ui/pages/library.slint:444 crates/halcyon-core/src/rules.rs:66
 msgid "Genre"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:571
+#: crates/halcyon-app/ui/pages/library.slint:579
 msgid "Rechercher dans la bibliothèque  (Ctrl+F)"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:581
+#: crates/halcyon-app/ui/pages/library.slint:589
 msgid "Syntaxe de recherche"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:599 crates/halcyon-core/src/rules.rs:73
+#: crates/halcyon-app/ui/pages/library.slint:607 crates/halcyon-core/src/rules.rs:73
 msgid "Recherche avancée"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:600
+#: crates/halcyon-app/ui/pages/library.slint:608
 msgid "Les fautes de frappe et les sigles sont tolérés (« witchr », « gta »). Combinez des filtres :"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:602
+#: crates/halcyon-app/ui/pages/library.slint:610
 msgid "dev:valve   éditeur:\"bandai namco\"   genre:rpg"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:603
+#: crates/halcyon-app/ui/pages/library.slint:611
 msgid "plateforme:snes   source:steam   tag:multijoueur"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:604
+#: crates/halcyon-app/ui/pages/library.slint:612
 msgid "installé:non   favori:oui   maj:oui"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:605
+#: crates/halcyon-app/ui/pages/library.slint:613
 msgid "statut:terminé   statut:\"en cours\"   statut:abandonné"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:606
+#: crates/halcyon-app/ui/pages/library.slint:614
 msgid "temps:>10h   temps:<30m   temps:0"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:607
+#: crates/halcyon-app/ui/pages/library.slint:615
 msgid "succès:complet   succès:manquants   succès:>80"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:608
+#: crates/halcyon-app/ui/pages/library.slint:616
 msgid "-filtre:valeur  exclut (ex. -installé:oui)"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:610
+#: crates/halcyon-app/ui/pages/library.slint:618
 msgid "Flèches : sélection. Entrée : fiche. Espace : jouer. Menu : actions."
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:616
+#: crates/halcyon-app/ui/pages/library.slint:624
 msgid "Trier par"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:636
+#: crates/halcyon-app/ui/pages/library.slint:644
 msgid "Ému."
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:658
+#: crates/halcyon-app/ui/pages/library.slint:666
 msgid "Masqués"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:715
+#: crates/halcyon-app/ui/pages/library.slint:723
 #, placeholders
 msgid "{n} jeu coché"
 msgid_plural "{n} jeux cochés"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/halcyon-app/ui/pages/library.slint:723
+#: crates/halcyon-app/ui/pages/library.slint:731
 msgid "Ctrl-clic ou Ctrl+Espace : cocher · Maj : plage · Échap : tout décocher"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:759
+#: crates/halcyon-app/ui/pages/library.slint:767
 msgid "Votre bibliothèque est vide"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:767
+#: crates/halcyon-app/ui/pages/library.slint:775
 msgid "Lancez une analyse ou ajoutez un dossier de jeux dans les paramètres."
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:768
+#: crates/halcyon-app/ui/pages/library.slint:776
 msgid "Essayez un autre terme ou retirez des filtres. Champs de recherche : dev:, éditeur:, genre:, plateforme:, tag:, statut:, installé:, temps:, succès:, maj:"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:821
+#: crates/halcyon-app/ui/pages/library.slint:829
 msgid "Titre"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:881
+#: crates/halcyon-app/ui/pages/library.slint:889
 msgid "Parcourir"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:882
+#: crates/halcyon-app/ui/pages/library.slint:890
 msgid "Entrée"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:883
+#: crates/halcyon-app/ui/pages/library.slint:891
 msgid "Espace"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:884
+#: crates/halcyon-app/ui/pages/library.slint:892
 msgid "Menu"
 msgstr ""
 
-#: crates/halcyon-app/ui/pages/library.slint:884
+#: crates/halcyon-app/ui/pages/library.slint:892
 msgid "Actions"
 msgstr ""
 

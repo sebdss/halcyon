@@ -538,7 +538,10 @@ impl Controller {
                     return;
                 }
             };
-            post(|c| c.refresh_perf_sessions());
+            post(|c| {
+                c.refresh_perf_sessions();
+                c.refresh_home();
+            });
             // FPS : journal MangoHud / PresentMon écrit pendant cette partie, s'il y en a un.
             // MangoHud écrit son fichier à la fermeture du jeu : quelques secondes d'attente.
             let Some(dir) = log_dir.or_else(frametimes::mangohud_log_dir) else { return };
@@ -558,7 +561,10 @@ impl Controller {
                                 Ok(()) => log::info!("FPS de la partie lus dans {}", path.display()),
                                 Err(e) => log::error!("FPS de la partie : {e}"),
                             }
-                            post(|c| c.refresh_perf_sessions());
+                            post(|c| {
+                c.refresh_perf_sessions();
+                c.refresh_home();
+            });
                         }
                         Err(e) => log::info!("journal d'images illisible ({}) : {e}", path.display()),
                     }

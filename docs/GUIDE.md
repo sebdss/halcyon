@@ -55,11 +55,13 @@ temps de jeu et personnalisations sont conservés.
 
 ## 2 bis. Se repérer dans l'interface (0.4)
 
-- **Menu (1.0)** : six espaces — Accueil, Bibliothèque, Minecraft, **Activité** (Que jouer ?,
-  Succès, Statistiques, Journal), **Outils** (Téléchargements, Mises à jour,
-  Stockage, Sauvegardes, Émulateurs) et **Système** (Performances, Apparence,
-  Paramètres). Les trois derniers ont des onglets en haut de page ; chaque espace rouvre le
-  dernier onglet consulté. En bas du menu : **Console** (mode Big Picture) et **Analyser**.
+- **Menu (1.5, « Gaming Hub »)** : sept espaces — **Accueil**, **Bibliothèque** (jeux, fiches,
+  collections ; Minecraft Java Edition dans *Espaces*, en bas de la colonne des filtres),
+  **Sessions** (Historique, Journal, Que jouer ?), **Statistiques** (Vue d'ensemble, Récap,
+  Succès), **Performances**, **Téléchargements** (Téléchargements, Mises à jour, Stockage,
+  Sauvegardes, Émulateurs) et **Paramètres** (Paramètres, Apparence). Les espaces à onglets
+  rouvrent le dernier onglet consulté. `Ctrl+1` … `Ctrl+7` suivent le menu ; `Ctrl+8`
+  Minecraft, `Ctrl+9` Succès. En bas du menu : **Console** (mode Big Picture) et **Analyser**.
   *Apparence › Menu : icônes seules* masque les libellés.
 - **Barre supérieure** : précédent / suivant (aussi `Alt+←` / `Alt+→`, touche Retour du
   clavier multimédia), recherche universelle (`Ctrl+K`), indicateurs *En jeu*, *Performance*, *Hors ligne*,
@@ -131,7 +133,7 @@ pas ici, mais couleur, visuels, ordre et place oui.
 ### 3 ter. Désinstaller un jeu (1.0.0-alpha.6)
 
 **Désinstaller…** dans le menu d'un jeu (bibliothèque, mode console, étagère) ou dans
-*Outils › Stockage* (jeux non lancés depuis six mois). Halcyon ne remplace jamais les
+*Téléchargements › Stockage* (jeux non lancés depuis six mois). Halcyon ne remplace jamais les
 plateformes :
 
 | Jeu | Ce qui se passe |
@@ -326,7 +328,7 @@ La disposition des touches est décrite à la section 13.
 
 ## 6 bis. Minecraft (0.5.0)
 
-Espace **Minecraft** du menu. Détails : [`MINECRAFT.md`](MINECRAFT.md).
+**Bibliothèque › Espaces › Minecraft Java Edition** (ou `Ctrl+8`, ou la recherche universelle). Détails : [`MINECRAFT.md`](MINECRAFT.md).
 
 1. **Loaders** (ou **Versions** pour du vanilla) : choisissez la version de Minecraft, le loader
    et sa version, puis **Installer**. La progression affiche fichiers et mégaoctets réels.
@@ -387,7 +389,7 @@ Minecraft, loaders, mods, modpacks, mises à jour de Halcyon).
 
 ## 6 ter. Performances (1.0.0)
 
-Menu **Performances** (icône jauge), sous Minecraft.
+Menu **Performances** (icône jauge).
 
 - **En direct** : processeur (total, courbe des 90 dernières secondes, une barre par unité de
   calcul), mémoire et mémoire d'échange, carte(s) graphique(s) avec mémoire vidéo, stockage.
@@ -419,7 +421,7 @@ Menu **Performances** (icône jauge), sous Minecraft.
   - **Automatique (1.5)** : à la fin d'une partie mesurée, Halcyon cherche un journal écrit
     pendant cette partie dans le dossier choisi avec *Ouvrir un journal…* ou, à défaut, dans
     l'`output_folder` de `MangoHud.conf` (Steam natif ou Flatpak). Les FPS sont alors
-    enregistrés avec la partie et apparaissent dans *Activité › Sessions*. Un journal plus
+    enregistrés avec la partie et apparaissent dans *Sessions*. Un journal plus
     ancien que la partie n'est jamais utilisé. Sur Bazzite, MangoHud est déjà installé : avec
     `autostart_log=1` dans `MangoHud.conf`, chaque partie lancée avec MangoHud est mesurée.
 
@@ -490,7 +492,12 @@ mettent à jour seules et apparaissent dans le filtre *Collections*.
   **Comparer** (7 jours, 30 jours ou 12 mois glissants face à la période d'avant : temps de
   jeu, sessions, durée moyenne, plus longue session, jeux joués, jeu le plus joué) et temps
   **par année**. Survolez une barre pour lire sa valeur.
-- **Sessions (1.5)** : *Activité › Sessions* liste vos parties (7 jours, 30 jours, 12 mois ou
+- **Accueil (1.5)** : widget **Dernière session** (durée, jeu, mesures et note de votre
+  dernière partie ; « Toutes les sessions » ouvre l'historique), activé d'office, et widget
+  **Performances récentes** (FPS moyens des huit dernières parties mesurées), à activer dans
+  *Personnaliser l'accueil*. Dans la fiche d'un jeu, *Statistiques › Sessions suivies* mène à
+  ses bilans dans l'historique.
+- **Sessions (1.5)** : *Sessions* liste vos parties (7 jours, 30 jours, 12 mois ou
   tout ; filtre par nom de jeu). Le bilan d'une session donne sa durée et, si l'historique
   des performances était actif, les mesures de la partie : FPS (si un journal MangoHud ou
   PresentMon a été lu), charge et température du processeur et de la carte graphique,
@@ -504,7 +511,7 @@ mettent à jour seules et apparaissent dans le filtre *Collections*.
 
 ### Récap et story (1.1)
 
-**Activité › Récap** : votre semaine, votre mois ou votre année (flèches : périodes
+**Statistiques › Récap** : votre semaine, votre mois ou votre année (flèches : périodes
 précédentes). Temps de jeu comparé à la période d'avant, sessions, jours joués, plus longue
 série, jeux découverts, succès débloqués, top 5, moment préféré, plus longue session, succès le
 plus rare et **profil de joueur**. Le récap est calculé sur les sessions suivies par Halcyon
@@ -524,8 +531,8 @@ enregistrées en images).
 - **Rappel de pause** : *Réglages › Comportement* (Jamais, 1 h, 2 h ou 3 h). Une notification
   pendant les parties suivies par Halcyon.
 - **Jeux offerts** : les jeux gratuits de la semaine sur l'Epic Games Store sont signalés au
-  démarrage, une fois chacun, et listés dans *Outils › Stockage*.
-- **Outils › Stockage** : espace libre de chaque disque, place prise par les jeux de la
+  démarrage, une fois chacun, et listés dans *Téléchargements › Stockage*.
+- **Téléchargements › Stockage** : espace libre de chaque disque, place prise par les jeux de la
   bibliothèque, et jeux installés non lancés depuis six mois (les plus gros d'abord), chacun
   avec **Désinstaller…** (section 3 ter) ; vos sauvegardes Halcyon et votre temps de jeu
   restent.
@@ -694,7 +701,7 @@ filtre par section.
 | Analyser les sources | `F5` |
 | Surprends-moi | `Ctrl+J` |
 | Paramètres | `Ctrl+,` |
-| Pages (Accueil … Paramètres) | `Ctrl+1` … `Ctrl+9` |
+| Pages du menu (Accueil … Paramètres), puis Minecraft et Succès | `Ctrl+1` … `Ctrl+9` |
 
 Les raccourcis se modifient dans **Paramètres › Raccourcis clavier** : cliquez sur la
 combinaison puis appuyez sur les nouvelles touches.

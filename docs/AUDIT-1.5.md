@@ -109,6 +109,9 @@ Après chaque phase : `cargo test --workspace`, clippy, build release, contrôle
 
 | 4 — Performance Center | ✅ | `integrations::alerts` (seuils, deux relevés, réarmement), capteurs en direct et activité des disques (`sensors`), lecture automatique du journal d'images en fin de partie (`frametimes::{log_since, mangohud_log_dir}`), réglages et rapport dans la page ; vérifié de bout en bout (jeu factice écrivant un journal MangoHud : session reliée, FPS enregistrés) |
 
+| 5 — Mod Manager | ⏭️ sautée | décision de Sebi (8 décembre 2026) ; le gestionnaire de mods 1.0 (onglet Mods de la fiche) reste tel quel. La table `mod_history` (v8) est créée mais pas encore alimentée. |
+| 6 — Library + Hub | ✅ | navigation du cahier des charges (7 espaces, `Spaces.tabbed`), Minecraft dans la Bibliothèque, widgets *Dernière session* et *Performances récentes*, lien fiche → sessions du jeu |
+
 Limite de l'environnement de développement : la compilation des **tests** de `halcyon-app`
 dépasse la mémoire disponible (7 Go) ; ce crate est vérifié par `cargo check` et `cargo clippy` localement (le binaire se construit
 avec 8 Go d'échange), et ses tests passent par la CI (Windows et Linux) à chaque envoi.

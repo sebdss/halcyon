@@ -251,8 +251,8 @@ msgid "Mesurer pendant les parties"
 msgstr "Measure while playing"
 
 #: crates/halcyon-app/ui/pages/performance.slint:272
-msgid "Des relevés réguliers pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique, capteurs du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus, avec les FPS si un journal MangoHud ou PresentMon a été écrit pendant la partie. Le bilan de chaque partie est dans Activité › Sessions."
-msgstr "Regular readings during each game launched from Halcyon (CPU, memory, GPU, sensors of the whole system); only the summary is kept, at most 50 games per title, with FPS if a MangoHud or PresentMon log was written during the game. Each game's summary is in Activity › Sessions."
+msgid "Des relevés réguliers pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique, capteurs du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus, avec les FPS si un journal MangoHud ou PresentMon a été écrit pendant la partie. Le bilan de chaque partie est dans Sessions."
+msgstr "Regular readings during each game launched from Halcyon (CPU, memory, GPU, sensors of the whole system); only the summary is kept, at most 50 games per title, with FPS if a MangoHud or PresentMon log was written during the game. Each game's summary is in Sessions."
 
 #: crates/halcyon-app/ui/pages/performance.slint:277 crates/halcyon-app/src/ctl_perf.rs:445
 msgid "Aucune partie mesurée pour l'instant."
@@ -1284,7 +1284,7 @@ msgstr "Avg FPS"
 msgid "1 % / 0,1 % low"
 msgstr "1% / 0.1% low"
 
-#: crates/halcyon-app/src/ctl_perf.rs:421 crates/halcyon-app/src/ctl_perf.rs:594
+#: crates/halcyon-app/src/ctl_perf.rs:421 crates/halcyon-app/src/ctl_perf.rs:600
 msgid "Jeu retiré"
 msgstr "Game removed"
 
@@ -1293,39 +1293,39 @@ msgstr "Game removed"
 msgid "Rapport enregistré : {path}"
 msgstr "Report saved: {path}"
 
-#: crates/halcyon-app/src/ctl_perf.rs:597
+#: crates/halcyon-app/src/ctl_perf.rs:603
 #, placeholders
 msgid "{cpu_avg} % (max {cpu_max} %)"
 msgstr "{cpu_avg}% (max {cpu_max}%)"
 
-#: crates/halcyon-app/src/ctl_perf.rs:598
+#: crates/halcyon-app/src/ctl_perf.rs:604
 #, placeholders
 msgid "{ram_avg_mb} (max {ram_max_mb})"
 msgstr "{ram_avg_mb} (max {ram_max_mb})"
 
-#: crates/halcyon-app/src/ctl_perf.rs:600
+#: crates/halcyon-app/src/ctl_perf.rs:606
 #, placeholders
 msgid "{a} % (max {m} %)"
 msgstr "{a}% (max {m}%)"
 
-#: crates/halcyon-app/src/ctl_perf.rs:601
+#: crates/halcyon-app/src/ctl_perf.rs:607
 msgid "non mesurée"
 msgstr "not measured"
 
-#: crates/halcyon-app/src/ctl_perf.rs:606
+#: crates/halcyon-app/src/ctl_perf.rs:612
 #, placeholders
 msgid "{avg} i/s (1 % low {low})"
 msgstr "{avg} fps (1% low {low})"
 
-#: crates/halcyon-app/src/ctl_perf.rs:633
+#: crates/halcyon-app/src/ctl_perf.rs:639
 msgid "Aucun journal CSV dans le dossier choisi."
 msgstr "No CSV log in the chosen folder."
 
-#: crates/halcyon-app/src/ctl_perf.rs:638
+#: crates/halcyon-app/src/ctl_perf.rs:644
 msgid "Journal de temps d'image (MangoHud, PresentMon)"
 msgstr "Frame time log (MangoHud, PresentMon)"
 
-#: crates/halcyon-app/src/ctl_perf.rs:678
+#: crates/halcyon-app/src/ctl_perf.rs:684
 #, placeholders
 msgid "{frames} images sur {duration} · {n} saccade (image > 2 × la médiane de {median_ms} ms)"
 msgid_plural "{frames} images sur {duration} · {n} saccades (image > 2 × la médiane de {median_ms} ms)"

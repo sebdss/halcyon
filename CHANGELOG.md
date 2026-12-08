@@ -39,6 +39,16 @@
 - **Rapport de performances** exportable (Markdown).
 - Historique des parties : FPS affichés, un clic ouvre *Activité › Sessions*.
 
+### Gaming Hub (phase 6)
+
+- **Nouvelle navigation** : Accueil, Bibliothèque, Sessions, Statistiques, Performances,
+  Téléchargements, Paramètres. Minecraft Java Edition rejoint la Bibliothèque (colonne des
+  filtres › Espaces ; `Ctrl+8`). `Ctrl+1` … `Ctrl+7` suivent le menu.
+- **Accueil** : widgets *Dernière session* (activé d'office) et *Performances récentes*.
+- **Fiche d'un jeu** : lien vers les bilans, performances et notes de ses sessions.
+- Messages qui citaient l'ancienne navigation mis à jour ; allemand : vouvoiement rétabli
+  dans les textes 1.5.
+
 - Base de données **v8** : colonnes et table ajoutées seulement, aucune donnée réécrite ;
   une base v8 reste lisible par la 1.0.x.
 

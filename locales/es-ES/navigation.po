@@ -194,23 +194,23 @@ msgstr "comparadas con tus sesiones anteriores de este juego"
 msgid "Enregistrer la note"
 msgstr "Guardar nota"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:129
+#: crates/halcyon-app/ui/pages/sessions.slint:130
 msgid "Tout"
 msgstr "Todo"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:138
+#: crates/halcyon-app/ui/pages/sessions.slint:139
 msgid "Filtrer par jeu"
 msgstr "Filtrar por juego"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:148
+#: crates/halcyon-app/ui/pages/sessions.slint:149
 msgid "Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé."
 msgstr "Aún no se ha registrado ninguna sesión. Cada partida iniciada desde Halcyon (incluidos los juegos de Steam y Epic, detectados mientras se ejecutan) aparecerá aquí, con sus mediciones si el historial de rendimiento está activado."
 
-#: crates/halcyon-app/ui/pages/sessions.slint:159
+#: crates/halcyon-app/ui/pages/sessions.slint:160
 msgid "Aucune session pour ce filtre."
 msgstr "Ninguna sesión para este filtro."
 
-#: crates/halcyon-app/ui/pages/sessions.slint:181
+#: crates/halcyon-app/ui/pages/sessions.slint:182
 msgid "Choisissez une session pour voir son bilan."
 msgstr "Elige una sesión para ver su resumen."
 
@@ -263,110 +263,110 @@ msgstr "Minimizar"
 msgid "Agrandir"
 msgstr "Maximizar"
 
-#: crates/halcyon-app/ui/shell.slint:268
+#: crates/halcyon-app/ui/shell.slint:277
 msgid "en jeu"
 msgstr "jugando"
 
-#: crates/halcyon-app/ui/shell.slint:269 crates/halcyon-app/ui/shell.slint:353
-msgid "Activité"
-msgstr "Actividad"
-
-#: crates/halcyon-app/ui/shell.slint:272 crates/halcyon-app/ui/shell.slint:353
-msgid "Outils"
-msgstr "Herramientas"
-
-#: crates/halcyon-app/ui/shell.slint:281
+#: crates/halcyon-app/ui/shell.slint:292
 msgid "Console"
 msgstr "Consola"
 
-#: crates/halcyon-app/ui/shell.slint:282
+#: crates/halcyon-app/ui/shell.slint:293
 msgid "Analyser"
 msgstr "Analizar"
 
-#: crates/halcyon-app/ui/shell.slint:368
+#: crates/halcyon-app/ui/shell.slint:375
+msgid "Historique"
+msgstr "Historial"
+
+#: crates/halcyon-app/ui/shell.slint:378
+msgid "Vue d'ensemble"
+msgstr "Resumen"
+
+#: crates/halcyon-app/ui/shell.slint:379
 msgid "Récap"
 msgstr "Resumen"
 
-#: crates/halcyon-app/ui/shell.slint:377
+#: crates/halcyon-app/ui/shell.slint:386
 msgid "nouvelle version"
 msgstr "nueva versión"
 
-#: crates/halcyon-app/ui/shell.slint:404
+#: crates/halcyon-app/ui/shell.slint:414
 msgid "Rechercher un jeu, une page, un réglage"
 msgstr "Buscar un juego, una página, un ajuste"
 
-#: crates/halcyon-app/ui/shell.slint:468
+#: crates/halcyon-app/ui/shell.slint:478
 msgid "Précédent (Alt+←)"
 msgstr "Anterior (Alt+←)"
 
-#: crates/halcyon-app/ui/shell.slint:476
+#: crates/halcyon-app/ui/shell.slint:486
 msgid "Suivant (Alt+→)"
 msgstr "Siguiente (Alt+→)"
 
-#: crates/halcyon-app/ui/shell.slint:490
+#: crates/halcyon-app/ui/shell.slint:500
 #, placeholders
 msgid "En jeu : {}"
 msgstr "Jugando: {}"
 
-#: crates/halcyon-app/ui/shell.slint:491
+#: crates/halcyon-app/ui/shell.slint:501
 msgid "Performance (auto)"
 msgstr "Rendimiento (auto)"
 
-#: crates/halcyon-app/ui/shell.slint:491
+#: crates/halcyon-app/ui/shell.slint:501
 msgid "Performance"
 msgstr "Rendimiento"
 
-#: crates/halcyon-app/ui/shell.slint:499
+#: crates/halcyon-app/ui/shell.slint:509
 msgid "Quitter le mode Performance"
 msgstr "Salir del modo rendimiento"
 
-#: crates/halcyon-app/ui/shell.slint:507
+#: crates/halcyon-app/ui/shell.slint:517
 msgid "Mode standard (clic : minimaliste)"
 msgstr "Modo estándar (clic: minimalista)"
 
-#: crates/halcyon-app/ui/shell.slint:507
+#: crates/halcyon-app/ui/shell.slint:517
 msgid "Mode minimaliste (clic : cinéma)"
 msgstr "Modo minimalista (clic: cine)"
 
-#: crates/halcyon-app/ui/shell.slint:507
+#: crates/halcyon-app/ui/shell.slint:517
 msgid "Mode cinéma (clic : standard)"
 msgstr "Modo cine (clic: estándar)"
 
-#: crates/halcyon-app/ui/shell.slint:516 crates/halcyon-app/ui/shell.slint:595 crates/halcyon-app/src/ctl_palette.rs:38
+#: crates/halcyon-app/ui/shell.slint:526 crates/halcyon-app/ui/shell.slint:605 crates/halcyon-app/src/ctl_palette.rs:38
 msgid "Centre de commandes"
 msgstr "Centro de control"
 
-#: crates/halcyon-app/ui/shell.slint:597
+#: crates/halcyon-app/ui/shell.slint:607
 #, placeholders
 msgid "{n} tâche en cours"
 msgid_plural "{n} tâches en cours"
 msgstr[0] "{n} tarea en curso"
 msgstr[1] "{n} tareas en curso"
 
-#: crates/halcyon-app/ui/shell.slint:597
+#: crates/halcyon-app/ui/shell.slint:607
 msgid "Aucune tâche en cours"
 msgstr "Ninguna tarea en curso"
 
-#: crates/halcyon-app/ui/shell.slint:597
+#: crates/halcyon-app/ui/shell.slint:607
 #, placeholders
 msgid "{n} erreur récente"
 msgid_plural "{n} erreurs récentes"
 msgstr[0] "{n} error reciente"
 msgstr[1] "{n} errores recientes"
 
-#: crates/halcyon-app/ui/shell.slint:602
+#: crates/halcyon-app/ui/shell.slint:612
 msgid "Fermer (Échap)"
 msgstr "Cerrar (Esc)"
 
-#: crates/halcyon-app/ui/shell.slint:617
+#: crates/halcyon-app/ui/shell.slint:627
 msgid "Récent"
 msgstr "Reciente"
 
-#: crates/halcyon-app/ui/shell.slint:618
+#: crates/halcyon-app/ui/shell.slint:628
 msgid "Effacer"
 msgstr "Borrar"
 
-#: crates/halcyon-app/ui/shell.slint:621
+#: crates/halcyon-app/ui/shell.slint:631
 msgid "Les analyses, téléchargements, synchronisations, sauvegardes, notifications et erreurs apparaîtront ici."
 msgstr "Aquí aparecerán los análisis, descargas, sincronizaciones, copias de seguridad, notificaciones y errores."
 
@@ -382,7 +382,7 @@ msgstr "Todos los géneros"
 msgid "Ajout récent"
 msgstr "Añadidos recientemente"
 
-#: crates/halcyon-app/ui/state.slint:792
+#: crates/halcyon-app/ui/state.slint:801
 msgid "Confirmer"
 msgstr "Confirmar"
 
@@ -633,8 +633,8 @@ msgstr "{mount} ({free} libres)"
 
 #: crates/halcyon-app/src/ctl_extras.rs:207
 #, placeholders
-msgid "Disque presque plein : {list}. Voyez Outils › Stockage pour faire de la place."
-msgstr "Disco casi lleno: {list}. Consulta Herramientas › Almacenamiento para liberar espacio."
+msgid "Disque presque plein : {list}. Voyez Téléchargements › Stockage pour faire de la place."
+msgstr "Disco casi lleno: {list}. Consulta Descargas › Almacenamiento para liberar espacio."
 
 #: crates/halcyon-app/src/ctl_extras.rs:237
 #, placeholders
@@ -1251,11 +1251,6 @@ msgstr "Temperatura del procesador (máx.)"
 #: crates/halcyon-app/src/ctl_sessions.rs:40
 msgid "Température de la carte graphique (max)"
 msgstr "Temperatura de la tarjeta gráfica (máx.)"
-
-#: crates/halcyon-app/src/ctl_sessions.rs:47
-#, placeholders
-msgid "{v} i/s"
-msgstr "{v} fps"
 
 #: crates/halcyon-app/src/ctl_sessions.rs:57
 msgid "comme d'habitude"

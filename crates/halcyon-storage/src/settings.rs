@@ -311,7 +311,10 @@ pub mod widget {
     pub const SUGGESTIONS: u8 = 11;
     pub const ADDED: u8 = 12;
     pub const PLAYING: u8 = 13;
-    pub const COUNT: u8 = 14;
+    /// 1.5 : bilan de la dernière session, puis FPS des dernières parties mesurées.
+    pub const LAST_SESSION: u8 = 14;
+    pub const PERF_TREND: u8 = 15;
+    pub const COUNT: u8 = 16;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -331,8 +334,10 @@ impl Appearance {
         vec![
             on(CONTINUE, 3),
             on(RECENT, 3),
+            on(LAST_SESSION, 2),
             on(PLAYTIME, 1),
             on(STATS, 2),
+            on(PERF_TREND, 1),
             on(FAVORITES, 3),
             on(ACHIEVEMENTS, 2),
             on(LIBRARY, 1),
@@ -380,7 +385,9 @@ impl Appearance {
         }
         for d in Self::default_widgets() {
             if !out.iter().any(|o| o.kind == d.kind) {
-                out.push(WidgetConf { enabled: false, ..d });
+                // « Dernière session » (1.5) apparaît d'emblée ; les autres nouveaux widgets
+                // attendent d'être activés.
+                out.push(WidgetConf { enabled: d.kind == LAST_SESSION, ..d });
             }
         }
         out

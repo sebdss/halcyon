@@ -269,7 +269,7 @@ export component PerformancePage inherits Rectangle {
                 Toggle { y: 4px; checked: PerfUi.history-enabled; toggled(on) => { PerfUi.set-history(on); } }
             }
             Text {
-                text: @tr("Des relevés réguliers pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique, capteurs du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus, avec les FPS si un journal MangoHud ou PresentMon a été écrit pendant la partie. Le bilan de chaque partie est dans Activité › Sessions.");
+                text: @tr("Des relevés réguliers pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique, capteurs du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus, avec les FPS si un journal MangoHud ou PresentMon a été écrit pendant la partie. Le bilan de chaque partie est dans Sessions.");
                 color: Theme.text-dim;
                 font-size: Theme.t-caption;
                 wrap: word-wrap;

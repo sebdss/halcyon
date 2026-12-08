@@ -463,8 +463,8 @@ export component AppWindow inherits Window {
     // fenêtre basse ; masqué en mode cinéma.
     property <bool> sidebar-collapsed: AppUi.sidebar-collapsed || AppUi.ui-mode == 1 || root.width < 1080px;
     property <length> sidebar-width: AppUi.ui-mode == 2 ? 0px : root.sidebar-collapsed ? 64px : 212px;
-    // Espaces à onglets (Activité, Outils, Système) : barre d'espace sous la barre supérieure.
-    property <bool> tabbed: Spaces.current >= 3;
+    // Espaces à onglets : barre d'espace sous la barre supérieure.
+    property <bool> tabbed: Spaces.tabbed(Spaces.current);
     changed tabbed => { Layout.tabbed = self.tabbed; }
     init => { Layout.tabbed = self.tabbed; }
     /// Apparition de la page : masquée une image, puis fondu et glissement courts.

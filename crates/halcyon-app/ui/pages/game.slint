@@ -2,6 +2,7 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons, Art } from "../theme.slint";
 import { AchievementRow, ProfileRow, ModRow } from "../types.slint";
 import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../state.slint";
+import { SessionsUi } from "../sessions_state.slint";
 import {
     GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
     SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
@@ -627,6 +628,18 @@ component TrackingTab inherits VerticalLayout {
             HorizontalLayout {
                 Text { text: r.date; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; }
                 Text { text: r.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 600; vertical-alignment: center; }
+            }
+        }
+    }
+    // Bilan, mesures et notes de chaque partie : page Sessions filtrée sur ce jeu (1.5).
+    if DetailUi.sessions.length > 0: HorizontalLayout {
+        alignment: start;
+        TextButton {
+            text: @tr("Bilans, performances et notes de ces sessions");
+            clicked => {
+                SessionsUi.search = DetailUi.game.title;
+                SessionsUi.period = 3;
+                Nav.go(Page.sessions);
             }
         }
     }

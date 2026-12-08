@@ -120,8 +120,9 @@ export component SessionsPage inherits Rectangle {
             VerticalLayout {
                 horizontal-stretch: 1;
                 spacing: 6px;
-                Text { text: @tr("Sessions"); color: Theme.text; font-family: Theme.display; font-size: Theme.t-display; font-weight: 800; }
-                Text { text: SessionsUi.summary; color: Theme.text-muted; font-size: Theme.t-small; }
+                // Le titre « Sessions » est dans la barre de l'espace : ici le chiffre du filtre.
+                alignment: center;
+                Text { text: SessionsUi.summary; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title; font-weight: 700; }
             }
             VerticalLayout {
                 alignment: center;

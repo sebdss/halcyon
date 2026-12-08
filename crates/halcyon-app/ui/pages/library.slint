@@ -432,6 +432,14 @@ component FilterIndex inherits Rectangle {
                 HorizontalLayout { alignment: start; TextButton { text: @tr("Gérer les collections"); clicked => { Actions.open-collections(); } } }
                 HorizontalLayout { alignment: start; TextButton { text: @tr("Collections intelligentes"); clicked => { SmartUi.editing-id = -1; SmartUi.open = true; } } }
             }
+            // Minecraft Java Edition (versions, mods, modpacks) : un espace de la bibliothèque.
+            Rectangle { height: 22px; }
+            Overline { text: @tr("Espaces"); height: 26px; x: 12px; vertical-alignment: top; }
+            IndexItem {
+                text: "Minecraft Java Edition";
+                active: false;
+                clicked => { Nav.go(Page.minecraft); }
+            }
             if LibraryUi.genre-labels.length > 1: Rectangle { height: 22px; }
             if LibraryUi.genre-labels.length > 1: Overline { text: @tr("Genre"); height: 26px; x: 12px; vertical-alignment: top; }
             if LibraryUi.genre-labels.length > 1: HorizontalLayout {

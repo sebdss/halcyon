@@ -251,8 +251,8 @@ msgid "Mesurer pendant les parties"
 msgstr "Beim Spielen messen"
 
 #: crates/halcyon-app/ui/pages/performance.slint:272
-msgid "Des relevés réguliers pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique, capteurs du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus, avec les FPS si un journal MangoHud ou PresentMon a été écrit pendant la partie. Le bilan de chaque partie est dans Activité › Sessions."
-msgstr "Regelmäßige Messungen während jedes aus Halcyon gestarteten Spiels (Prozessor, Arbeitsspeicher, Grafikkarte, Sensoren des gesamten Systems); nur die Zusammenfassung wird behalten, höchstens 50 Sitzungen pro Spiel, mit FPS, wenn während des Spielens ein MangoHud- oder PresentMon-Protokoll geschrieben wurde. Die Bilanz jeder Sitzung findest du unter Aktivität › Sitzungen."
+msgid "Des relevés réguliers pendant chaque partie lancée depuis Halcyon (processeur, mémoire, carte graphique, capteurs du système entier) ; seul le résumé est conservé, 50 parties par jeu au plus, avec les FPS si un journal MangoHud ou PresentMon a été écrit pendant la partie. Le bilan de chaque partie est dans Sessions."
+msgstr "Regelmäßige Messungen während jedes aus Halcyon gestarteten Spiels (Prozessor, Arbeitsspeicher, Grafikkarte, Sensoren des gesamten Systems); nur die Zusammenfassung wird behalten, höchstens 50 Sitzungen pro Spiel, mit FPS, wenn während des Spielens ein MangoHud- oder PresentMon-Protokoll geschrieben wurde. Die Bilanz jeder Sitzung finden Sie unter Sitzungen."
 
 #: crates/halcyon-app/ui/pages/performance.slint:277 crates/halcyon-app/src/ctl_perf.rs:445
 msgid "Aucune partie mesurée pour l'instant."
@@ -1221,7 +1221,7 @@ msgstr "Prozessor sehr heiß"
 #: crates/halcyon-app/src/ctl_perf.rs:364 crates/halcyon-app/src/ctl_perf.rs:365
 #, placeholders
 msgid "{v} (seuil {t}). Vérifiez la ventilation du PC."
-msgstr "{v} (Grenzwert {t}). Prüfe die Kühlung des PCs."
+msgstr "{v} (Grenzwert {t}). Prüfen Sie die Kühlung des PCs."
 
 #: crates/halcyon-app/src/ctl_perf.rs:365
 msgid "Carte graphique très chaude"
@@ -1284,7 +1284,7 @@ msgstr "Ø FPS"
 msgid "1 % / 0,1 % low"
 msgstr "1 % / 0,1 % Low"
 
-#: crates/halcyon-app/src/ctl_perf.rs:421 crates/halcyon-app/src/ctl_perf.rs:594
+#: crates/halcyon-app/src/ctl_perf.rs:421 crates/halcyon-app/src/ctl_perf.rs:600
 msgid "Jeu retiré"
 msgstr "Spiel entfernt"
 
@@ -1293,39 +1293,39 @@ msgstr "Spiel entfernt"
 msgid "Rapport enregistré : {path}"
 msgstr "Bericht gespeichert: {path}"
 
-#: crates/halcyon-app/src/ctl_perf.rs:597
+#: crates/halcyon-app/src/ctl_perf.rs:603
 #, placeholders
 msgid "{cpu_avg} % (max {cpu_max} %)"
 msgstr "{cpu_avg} % (max. {cpu_max} %)"
 
-#: crates/halcyon-app/src/ctl_perf.rs:598
+#: crates/halcyon-app/src/ctl_perf.rs:604
 #, placeholders
 msgid "{ram_avg_mb} (max {ram_max_mb})"
 msgstr "{ram_avg_mb} (max. {ram_max_mb})"
 
-#: crates/halcyon-app/src/ctl_perf.rs:600
+#: crates/halcyon-app/src/ctl_perf.rs:606
 #, placeholders
 msgid "{a} % (max {m} %)"
 msgstr "{a} % (max. {m} %)"
 
-#: crates/halcyon-app/src/ctl_perf.rs:601
+#: crates/halcyon-app/src/ctl_perf.rs:607
 msgid "non mesurée"
 msgstr "nicht gemessen"
 
-#: crates/halcyon-app/src/ctl_perf.rs:606
+#: crates/halcyon-app/src/ctl_perf.rs:612
 #, placeholders
 msgid "{avg} i/s (1 % low {low})"
 msgstr "{avg} fps (1 % Low {low})"
 
-#: crates/halcyon-app/src/ctl_perf.rs:633
+#: crates/halcyon-app/src/ctl_perf.rs:639
 msgid "Aucun journal CSV dans le dossier choisi."
 msgstr "Kein CSV-Protokoll im gewählten Ordner."
 
-#: crates/halcyon-app/src/ctl_perf.rs:638
+#: crates/halcyon-app/src/ctl_perf.rs:644
 msgid "Journal de temps d'image (MangoHud, PresentMon)"
 msgstr "Frametime-Protokoll (MangoHud, PresentMon)"
 
-#: crates/halcyon-app/src/ctl_perf.rs:678
+#: crates/halcyon-app/src/ctl_perf.rs:684
 #, placeholders
 msgid "{frames} images sur {duration} · {n} saccade (image > 2 × la médiane de {median_ms} ms)"
 msgid_plural "{frames} images sur {duration} · {n} saccades (image > 2 × la médiane de {median_ms} ms)"

@@ -26,9 +26,9 @@ pub const SHORTCUTS: [(&str, &str, &str); 7] = [
     ("settings", tr_noop!("Paramètres"), "Ctrl+,"),
 ];
 
-/// Ctrl+1 … Ctrl+9 : pages (non modifiable).
+/// Ctrl+1 … Ctrl+9 : pages (non modifiable). Les sept premières suivent la barre latérale.
 const NAV_PAGES: [Page; 9] =
-    [Page::Home, Page::Library, Page::Assistant, Page::Achievements, Page::Stats, Page::Journal, Page::Updates, Page::Saves, Page::Settings];
+    [Page::Home, Page::Library, Page::Sessions, Page::Stats, Page::Performance, Page::Downloads, Page::Settings, Page::Minecraft, Page::Achievements];
 
 /// Pages proposées par le lancement rapide (libellé, mots-clés, page).
 const QUICK_PAGES: [(&str, &str, Page); 17] = [

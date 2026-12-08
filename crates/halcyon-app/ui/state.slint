@@ -138,6 +138,15 @@ export global HomeUi {
     in property <[CaptureItem]> captures;
     in property <string> captures-note;
     in property <[KeyValue]> playtime-summary;
+    // Dernière session et performances récentes (1.5).
+    in property <bool> last-session-has;
+    in property <string> last-session-game;
+    in property <string> last-session-when;
+    in property <string> last-session-duration;
+    in property <bool> last-session-measured;
+    in property <[KeyValue]> last-session-lines;
+    in property <string> last-session-note;
+    in property <[BarItem]> perf-trend;
     callback widget-move(int, int);
     callback widget-resize(int, int);
     callback widget-toggle(int, bool);
