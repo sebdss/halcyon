@@ -55,6 +55,20 @@ impl Database {
         self.log_activity(ActivityKind::Status, Some(id), &title, "")
     }
 
+    /// Temps de jeu fourni par un service du jeu (statistiques Fortnite, 1.5.1) : il devient
+    /// le temps du jeu (provenance « plateforme »), sessions locales comprises, et la date de
+    /// dernière partie avance si le service en connaît une plus récente. Une correction
+    /// manuelle reste prioritaire à l'affichage.
+    pub fn set_service_playtime(&self, id: GameId, secs: u64, last_played: Option<i64>) -> Result<()> {
+        self.conn.execute(
+            "UPDATE games SET playtime_platform_secs = ?2, playtime_secs = ?2,
+                              last_played = NULLIF(MAX(COALESCE(last_played, 0), COALESCE(?3, 0)), 0)
+             WHERE id = ?1",
+            params![id, secs as i64, last_played],
+        )?;
+        Ok(())
+    }
+
     pub fn set_notes(&self, id: GameId, notes: &str) -> Result<()> {
         self.conn.execute("UPDATE games SET notes = ?2 WHERE id = ?1", params![id, notes])?;
         Ok(())
@@ -280,6 +294,20 @@ mod tests {
         d.playtime_secs = Some(7200);
         db.merge_scan(GameSource::Steam, &ScanReport { games: vec![d], warnings: vec![], complete: true }).unwrap();
         db.load_games().unwrap()[0].id
+    }
+
+    #[test]
+    fn service_playtime_replaces_local_time() {
+        let mut db = Database::open_in_memory().unwrap();
+        db.merge_scan(GameSource::Epic, &ScanReport { games: vec![DiscoveredGame::new("Fortnite", "Fortnite")], warnings: vec![], complete: true }).unwrap();
+        let id = db.load_games().unwrap()[0].id;
+        db.record_session(id, 1_000, 3_600).unwrap();
+        db.set_service_playtime(id, 360_000, Some(2_000)).unwrap();
+        let g = db.get_game(id).unwrap();
+        assert_eq!((g.playtime_secs, g.playtime_platform_secs, g.last_played), (360_000, Some(360_000), Some(2_000)));
+        assert_eq!(g.playtime_origin(), halcyon_core::PlaytimeOrigin::Platform);
+        db.set_service_playtime(id, 360_100, Some(500)).unwrap();
+        assert_eq!(db.get_game(id).unwrap().last_played, Some(2_000), "date jamais reculée");
     }
 
     #[test]

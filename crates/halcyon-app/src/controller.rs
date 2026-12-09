@@ -1539,6 +1539,8 @@ impl Controller {
         if !self.net_allowed() || self.performance_active() {
             return;
         }
+        // Temps de jeu de Fortnite (statistiques du compte, au plus toutes les 10 min).
+        self.fortnite_sync(false);
         let s = self.settings.borrow().clone();
         if !(s.online_artwork || s.online_metadata) || self.downloading.swap(true, Ordering::SeqCst) {
             return;

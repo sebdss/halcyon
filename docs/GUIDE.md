@@ -440,7 +440,12 @@ les classements (top 3, 10, 25…) du mode choisi ; *Depuis toujours* ou *Saison
 Epic ne publie pas les statistiques des joueurs : elles viennent de **fortnite-api.com**, un
 service communautaire non officiel (le même principe que Fortnite Tracker). Seuls le pseudo et
 la clé lui sont envoyés ; la clé est rangée dans le coffre des secrets de Halcyon. Une lecture
-reste valable 10 minutes (*Actualiser* : au plus une fois par minute). Profil privé, clé
+reste valable 10 minutes (*Actualiser* : au plus une fois par minute).
+
+**Temps de jeu (1.5.2)** : une fois le compte configuré, le temps de jeu de Fortnite dans
+Halcyon est celui du compte (« depuis toujours » de fortnite-api.com, toutes plateformes), relu
+au démarrage et deux minutes après chaque partie. Une correction manuelle (onglet
+*Statistiques › Temps de jeu*) reste prioritaire. Profil privé, clé
 refusée ou pseudo inconnu sont expliqués, jamais remplacés par des chiffres.
 
 ### Capteurs, alertes et réglages (1.5)
