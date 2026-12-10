@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.5.3 — Correctif du temps de jeu Fortnite
+
+- Le temps de jeu du compte Fortnite s'applique à **chaque** entrée Fortnite de la bibliothèque
+  (launcher Epic, Heroic, ajout manuel) et plus seulement à la première trouvée, qui n'était
+  pas forcément celle affichée.
+- Il est aussi appliqué quand les statistiques sont déjà en cache (lecture faite avant que la
+  bibliothèque soit prête), et jamais avec une valeur nulle.
+- Journal : entrée concernée, temps repris, et correction manuelle conservée le cas échéant.
+
 ## 1.5.2 — Temps de jeu Fortnite du compte
 
 - **Fortnite : temps de jeu du compte.** Le temps « depuis toujours » de fortnite-api.com

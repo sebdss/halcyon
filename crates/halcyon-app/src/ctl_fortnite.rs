@@ -137,7 +137,13 @@ impl Controller {
 
     /// Jeu Fortnite de la bibliothèque (le premier reconnu).
     fn fortnite_game(&self) -> Option<halcyon_core::GameId> {
-        self.lib.borrow().games.iter().find(|g| is_fortnite(g)).map(|g| g.id)
+        self.fortnite_games().into_iter().next()
+    }
+
+    /// Toutes les entrées Fortnite (launcher Epic, Heroic, ajout manuel… : une même
+    /// bibliothèque peut en compter plusieurs, surtout après un changement de système).
+    fn fortnite_games(&self) -> Vec<halcyon_core::GameId> {
+        self.lib.borrow().games.iter().filter(|g| is_fortnite(g)).map(|g| g.id).collect()
     }
 
     /// Lit une période (0 : depuis toujours, 1 : saison) si le cache est périmé ou si `force`.
@@ -192,9 +198,6 @@ impl Controller {
                     log::info!("statistiques Fortnite : {e:?}");
                 }
                 post(move |c| {
-                    if let (0, Ok(s)) = (w, &r) {
-                        c.fortnite_apply_playtime(s);
-                    }
                     {
                         let mut st = c.fortnite.borrow_mut();
                         st.pending = None;
@@ -206,29 +209,38 @@ impl Controller {
             .ok();
     }
 
-    /// Le temps de jeu « depuis toujours » du service devient celui de Fortnite.
+    /// Le temps de jeu « depuis toujours » du service devient celui de Fortnite, pour chaque
+    /// entrée Fortnite de la bibliothèque.
     fn fortnite_apply_playtime(&self, s: &Stats) {
-        let Some(id) = self.fortnite_game() else { return };
         let Some(overall) = s.mode(Mode::Overall) else { return };
         let secs = overall.minutes_played * 60;
+        if secs == 0 {
+            return;
+        }
         let last = overall.last_modified.as_deref().and_then(halcyon_core::util::parse_datetime);
-        let current = self.lib.borrow().get(id).map(|g| (g.playtime_secs, g.playtime_platform_secs));
-        if current == Some((secs, Some(secs))) {
-            return;
-        }
-        if let Err(e) = self.db().set_service_playtime(id, secs, last) {
-            log::error!("temps de jeu Fortnite : {e}");
-            return;
-        }
-        if let Some(g) = self.lib.borrow_mut().get_mut(id) {
-            g.playtime_secs = secs;
-            g.playtime_platform_secs = Some(secs);
-            if let Some(t) = last {
-                g.last_played = Some(g.last_played.map_or(t, |l| l.max(t)));
+        for id in self.fortnite_games() {
+            let current = self.lib.borrow().get(id).map(|g| (g.playtime_secs, g.playtime_platform_secs, g.playtime_manual_secs));
+            let Some((local, platform, manual)) = current else { continue };
+            if manual.is_some() {
+                log::info!("temps de jeu Fortnite (jeu {id}) : correction manuelle conservée, temps du compte {secs} s");
             }
+            if (local, platform) == (secs, Some(secs)) {
+                continue;
+            }
+            if let Err(e) = self.db().set_service_playtime(id, secs, last) {
+                log::error!("temps de jeu Fortnite (jeu {id}) : {e}");
+                continue;
+            }
+            if let Some(g) = self.lib.borrow_mut().get_mut(id) {
+                g.playtime_secs = secs;
+                g.playtime_platform_secs = Some(secs);
+                if let Some(t) = last {
+                    g.last_played = Some(g.last_played.map_or(t, |l| l.max(t)));
+                }
+            }
+            log::info!("temps de jeu Fortnite (jeu {id}) repris de fortnite-api.com : {secs} s");
+            self.game_changed(id);
         }
-        log::info!("temps de jeu Fortnite repris de fortnite-api.com : {secs} s");
-        self.game_changed(id);
     }
 
     /// Publie la période et le mode choisis à partir du cache.
@@ -249,6 +261,12 @@ impl Controller {
                 ui.set_message(error_text(e).into());
             }
             Ok(s) => {
+                if w == 0 {
+                    // Lecture faite avant que la bibliothèque soit prête, ou nouvelle entrée
+                    // Fortnite depuis : le temps de jeu suit toujours le compte.
+                    let stats = s.clone();
+                    post(move |c| c.fortnite_apply_playtime(&stats));
+                }
                 ui.set_message(SharedString::new());
                 ui.set_has_data(true);
                 let labels: Vec<SharedString> = s.modes.iter().map(|(m, _)| mode_label(*m).into()).collect();
