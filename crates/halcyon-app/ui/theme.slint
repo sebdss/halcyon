@@ -2,7 +2,9 @@
 // docs/DESIGN-SYSTEM.md.
 //
 // Berge montrait le martin-pêcheur immobile sur sa branche. Plongée, c'est l'instant du
-// plongeon : la nuit de l'eau, l'éclat du plumage, le geste orange. Principes :
+// plongeon : la nuit indigo de l'eau traversée de lumière (l'« aurore » du fond), l'éclat du
+// plumage, le geste orange. L'interface flotte : un dock de navigation détaché, des cartes de
+// verre, des onglets en pilules. Principes :
 // - profondeur : une encre bleutée en couches (colonne < page < surfaces), des surfaces
 //   aux coins généreux qui se soulèvent au survol ; la lumière vient des éléments actifs ;
 // - deux couleurs du logo, plus vives : le plumage (bleu martin-pêcheur → reflet turquoise)
@@ -21,28 +23,28 @@ export global Theme {
     // ---------------------------------------------------------------- couleurs
     // Couches : sidebar (colonne de navigation) < bg (page) < surface (groupes, menus)
     // < surface-hover < surface-active.
-    in-out property <color> bg: #0b0d13;
-    in-out property <color> sidebar: #07090d;
-    in-out property <color> surface: #12151d;
-    in-out property <color> surface-hover: #191d28;
-    in-out property <color> surface-active: #222736;
-    in-out property <color> border: #ffffff12;
-    in-out property <color> border-strong: #ffffff24;
+    in-out property <color> bg: #0a0b1a;
+    in-out property <color> sidebar: #080918;
+    in-out property <color> surface: #14162b;
+    in-out property <color> surface-hover: #1c1f38;
+    in-out property <color> surface-active: #262a48;
+    in-out property <color> border: #ffffff14;
+    in-out property <color> border-strong: #ffffff29;
     /// Voile pour le texte posé sur une image.
-    out property <color> scrim: #04060ab3;
+    out property <color> scrim: #05061099;
 
-    in-out property <color> text: #f4f2ec;
-    in-out property <color> text-muted: #a9afbd;
-    in-out property <color> text-dim: #7d8496;
+    in-out property <color> text: #f4f2ff;
+    in-out property <color> text-muted: #aeb0cf;
+    in-out property <color> text-dim: #8386a8;
 
     /// Plumage : sélection, focus, liens, progression.
-    in-out property <color> accent: #3aa2ff;
+    in-out property <color> accent: #5b8cff;
     out property <color> accent-hover: self.accent.brighter(0.12);
     out property <color> accent-pressed: self.accent.darker(0.15);
-    in-out property <color> on-accent: #00142a;
+    in-out property <color> on-accent: #00102e;
     out property <color> accent-soft: self.accent.with-alpha(0.15);
     /// Reflet turquoise du plumage : second ton des dégradés et des graphiques.
-    in-out property <color> sheen: #2ee6d6;
+    in-out property <color> sheen: #36e2ff;
     /// Halo des éléments actifs (ombre colorée).
     out property <color> glow: self.accent.with-alpha(0.38);
     /// Anneau de focus (clavier, manette) : toujours visible, jamais seul indicateur d'état.
@@ -53,24 +55,29 @@ export global Theme {
     out property <color> warm-hover: self.warm.brighter(0.1);
     out property <color> on-warm: #1f0900;
     out property <color> warm-glow: self.warm.with-alpha(0.42);
-    in-out property <color> danger: #ff5a5f;
-    in-out property <color> success: #2fd08a;
+    in-out property <color> danger: #ff5a6e;
+    in-out property <color> success: #2fd99a;
     /// Fond du mode console.
-    in-out property <color> bp-bg: #05070b;
+    in-out property <color> bp-bg: #060716;
 
     /// Dégradés de signature (réservés : action principale, progression, héros).
     out property <brush> plumage: @linear-gradient(120deg, self.accent 0%, self.sheen 100%);
     out property <brush> gesture: @linear-gradient(120deg, self.warm.brighter(0.18) 0%, self.warm 55%, self.warm.darker(0.12) 100%);
+    /// Verre : surfaces posées sur l'aurore (cartes, dock, barres), laissent passer la lumière.
+    out property <color> glass: self.surface.with-alpha(0.72);
+    out property <color> glass-strong: self.surface.with-alpha(0.9);
+    /// Aurore du fond de fenêtre : deux nappes de lumière (plumage et reflet) et une braise.
+    in-out property <bool> aurora: true;
     /// Lueur de profondeur posée en haut des pages.
     out property <brush> depth: @linear-gradient(180deg, self.accent.with-alpha(0.07) 0%, transparent 100%);
 
     // ---------------------------------------------------------------- forme
     out property <length> radius-sm: 6px;
     out property <length> radius: 10px;
-    out property <length> radius-lg: 14px;
-    out property <length> radius-xl: 20px;
+    out property <length> radius-lg: 18px;
+    out property <length> radius-xl: 26px;
     /// Jaquettes : coins doux, comme un boîtier.
-    out property <length> radius-cover: 10px;
+    out property <length> radius-cover: 14px;
     /// Pilule (boutons, puces, champ de recherche).
     out property <length> radius-pill: 999px;
     out property <length> focus-width: 2px;

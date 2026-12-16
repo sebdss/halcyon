@@ -11,8 +11,12 @@ design system : [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md).
 ## Ce qui change pour vous
 
 ### Une nouvelle identité
-- **Palette** : une encre bleutée profonde, un blanc papier pour le texte, le bleu du
-  martin-pêcheur plus vif avec son reflet turquoise, l'orange des pattes plus chaud. Tous les
+- **Une autre fenêtre** : le fond est une nuit indigo traversée d'une aurore de lumière ; la
+  navigation devient un **dock flottant** (chaque entrée : une pastille d'icône et son libellé),
+  la barre du haut flotte, les onglets sont des **pilules** et les widgets de l'accueil des
+  **cartes de verre**.
+- **Palette** : nuit indigo, bleu du martin-pêcheur plus électrique avec son reflet cyan,
+  orange des pattes plus chaud. Tous les
   textes atteignent au moins le niveau AA de contraste, et le niveau AAA pour le texte courant.
 - **Polices** libres de la fonderie italienne Collletttivo : **Mattone** pour les titres et les
   chiffres, **Ronzino** pour le texte, **Necto Mono** pour les compteurs et les raccourcis.
@@ -22,15 +26,15 @@ design system : [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md).
 ### Des pages plus vivantes
 - **Accueil** : le jeu à reprendre s'affiche en pleine largeur, comme une affiche qui se fond
   dans la page, avec son surtitre et son titre en grand.
-- **Fiche d'un jeu** : la bande illustrée est plus haute et s'enfonce dans la page ; la jaquette
-  porte l'ombre de la couleur du jeu.
+- **Fiche d'un jeu** : la bande illustrée devient une grande carte flottante, plus haute, sur
+  laquelle se pose le titre ; la jaquette porte l'ombre de la couleur du jeu.
 - **Bibliothèque et étagères** : au survol, la jaquette se soulève avec une ombre teintée et le
   bouton Jouer remonte avec un petit rebond.
 - **Jouer** : une pilule orange en dégradé, avec un halo chaud et un léger enfoncement au clic.
   Boutons, filtres, recherche et sélecteurs passent en pilules ; interrupteurs et curseurs
   sont ronds.
-- **Mode console** : boutons ronds, Jouer en pilule lumineuse, cartes adoucies, halo autour
-  de l'élément sélectionné.
+- **Mode console** : sections en pilules, boutons ronds, Jouer en pilule lumineuse, cartes
+  adoucies, halo autour de l'élément sélectionné.
 - **Sessions** : quand aucune partie n'est encore suivie, la page le dit clairement au centre.
 
 ### Mouvement

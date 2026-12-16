@@ -483,38 +483,38 @@ export component Tabs inherits HorizontalLayout {
     in property <[bool]> hidden;
     in-out property <int> selected;
     callback activated(int);
-    spacing: 24px;
+    // Onglets en pilules (2.0) : l'onglet actif est une pilule claire, texte sombre.
+    spacing: 6px;
     alignment: start;
-    for item[i] in root.items: Rectangle {
-        width: root.hidden.length > i && root.hidden[i] ? 0px : tab-text.preferred-width;
+    for item[i] in root.items: tab-item := Rectangle {
+        property <bool> gone: root.hidden.length > i && root.hidden[i];
+        width: self.gone ? 0px : tab-text.preferred-width + 32px;
         height: 44px;
         accessible-role: tab;
         accessible-label: item;
         accessible-action-default => { root.selected = i; root.activated(i); }
+        if !tab-item.gone: Rectangle {
+            y: 4px;
+            height: 36px;
+            border-radius: 18px;
+            background: root.selected == i ? Theme.text : tab-ta.has-hover ? Theme.surface-hover : transparent;
+            animate background { duration: Theme.normal; easing: Theme.ease-enter; }
+        }
         tab-text := Text {
-            x: 0;
-            visible: !(root.hidden.length > i && root.hidden[i]);
+            x: 16px;
+            visible: !tab-item.gone;
             text: item;
-            color: root.selected == i ? Theme.text : tab-ta.has-hover || tab-fs.has-focus ? Theme.text : Theme.text-muted;
+            color: root.selected == i ? Theme.bg : tab-ta.has-hover || tab-fs.has-focus ? Theme.text : Theme.text-muted;
             font-size: Theme.t-body;
-            font-weight: root.selected == i ? 600 : 500;
+            font-weight: root.selected == i ? 700 : 500;
         }
-        Rectangle {
-            x: 0;
-            y: parent.height - 3px;
-            height: 3px;
-            border-radius: 1.5px;
-            width: root.selected == i ? parent.width : 0px;
-            background: Theme.plumage;
-            animate width { duration: Theme.normal; easing: Theme.ease-enter; }
-        }
-        if tab-fs.has-focus: Rectangle { x: -6px; width: parent.width + 12px; y: 6px; height: parent.height - 12px; border-radius: Theme.radius-sm; border-width: Theme.focus-width; border-color: Theme.focus; }
+        if tab-fs.has-focus: Rectangle { x: -3px; width: parent.width + 6px; y: 1px; height: parent.height - 2px; border-radius: 21px; border-width: Theme.focus-width; border-color: Theme.focus; }
         tab-ta := TouchArea {
             mouse-cursor: pointer;
             clicked => { root.selected = i; root.activated(i); }
         }
         tab-fs := FocusScope {
-            enabled: !(root.hidden.length > i && root.hidden[i]);
+            enabled: !tab-item.gone;
             focus-on-click: false;
             key-pressed(event) => {
                 if (event.text == Key.Return || event.text == " ") {
@@ -1132,7 +1132,7 @@ export component ListItem inherits Rectangle {
 
 /// Zone groupée (réglages, informations) : simple changement de teinte, sans contour.
 export component Panel inherits Rectangle {
-    background: Theme.surface;
+    background: Theme.glass;
     border-radius: Theme.radius-lg;
     border-width: 1px;
     border-color: Theme.border;

@@ -470,7 +470,8 @@ export component AppWindow inherits Window {
     // Rail : libellés sous les icônes, sauf réglage « icônes seules », mode minimaliste ou
     // fenêtre basse ; masqué en mode cinéma.
     property <bool> sidebar-collapsed: AppUi.sidebar-collapsed || AppUi.ui-mode == 1 || root.width < 1080px;
-    property <length> sidebar-width: AppUi.ui-mode == 2 ? 0px : root.sidebar-collapsed ? 64px : 212px;
+    // Dock de navigation flottant (2.0) : rail détaché du bord ; icônes seules quand il est replié.
+    property <length> sidebar-width: AppUi.ui-mode == 2 ? 0px : root.sidebar-collapsed ? 88px : 116px;
     // Espaces à onglets : barre d'espace sous la barre supérieure.
     property <bool> tabbed: Spaces.tabbed(Spaces.current);
     changed tabbed => { Layout.tabbed = self.tabbed; }
@@ -620,6 +621,29 @@ export component AppWindow inherits Window {
         // Positionnement absolu : la largeur de la barre latérale dépend de celle de la
         // fenêtre, une mise en page automatique créerait une dépendance circulaire.
         Rectangle {
+            // Aurore (2.0) : nappes de lumière du fond de fenêtre, derrière tout le reste.
+            // Coupée en mode Performance et quand le thème la désactive.
+            if Theme.aurora && Theme.effects: Rectangle {
+                x: parent.width - 760px;
+                y: -620px;
+                width: 1300px;
+                height: 1300px;
+                background: @radial-gradient(circle, Theme.accent.with-alpha(0.26) 0%, Theme.accent.with-alpha(0.09) 38%, Theme.accent.with-alpha(0.0) 70%);
+            }
+            if Theme.aurora && Theme.effects: Rectangle {
+                x: -420px;
+                y: parent.height - 620px;
+                width: 1200px;
+                height: 1200px;
+                background: @radial-gradient(circle, Theme.sheen.with-alpha(0.13) 0%, Theme.sheen.with-alpha(0.04) 40%, Theme.sheen.with-alpha(0.0) 70%);
+            }
+            if Theme.aurora && Theme.effects: Rectangle {
+                x: parent.width - 520px;
+                y: parent.height - 420px;
+                width: 800px;
+                height: 800px;
+                background: @radial-gradient(circle, Theme.warm.with-alpha(0.08) 0%, Theme.warm.with-alpha(0.0) 65%);
+            }
             // Barre latérale : repliée en mode minimaliste, masquée en mode cinéma, repliée
             // automatiquement dans une fenêtre étroite.
             if AppUi.ui-mode != 2: Sidebar {
@@ -703,6 +727,7 @@ export component AppWindow inherits Window {
                     width: parent.width;
                     y: 0px;
                     transparent-bg: root.overlay-top && !AppUi.top-solid;
+                    solid: root.overlay-top && AppUi.top-solid;
                     narrow: parent.width < 760px;
                 }
                 // Centre de commandes : panneau à droite, sous la barre supérieure.

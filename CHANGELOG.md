@@ -7,8 +7,12 @@ Halcyon change de visage. Le système de design « Berge » (1.x) laisse la plac
 l'étagère 3D et l'installateur en profitent ; aucune fonction n'est retirée et vos données ne
 sont pas touchées (base inchangée, retour à la 1.5 possible).
 
-- **Nouvelle palette** : encre bleutée profonde, blanc papier, bleu martin-pêcheur plus vif
-  avec son reflet turquoise, orange des pattes plus chaud. Contraste AA partout, AAA pour le
+- **Fenêtre et navigation repensées** : fond de nuit indigo traversé d'une aurore de lumière,
+  **dock de navigation flottant** (icônes en pastilles avec leur libellé dessous) à la place de la
+  colonne latérale, barre supérieure qui flotte, **onglets en pilules**, widgets de l'accueil en
+  **cartes de verre**.
+- **Nouvelle palette** : nuit indigo, bleu martin-pêcheur plus électrique avec son reflet cyan,
+  orange des pattes plus chaud. Contraste AA partout, AAA pour le
   texte courant. L'ancienne apparence reste disponible : thème **« Berge (1.x) »** dans
   *Paramètres › Apparence*.
 - **Nouvelles polices**, libres (SIL OFL), de la fonderie Collletttivo : **Mattone** pour les
@@ -19,7 +23,7 @@ sont pas touchées (base inchangée, retour à la 1.5 possible).
   Boutons, puces, recherche et sélecteurs passent en pilules ; interrupteurs et curseurs ronds.
 - **Accueil** : le jeu à reprendre occupe toute la largeur, comme une affiche qui se fond dans
   la page.
-- **Fiche d'un jeu** : bande illustrée plus haute qui s'enfonce dans la page, jaquette qui porte
+- **Fiche d'un jeu** : bande illustrée en grande carte flottante, plus haute, jaquette qui porte
   l'ombre de la couleur du jeu.
 - **Bibliothèque** : les jaquettes se soulèvent au survol avec une ombre teintée ; le bouton
   Jouer remonte avec un petit rebond.

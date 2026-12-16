@@ -43,9 +43,14 @@ export component GamePage inherits Rectangle {
             // En-tête : bande illustrée nette, jaquette qui chevauche son bord, titre dessous.
             Rectangle {
                 height: max(root.band-height - 40px + head.preferred-height, root.band-height + root.cover-w * 1.5 * 0.45) + 28px;
+                // 2.0 : la bande est une grande carte flottante sous la barre du haut (le fondu
+                // reste dans la carte : pas de raccord visible avec l'aurore du fond).
                 band := Rectangle {
-                    y: 0;
-                    height: root.band-height;
+                    x: 20px;
+                    y: 64px;
+                    width: parent.width - 40px;
+                    height: root.band-height - 64px;
+                    border-radius: Theme.radius-xl;
                     clip: true;
                     background: @linear-gradient(140deg, DetailUi.game.color-a.mix(#0b0d13, 0.4) 0%, DetailUi.game.color-b.mix(#0b0d13, 0.7) 100%);
                     if DetailUi.game.has-banner && !root.slideshow: Image {
@@ -84,16 +89,16 @@ export component GamePage inherits Rectangle {
                         image-rendering: smooth;
                         opacity: 0.7;
                     }
-                    // La bande s'enfonce dans la page (fondu vers l'encre), sans bord.
+                    // Fondu vers l'encre en bas de la carte, sous le titre.
                     Rectangle {
                         y: parent.height * 0.25;
                         height: parent.height * 0.75 + 1px;
-                        background: @linear-gradient(180deg, Theme.bg.with-alpha(0.0) 0%, Theme.bg 100%);
+                        background: @linear-gradient(180deg, Theme.bg.with-alpha(0.0) 0%, Theme.bg.with-alpha(0.92) 100%);
                     }
                     // Badges d'état posés sur la bande, en haut à droite (sous la barre).
                     HorizontalLayout {
                         x: parent.width - self.preferred-width - Theme.page-padding;
-                        y: 72px;
+                        y: 16px;
                         height: 24px;
                         spacing: 6px;
                         Rectangle {
@@ -119,6 +124,16 @@ export component GamePage inherits Rectangle {
                             hd := Text { text: @tr("Masqué"); color: #ffffffc0; font-size: Theme.t-overline; font-weight: 600; }
                         }
                     }
+                }
+                // Contour de la carte de la bande (au-dessus de l'image).
+                Rectangle {
+                    x: band.x;
+                    y: band.y;
+                    width: band.width;
+                    height: band.height;
+                    border-radius: Theme.radius-xl;
+                    border-width: 1px;
+                    border-color: Theme.border-strong;
                 }
                 jacket := GameCover {
                     x: Theme.page-padding;
@@ -232,7 +247,7 @@ export component GamePage inherits Rectangle {
                 padding-left: Theme.page-padding;
                 padding-right: Theme.page-padding;
                 padding-top: 8px;
-                spacing: root.width < 1000px ? 18px : 28px;
+                spacing: 4px;
                 alignment: start;
                 Tab { text: @tr("Aperçu"); selected: root.tab == 0; clicked => { DetailUi.tab = 0; } }
                 if root.has-ach: Tab {
@@ -267,11 +282,7 @@ export component GamePage inherits Rectangle {
                     clicked => { DetailUi.tab = 1; }
                 }
             }
-            HorizontalLayout {
-                padding-left: Theme.page-padding;
-                padding-right: Theme.page-padding;
-                Rectangle { height: 1px; background: Theme.border; }
-            }
+            Rectangle { height: 8px; }
 
             HorizontalLayout {
                 padding: Theme.page-padding;

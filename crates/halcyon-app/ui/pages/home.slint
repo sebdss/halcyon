@@ -246,22 +246,19 @@ component WidgetFrame inherits Rectangle {
     in property <string> action;
     in property <bool> bare;
     callback action-clicked;
-    border-radius: Theme.radius-lg;
-    border-width: HomeUi.editing ? 1px : 0px;
-    border-color: Theme.accent.with-alpha(0.5);
-    background: HomeUi.editing ? Theme.accent.with-alpha(0.04) : transparent;
-    if !root.bare && !HomeUi.editing: Rectangle {
-        y: 0;
-        height: 3px;
-        Rectangle { y: 1px; height: 1px; background: Theme.border; }
-        Rectangle { x: 0; width: 28px; border-radius: 1.5px; background: Theme.plumage; }
-    }
+    // 2.0 : chaque widget de données est une carte de verre (région commune : ce qui va
+    // ensemble est groupé) ; les étagères de jaquettes restent posées sur la page.
+    property <bool> card: !root.bare || HomeUi.editing;
+    border-radius: Theme.radius-xl;
+    border-width: root.card ? 1px : 0px;
+    border-color: HomeUi.editing ? Theme.accent.with-alpha(0.5) : Theme.border;
+    background: HomeUi.editing ? Theme.accent.with-alpha(0.05) : root.bare ? transparent : Theme.glass;
 
     VerticalLayout {
-        padding-left: HomeUi.editing ? Theme.s4 : 0px;
-        padding-right: HomeUi.editing ? Theme.s4 : 0px;
-        padding-bottom: HomeUi.editing ? Theme.s4 : 0px;
-        padding-top: HomeUi.editing ? Theme.s4 : root.bare ? 0px : 14px;
+        padding-left: root.card ? 22px : 0px;
+        padding-right: root.card ? 22px : 0px;
+        padding-bottom: root.card ? 20px : 0px;
+        padding-top: root.card ? 18px : 0px;
         spacing: Theme.s4;
         alignment: start;
         HorizontalLayout {

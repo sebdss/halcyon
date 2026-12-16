@@ -207,24 +207,21 @@ export component BigPicturePage inherits Rectangle {
         y: 40 * u;
         width: root.width - 2 * root.side;
         height: 56 * u;
-        spacing: 44 * u;
+        spacing: 10 * u;
         for name[i] in [@tr("Jouer"), @tr("Bibliothèque"), @tr("Recherche")]: Rectangle {
-            width: label.preferred-width;
-            label := Text {
-                text: name;
-                y: (parent.height - self.height) / 2 - 4 * root.u;
-                color: BpUi.section == i ? #ffffff : #ffffff99;
-                font-family: Theme.display;
-                font-size: 30 * root.u;
-                font-weight: BpUi.section == i ? 700 : 600;
-            }
-            // Ligne d'horizon sous la section active.
+            width: label.preferred-width + 48 * root.u;
+            // Section en pilule (2.0) : la section active est une pilule claire.
             Rectangle {
-                y: parent.height - 6 * root.u;
-                height: 4 * root.u;
-                border-radius: 2 * root.u;
-                width: BpUi.section == i ? parent.width : 0px;
-                background: Theme.accent;
+                border-radius: self.height / 2;
+                background: BpUi.section == i ? #ffffff : #ffffff14;
+            }
+            label := Text {
+                x: 24 * root.u;
+                text: name;
+                y: (parent.height - self.height) / 2;
+                color: BpUi.section == i ? Theme.bp-bg : #ffffffb3;
+                font-family: Theme.display;
+                font-size: 24 * root.u;
             }
             FocusFrame { u: root.u; corner: 12 * root.u; shown: BpUi.zone == 0 && BpUi.section == i && !BpUi.sheet-open; }
             TouchArea { mouse-cursor: pointer; clicked => { BpUi.input("section:" + i); } }

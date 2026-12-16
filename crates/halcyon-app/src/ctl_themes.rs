@@ -112,7 +112,7 @@ pub fn builtin_themes() -> Vec<ThemeDef> {
 
 /// Couleurs d'accent proposées (nom, valeur).
 pub const ACCENTS: [(&str, &str); 9] = [
-    ("Martin-pêcheur", "#3aa2ff"),
+    ("Martin-pêcheur", "#5b8cff"),
     ("Turquoise", "#2fd4c5"),
     ("Bleu", "#5b8cff"),
     ("Violet", "#a77bff"),
@@ -233,23 +233,23 @@ impl Controller {
         let themes = self.all_themes();
         let def = themes.iter().find(|t| t.id == a.theme).cloned().unwrap_or_else(|| themes[0].clone());
         let base = Palette {
-            bg: "#0b0d13".into(),
-            sidebar: "#07090d".into(),
-            surface: "#12151d".into(),
-            surface_hover: "#191d28".into(),
-            surface_active: "#222736".into(),
-            border: "#ffffff12".into(),
-            border_strong: "#ffffff24".into(),
-            text: "#f4f2ec".into(),
-            text_muted: "#a9afbd".into(),
-            text_dim: "#7d8496".into(),
-            accent: "#3aa2ff".into(),
-            on_accent: "#00142a".into(),
-            sheen: "#2ee6d6".into(),
+            bg: "#0a0b1a".into(),
+            sidebar: "#080918".into(),
+            surface: "#14162b".into(),
+            surface_hover: "#1c1f38".into(),
+            surface_active: "#262a48".into(),
+            border: "#ffffff14".into(),
+            border_strong: "#ffffff29".into(),
+            text: "#f4f2ff".into(),
+            text_muted: "#aeb0cf".into(),
+            text_dim: "#8386a8".into(),
+            accent: "#5b8cff".into(),
+            on_accent: "#00102e".into(),
+            sheen: "#36e2ff".into(),
             warm: "#ff7a1f".into(),
-            danger: "#ff5a5f".into(),
-            success: "#2fd08a".into(),
-            bp_bg: "#05070b".into(),
+            danger: "#ff5a6e".into(),
+            success: "#2fd99a".into(),
+            bp_bg: "#060716".into(),
         };
         let c = &def.colors;
         let pick = |v: &str, fallback: &str| parse_hex(v).or_else(|| parse_hex(fallback)).unwrap_or_default();

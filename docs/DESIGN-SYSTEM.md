@@ -28,25 +28,26 @@ plongeon** : la nuit de l'eau, l'éclat du plumage, le geste orange des pattes. 
 
 | Jeton | Valeur | Rôle |
 |---|---|---|
-| `sidebar` | `#07090d` | colonne de navigation (le fond de l'eau) |
-| `bg` | `#0b0d13` | page |
-| `surface` / `-hover` / `-active` | `#12151d` / `#191d28` / `#222736` | groupes, menus, survol, sélection |
-| `border` / `border-strong` | blanc 7 % / 14 % | fils et contours |
-| `text` / `text-muted` / `text-dim` | `#f4f2ec` / `#a9afbd` / `#7d8496` | texte principal (blanc papier), secondaire, discret |
-| `accent` | `#3aa2ff` | plumage : sélection, focus, liens, progression |
-| `sheen` | `#2ee6d6` | reflet du plumage : second ton des dégradés et des graphiques |
+| `sidebar` | `#080918` | fond du dock de navigation |
+| `bg` | `#0a0b1a` | nuit indigo de la fenêtre, sous l'aurore |
+| `surface` / `-hover` / `-active` | `#14162b` / `#1c1f38` / `#262a48` | cartes, menus, survol, sélection ; `glass` = `surface` à 72 % (cartes posées sur l'aurore) |
+| `border` / `border-strong` | blanc 8 % / 16 % | contours des cartes et des pilules |
+| `text` / `text-muted` / `text-dim` | `#f4f2ff` / `#aeb0cf` / `#8386a8` | texte principal, secondaire, discret |
+| `accent` | `#5b8cff` | plumage : sélection, focus, liens, progression |
+| `sheen` | `#36e2ff` | reflet du plumage : second ton des dégradés, de l'aurore et des graphiques |
 | `warm` | `#ff7a1f` | geste : Jouer, en jeu, vivant |
-| `danger` / `success` | `#ff5a5f` / `#2fd08a` | erreur, confirmation |
-| `bp-bg` | `#05070b` | mode console |
+| `danger` / `success` | `#ff5a6e` / `#2fd99a` | erreur, confirmation |
+| `bp-bg` | `#060716` | mode console |
 
 Dégradés : `plumage` (120°, accent → sheen), `gesture` (120°, orange éclairci → orange →
 orange assombri), `depth` (lueur d'accent en haut de page). Halos : `glow` (accent 38 %),
 `warm-glow` (orange 42 %), coupés en mode Performance (`Theme.effects`).
 
-Contrastes WCAG mesurés (sur `bg` / sur `surface`) : texte 17,3 / 16,3 ; secondaire 8,8 / 8,3 ;
-discret 5,2 / 4,9 ; bleu 7,2 / 6,8 ; orange 7,5 / 7,0 ; rouge 6,4 / 6,0 ; vert 9,7 / 9,1. Texte
-sur bouton bleu 6,9:1 (11,8:1 sur le reflet), sur bouton orange 7,3:1. Tout est au niveau AA,
-le texte courant au niveau AAA.
+Contrastes WCAG mesurés (sur `bg` / sur `surface`) : texte 17,7 / 16,1 ; secondaire 9,2 / 8,4 ;
+discret 5,5 / 5,0 ; bleu 6,2 / 5,6 ; orange 7,5 / 6,8 ; rouge 6,5 / 5,9 ; vert 10,7 / 9,8. Texte
+sur bouton bleu 6,0:1, sur bouton orange 7,3:1 ; onglet actif (texte `bg` sur pilule `text`)
+17,7:1. Tout est au niveau AA, le texte courant au niveau AAA. L'aurore est trop diffuse (au plus
+26 % d'opacité, en périphérie) pour faire passer un texte sous ces seuils.
 
 Si un thème ou l'utilisateur change l'accent sans fixer `sheen`, le reflet est dérivé de
 l'accent (éclairci de 25 %) : les dégradés restent dans la même famille de couleur.
@@ -74,9 +75,9 @@ positive (+0,8 px).
 |---|---|---|
 | `radius-sm` | 6 px | petits repères, infobulles d'index |
 | `radius` | 10 px | champs, entrées de navigation |
-| `radius-lg` | 14 px | panneaux, jaquette de la fiche |
-| `radius-xl` | 20 px | bandeau d'accueil, fenêtres modales, palette de commandes |
-| `radius-cover` | 10 px | jaquettes |
+| `radius-lg` | 18 px | panneaux, jaquette de la fiche |
+| `radius-xl` | 26 px | dock, cartes de l'accueil, bandeau d'accueil, fenêtres modales, palette de commandes |
+| `radius-cover` | 14 px | jaquettes |
 | pilule | hauteur / 2 | boutons, puces, sélecteurs segmentés, recherche, notifications, badges |
 
 ## Mouvement
@@ -89,6 +90,20 @@ bouton Jouer de la tuile. Durées : 120 / 220 / 380 ms (70 / 100 / 140 ms en mou
 
 ## Composants (ce qui change par rapport à Berge)
 
+- **Fenêtre** : fond indigo traversé d'une **aurore** (nappes de lumière plumage, reflet et
+  braise, en dégradés radiaux), coupée en mode Performance (`Theme.aurora`, `Theme.effects`).
+- **Navigation** : un **dock flottant** de verre, détaché des bords, au lieu d'une colonne
+  collée au bord. Chaque entrée est une pastille d'icône avec son libellé dessous (icône +
+  texte : reconnaître plutôt que se souvenir), cible de 68 px de haut ; l'entrée active est une
+  pastille pleine de plumage avec halo. Replié (fenêtre étroite, réglage *Libellés du menu*), le
+  dock garde les pastilles et affiche le libellé en infobulle.
+- **Barre supérieure** : flotte sur l'aurore, sans fond ni filet ; opaque seulement quand le
+  contenu défile dessous.
+- **Onglets** (espaces, fiche, pages) : **pilules** ; l'onglet actif est une pilule claire au
+  texte sombre (contraste 17,7:1), plus de soulignement.
+- **Accueil** : chaque widget de données est une **carte de verre** (loi de la région commune) ;
+  les étagères de jaquettes restent posées sur la page.
+
 - **Jouer** : pilule en dégradé *geste*, pastille sombre autour de l'icône, halo chaud, léger
   enfoncement au clic (97 %). Toujours orange, toujours le même dessin.
 - **Bouton principal** : pilule en dégradé *plumage*, halo bleu au survol et au focus.
@@ -99,8 +114,9 @@ bouton Jouer de la tuile. Durées : 120 / 220 / 380 ms (70 / 100 / 140 ms en mou
   plumage en haut de la colonne.
 - **Accueil** : le jeu à reprendre occupe toute la largeur (affiche qui se fond dans la page),
   surtitre en pilule, titre en Mattone 42 px.
-- **Fiche** : bande plus haute qui s'enfonce dans la page, jaquette portant l'ombre du jeu,
-  titre posé sur le fondu.
+- **Fiche** : bande en grande carte flottante (coins de 26 px, fondu interne), jaquette portant
+  l'ombre du jeu, titre posé sur le fondu.
+- **Mode console** : sections en pilules, boutons ronds, Jouer en pilule lumineuse.
 - **Interrupteur et curseur** : pistes arrondies en plumage, curseurs ronds blancs.
 - **Notification** : pilule avec pastille d'état.
 - **État vide** : médaillon (icône dans un cercle de plumage diffus).

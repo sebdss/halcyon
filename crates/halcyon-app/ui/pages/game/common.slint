@@ -37,39 +37,38 @@ export component Tab inherits Rectangle {
     in property <bool> selected;
     in property <string> badge;
     callback clicked;
+    // Onglet en pilule (2.0).
     height: 48px;
-    width: lbl.preferred-width + (root.badge != "" ? 6px + cnt.preferred-width : 0px);
+    width: lbl.preferred-width + (root.badge != "" ? 6px + cnt.preferred-width : 0px) + 32px;
     accessible-role: tab;
     accessible-label: root.text;
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
+    Rectangle {
+        y: 6px;
+        height: 36px;
+        border-radius: 18px;
+        background: root.selected ? Theme.text : ta.has-hover ? Theme.surface-hover : transparent;
+        animate background { duration: Theme.normal; easing: Theme.ease-enter; }
+    }
     lbl := Text {
-        x: 0;
+        x: 16px;
         text: root.text;
-        color: root.selected || ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
+        color: root.selected ? Theme.bg : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
         font-size: Theme.t-body;
         font-weight: root.selected ? 700 : 500;
         vertical-alignment: center;
     }
     cnt := Text {
         visible: root.badge != "";
-        x: lbl.preferred-width + 6px;
+        x: lbl.x + lbl.preferred-width + 6px;
         text: root.badge;
-        color: Theme.text-dim;
+        color: root.selected ? Theme.bg.brighter(0.8) : Theme.text-dim;
         font-family: Theme.mono;
         font-size: Theme.t-caption;
         vertical-alignment: center;
     }
-    Rectangle {
-        x: 0;
-        y: root.height - 3px;
-        height: 3px;
-        border-radius: 1.5px;
-        width: root.selected ? root.width : 0px;
-        background: Theme.plumage;
-        animate width { duration: Theme.normal; easing: Theme.ease-enter; }
-    }
-    if fs.has-focus: Rectangle { x: -6px; width: root.width + 12px; y: 10px; height: root.height - 20px; border-radius: Theme.radius-sm; border-width: Theme.focus-width; border-color: Theme.focus; }
+    if fs.has-focus: Rectangle { x: -3px; width: root.width + 6px; y: 3px; height: root.height - 6px; border-radius: 21px; border-width: Theme.focus-width; border-color: Theme.focus; }
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }

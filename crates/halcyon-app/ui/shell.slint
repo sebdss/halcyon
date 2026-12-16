@@ -2,7 +2,7 @@
 // barre supérieure (historique, recherche universelle, état, modes, centre de commandes)
 // et centre de commandes.
 
-import { Theme, Icons, Art } from "theme.slint";
+import { Theme, Icons } from "theme.slint";
 import { TaskRow } from "types.slint";
 import { Nav, Page, Actions, AppUi, LibraryUi, AchUi, EmuUi, UpdatesUi, QuickUi, CommandUi, SystemUi, McUi } from "state.slint";
 import { Icon, IconButton, Overline, ProgressBar, Spinner, SecondaryButton, TextButton } from "components.slint";
@@ -97,87 +97,74 @@ component NavItem inherits Rectangle {
     in property <bool> warm-badge;
     callback clicked;
 
-    height: root.quiet ? 36px : 40px;
+    // Entrée du dock (2.0) : pastille d'icône, libellé court dessous (icône + texte : on
+    // reconnaît plutôt qu'on ne se souvient). Cible de 64 px de haut au moins (loi de Fitts).
+    height: root.collapsed ? (root.quiet ? 48px : 56px) : (root.quiet ? 58px : 68px);
     accessible-role: button;
     accessible-label: text;
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
 
-    // Entrée en pilule : l'active est baignée de plumage, avec un halo discret.
-    bg := Rectangle {
-        x: 10px;
-        width: parent.width - 20px;
-        border-radius: Theme.radius;
-        background: root.active ? @linear-gradient(90deg, Theme.accent.with-alpha(0.22) 0%, Theme.accent.with-alpha(0.06) 100%) : ta.has-hover ? Theme.surface : transparent;
-        border-width: root.active ? 1px : 0px;
-        border-color: Theme.accent.with-alpha(0.18);
+    property <length> pill-w: root.quiet ? 44px : 52px;
+    property <length> pill-h: root.quiet ? 32px : 36px;
+    pill := Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: root.collapsed ? (parent.height - self.height) / 2 : 6px;
+        width: root.pill-w;
+        height: root.pill-h;
+        border-radius: self.height / 2;
+        background: root.active ? Theme.plumage : ta.has-hover ? Theme.surface-active : transparent;
+        drop-shadow-color: root.active && Theme.effects ? Theme.glow : transparent;
+        drop-shadow-blur: 18px;
+        drop-shadow-offset-y: 4px;
+        animate drop-shadow-color { duration: Theme.normal; easing: Theme.ease-enter; }
+        Icon {
+            source: root.icon;
+            size: root.quiet ? 18px : 20px;
+            tint: root.active ? Theme.on-accent : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
+        }
     }
     if fs.has-focus: Rectangle {
-        x: 8px;
-        width: parent.width - 16px;
-        y: -2px;
-        height: parent.height + 4px;
-        border-radius: Theme.radius + 1px;
+        x: pill.x - 4px;
+        y: pill.y - 4px;
+        width: pill.width + 8px;
+        height: pill.height + 8px;
+        border-radius: self.height / 2;
         border-width: Theme.focus-width;
         border-color: Theme.focus;
     }
-    // La perche.
-    Rectangle {
-        x: 10px;
-        y: (parent.height - self.height) / 2;
-        width: Theme.perch;
-        height: root.active ? 20px : 0px;
-        border-radius: 1.5px;
-        background: Theme.plumage;
-        drop-shadow-color: Theme.effects ? Theme.glow : transparent;
-        drop-shadow-blur: 8px;
-        animate height { duration: Theme.normal; easing: Theme.ease-pop; }
-    }
-    ico := Icon {
-        x: root.collapsed ? (parent.width - self.width) / 2 : 26px;
-        y: (parent.height - self.height) / 2;
-        source: root.icon;
-        size: root.quiet ? 16px : 18px;
-        tint: root.active ? Theme.accent : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
-    }
     if !root.collapsed: Text {
-        x: 54px;
-        width: parent.width - 54px - 44px;
-        height: parent.height;
+        x: 4px;
+        y: pill.y + pill.height + 5px;
+        width: parent.width - 8px;
         text: root.text;
-        color: root.active || ta.has-hover || fs.has-focus ? Theme.text : root.quiet ? Theme.text-dim : Theme.text-muted;
-        font-size: root.quiet ? Theme.t-small : Theme.t-body;
+        color: root.active ? Theme.text : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-dim;
+        font-size: root.quiet ? 10px : 10.5px;
         font-weight: root.active ? 700 : 500;
-        vertical-alignment: center;
+        horizontal-alignment: center;
         overflow: elide;
     }
-    // Compteur : chiffre dans la police d'affichage, sans pastille.
-    if root.badge != "" && !root.collapsed: Text {
-        x: parent.width - self.width - 16px;
-        width: self.preferred-width;
-        height: parent.height;
-        text: root.badge;
-        color: root.warm-badge ? Theme.warm : Theme.accent;
-        font-family: Theme.mono;
-        font-size: Theme.t-caption;
-        vertical-alignment: center;
-    }
-    if root.badge != "" && root.collapsed: Rectangle {
-        x: ico.x + ico.width - 2px;
-        y: ico.y - 4px;
-        width: 8px;
-        height: 8px;
-        border-radius: 4px;
+    // Compteur : pastille posée sur le coin de l'icône.
+    if root.badge != "": Rectangle {
+        x: pill.x + pill.width - self.width / 2 - 4px;
+        y: pill.y - 5px;
+        width: max(18px, bc.preferred-width + 10px);
+        height: 18px;
+        border-radius: 9px;
         background: root.warm-badge ? Theme.warm : Theme.accent;
+        border-width: 2px;
+        border-color: Theme.sidebar;
+        bc := Text { text: root.badge; color: root.warm-badge ? Theme.on-warm : Theme.on-accent; font-family: Theme.mono; font-size: 9.5px; }
     }
+    // Infobulle quand le libellé est masqué (dock replié).
     if root.collapsed && (ta.has-hover || fs.has-focus): Rectangle {
-        x: parent.width + 6px;
+        x: parent.width + 10px;
         y: (parent.height - self.height) / 2;
-        width: tip.preferred-width + 16px;
-        height: 26px;
-        border-radius: 13px;
+        width: tip.preferred-width + 20px;
+        height: 30px;
+        border-radius: 15px;
         background: Theme.text;
-        tip := Text { text: root.text; color: Theme.bg; font-size: Theme.t-caption; font-weight: 500; }
+        tip := Text { text: root.text; color: Theme.bg; font-size: Theme.t-caption; font-weight: 700; }
     }
     ta := TouchArea {
         mouse-cursor: pointer;
@@ -237,10 +224,20 @@ export global Spaces {
 export component Sidebar inherits Rectangle {
     /// Vrai : icônes seules (réglage « Libellés du menu » désactivé, fenêtre étroite).
     in property <bool> collapsed;
-    background: Theme.sidebar;
-    // Lueur du plumage en haut de la colonne et fil de séparation avec la page.
-    Rectangle { height: 220px; y: 0; background: @linear-gradient(180deg, Theme.accent.with-alpha(0.08) 0%, transparent 100%); }
-    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.border; }
+    // Dock flottant (2.0) : panneau de verre détaché des bords de la fenêtre.
+    dock := Rectangle {
+        x: 14px;
+        y: 14px;
+        width: parent.width - 24px;
+        height: parent.height - 28px;
+        border-radius: Theme.radius-xl;
+        background: Theme.glass-strong;
+        border-width: 1px;
+        border-color: Theme.border;
+        drop-shadow-color: Theme.effects ? #00000066 : transparent;
+        drop-shadow-blur: 30px;
+        drop-shadow-offset-y: 10px;
+    }
     // Mémorise l'onglet ouvert dans chaque espace à onglets.
     property <Page> page: Nav.page;
     changed page => {
@@ -251,6 +248,10 @@ export component Sidebar inherits Rectangle {
     }
 
     VerticalLayout {
+        x: dock.x;
+        y: dock.y;
+        width: dock.width;
+        height: dock.height;
         padding-top: 12px;
         padding-bottom: 12px;
         spacing: 2px;
@@ -258,26 +259,17 @@ export component Sidebar inherits Rectangle {
         // Marque : logo et nom composé dans la police d'affichage. Avec la barre de titre
         // intégrée, la zone sert aussi à déplacer la fenêtre.
         Rectangle {
-            height: 60px;
+            height: 64px;
             WindowDragArea { }
             Image {
-                x: root.collapsed ? (parent.width - self.width) / 2 : 22px;
-                y: 6px;
+                x: (parent.width - self.width) / 2;
+                y: 4px;
                 source: Icons.logo;
-                width: 32px;
-                height: 32px;
+                width: 40px;
+                height: 40px;
             }
-            if !root.collapsed: Text {
-                x: 64px;
-                y: 6px;
-                height: 32px;
-                text: "Halcyon";
-                color: Theme.text;
-                font-family: Theme.display;
-                font-size: 17px;
-                letter-spacing: 0.4px;
-                vertical-alignment: center;
-            }
+            // Séparateur court sous la marque.
+            Rectangle { x: (parent.width - self.width) / 2; y: parent.height - 6px; width: 28px; height: 2px; border-radius: 1px; background: Theme.border-strong; }
         }
         NavItem { collapsed: root.collapsed; text: @tr("Accueil"); icon: Icons.home; active: Spaces.current == 0; clicked => { Spaces.open(0); } }
         NavItem { collapsed: root.collapsed; text: @tr("Bibliothèque"); icon: Icons.library; active: Spaces.current == 1; badge: McUi.playing ? @tr("en jeu") : ""; warm-badge: true; clicked => { Spaces.open(1); } }
@@ -308,44 +300,42 @@ component SpaceTab inherits Rectangle {
     /// Compteur signalant une action à faire (orange).
     in property <bool> warm;
     callback clicked;
-    // Positions calculées : le compteur reste collé au libellé à toute échelle.
+    // Onglet en pilule (2.0) : l'onglet actif est une pilule claire, texte sombre.
     height: 56px;
-    width: tt.preferred-width + (root.count == "" ? 0px : 6px + cn.preferred-width);
+    width: tt.preferred-width + (root.count == "" ? 0px : 6px + cn.preferred-width) + 32px;
     accessible-role: tab;
     accessible-label: text;
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
+    pill := Rectangle {
+        y: (root.height - self.height) / 2;
+        height: 36px;
+        border-radius: 18px;
+        background: root.active ? Theme.text : ta.has-hover ? Theme.surface-hover : transparent;
+        animate background { duration: Theme.normal; easing: Theme.ease-enter; }
+    }
     tt := Text {
-        x: 0px;
+        x: 16px;
         width: self.preferred-width;
         height: root.height;
         text: root.text;
-        color: root.active || ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
+        color: root.active ? Theme.bg : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
         font-size: Theme.t-body;
         font-weight: root.active ? 700 : 500;
         vertical-alignment: center;
     }
     cn := Text {
         visible: root.count != "";
-        x: tt.width + 6px;
+        x: tt.x + tt.width + 6px;
         width: self.preferred-width;
         height: root.height;
         text: root.count;
-        color: root.warm ? Theme.warm : Theme.text-dim;
+        color: root.warm ? (root.active ? Theme.warm.darker(0.35) : Theme.warm) : root.active ? Theme.bg.brighter(0.8) : Theme.text-dim;
         font-family: Theme.mono;
         font-size: Theme.t-caption;
         vertical-alignment: center;
     }
-    Rectangle {
-        x: 0;
-        y: root.height - 3px;
-        height: 3px;
-        border-radius: 1.5px;
-        width: root.active ? root.width : 0px;
-        background: Theme.plumage;
-        animate width { duration: Theme.normal; easing: Theme.ease-enter; }
-    }
-    if fs.has-focus: Rectangle { x: -6px; width: root.width + 12px; y: 12px; height: root.height - 24px; border-radius: Theme.radius-sm; border-width: Theme.focus-width; border-color: Theme.focus; }
+    if fs.has-focus: Rectangle { y: pill.y - 3px; height: pill.height + 6px; x: -3px; width: root.width + 6px; border-radius: 21px; border-width: Theme.focus-width; border-color: Theme.focus; }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
     fs := FocusScope {
         focus-on-click: false;
@@ -360,8 +350,6 @@ component SpaceTab inherits Rectangle {
 /// la barre supérieure. Les pages n'y répètent pas leur titre (`Layout.tabbed`).
 export component SpaceBar inherits Rectangle {
     height: 56px;
-    background: Theme.bg;
-    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
     HorizontalLayout {
         padding-left: Theme.page-padding;
         padding-right: Theme.page-padding;
@@ -374,7 +362,7 @@ export component SpaceBar inherits Rectangle {
             vertical-alignment: center;
         }
         HorizontalLayout {
-            spacing: 26px;
+            spacing: 6px;
             alignment: start;
             horizontal-stretch: 1;
             if Spaces.current == 2: SpaceTab { text: @tr("Historique"); active: Nav.page == Page.sessions; clicked => { Nav.go(Page.sessions); } }
@@ -458,15 +446,15 @@ component StatusMark inherits HorizontalLayout {
 export component TopBar inherits Rectangle {
     in property <bool> transparent-bg;
     in property <bool> narrow;
+    /// Page illustrée défilée : la barre passe devant le contenu, elle devient opaque.
+    in property <bool> solid;
     height: 56px;
-    // Fond de page ; sur les pages à grande illustration, voile progressif (masque teinté).
-    background: root.transparent-bg ? transparent : Theme.bg;
-    if root.transparent-bg: Image {
-        width: parent.width;
+    // 2.0 : la barre flotte sur l'aurore (aucun fond, aucun filet) ; opaque seulement quand
+    // le contenu défile dessous.
+    background: root.solid ? Theme.bg.with-alpha(0.94) : transparent;
+    if root.transparent-bg: Rectangle {
         height: parent.height + 24px;
-        source: Art.fade-top;
-        image-fit: fill;
-        colorize: #04060aa0;
+        background: @linear-gradient(180deg, Theme.bg.with-alpha(0.6) 0%, Theme.bg.with-alpha(0.0) 100%);
     }
     // Barre de titre intégrée : les zones vides de la barre déplacent la fenêtre.
     WindowDragArea { }
@@ -536,7 +524,6 @@ export component TopBar inherits Rectangle {
         if AppUi.custom-frame: Rectangle { width: 12px; }
         if AppUi.custom-frame: WindowControls { on-image: root.transparent-bg; }
     }
-    if !root.transparent-bg: Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
 }
 
 component TaskItem inherits Rectangle {
