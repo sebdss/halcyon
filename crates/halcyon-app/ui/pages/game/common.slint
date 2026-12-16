@@ -1,0 +1,136 @@
+// Éléments communs de la fiche d'un jeu (découpé de pages/game.slint en 2.0).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Art } from "../../theme.slint";
+import { AchievementRow, ProfileRow, ModRow } from "../../types.slint";
+import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../../state.slint";
+import { SessionsUi } from "../../sessions_state.slint";
+import { FortniteUi } from "../../fortnite_state.slint";
+import {
+    GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
+} from "../../components.slint";
+
+/// Onglet de la fiche : texte, compteur discret, perche sous l'onglet actif.
+/// Tête de rubrique des onglets : perche de plumage sur un fil, puis titre (« Plongée », 2.0).
+export component Head inherits VerticalLayout {
+    in property <string> text;
+    spacing: 12px;
+    padding-top: 10px;
+    Rectangle {
+        height: 3px;
+        Rectangle { y: 1px; height: 1px; background: Theme.border; }
+        Rectangle { x: 0; width: 28px; border-radius: 1.5px; background: Theme.plumage; }
+    }
+    SectionTitle { text: root.text; overflow: elide; }
+}
+
+/// Filet de tête seul, au-dessus d'une ligne de titre qui porte aussi des actions.
+export component HeadRule inherits Rectangle {
+    height: 11px;
+    Rectangle { y: 9px; height: 1px; background: Theme.border; }
+    Rectangle { y: 8px; height: 3px; width: 28px; border-radius: 1.5px; background: Theme.plumage; }
+}
+
+export component Tab inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    in property <string> badge;
+    callback clicked;
+    // Onglet en pilule (2.0).
+    height: 48px;
+    width: lbl.preferred-width + (root.badge != "" ? 6px + cnt.preferred-width : 0px) + 32px;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: fs;
+    Rectangle {
+        y: 6px;
+        height: 36px;
+        border-radius: 18px;
+        background: root.selected ? Theme.text : ta.has-hover ? Theme.surface-hover : transparent;
+        animate background { duration: Theme.normal; easing: Theme.ease-enter; }
+    }
+    lbl := Text {
+        x: 16px;
+        text: root.text;
+        color: root.selected ? Theme.bg : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
+        font-size: Theme.t-body;
+        font-weight: root.selected ? 700 : 500;
+        vertical-alignment: center;
+    }
+    cnt := Text {
+        visible: root.badge != "";
+        x: lbl.x + lbl.preferred-width + 6px;
+        text: root.badge;
+        color: root.selected ? Theme.bg.brighter(0.8) : Theme.text-dim;
+        font-family: Theme.mono;
+        font-size: Theme.t-caption;
+        vertical-alignment: center;
+    }
+    if fs.has-focus: Rectangle { x: -3px; width: root.width + 6px; y: 3px; height: root.height - 6px; border-radius: 21px; border-width: Theme.focus-width; border-color: Theme.focus; }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    fs := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") { root.clicked(); return accept; }
+            reject
+        }
+    }
+}
+
+export component Field inherits VerticalLayout {
+    in property <string> label;
+    in property <string> hint;
+    spacing: 6px;
+    Text {
+        text: root.label;
+        color: Theme.text-muted;
+        font-size: Theme.t-caption;
+        font-weight: 600;
+    }
+    @children
+    if root.hint != "": Text {
+        text: root.hint;
+        color: Theme.text-dim;
+        font-size: Theme.t-caption;
+        wrap: word-wrap;
+    }
+}
+
+export component PathField inherits HorizontalLayout {
+    in-out property <string> value;
+    in property <string> placeholder;
+    in property <bool> folder;
+    in property <bool> image;
+    spacing: 8px;
+    TextField { text <=> root.value; mono: true; placeholder: root.placeholder; }
+    if AppUi.can-browse: SecondaryButton {
+        text: @tr("Parcourir…");
+        h: 36px;
+        clicked => {
+            let p = root.image ? DetailUi.browse-image() : root.folder ? AppUi.browse-folder() : AppUi.browse-file();
+            if (p != "") { root.value = p; }
+        }
+    }
+}
+
+/// Fait de l'en-tête : valeur dans la police d'affichage, légende dessous.
+export component HeroStat inherits VerticalLayout {
+    in property <string> label;
+    in property <string> value;
+    spacing: 3px;
+    Text { text: root.value; color: Theme.text; font-family: Theme.display; font-size: Theme.t-heading; overflow: elide; }
+    Text { text: root.label; color: Theme.text-dim; font-size: Theme.t-caption; }
+}
+
+/// Groupe de la fiche technique (colonne de droite) : petit titre et lignes.
+export component FactGroup inherits VerticalLayout {
+    in property <string> title;
+    spacing: 10px;
+    Overline { text: root.title; }
+    @children
+}

@@ -28,6 +28,8 @@ pub struct Palette {
     pub text_dim: String,
     pub accent: String,
     pub on_accent: String,
+    /// Second ton du plumage (2.0) ; vide : celui du thème de base.
+    pub sheen: String,
     pub warm: String,
     pub danger: String,
     pub success: String,
@@ -65,6 +67,18 @@ pub fn builtin_themes() -> Vec<ThemeDef> {
     let t = |id: &str, name: &str, colors: Palette| ThemeDef { id: id.into(), name: name.into(), author: "Halcyon".into(), colors, source: String::new() };
     vec![
         t("halcyon", "Halcyon", Palette::default()),
+        t("berge", &tr!("Berge (1.x)"), Palette {
+            border: "#ffffff14".into(),
+            border_strong: "#ffffff26".into(),
+            text: "#eceef1".into(),
+            text_muted: "#a3abb6".into(),
+            text_dim: "#7e8793".into(),
+            sheen: "#3d9be9".into(),
+            warm: "#f08a24".into(),
+            danger: "#e5534b".into(),
+            success: "#3fb27f".into(),
+            ..palette("#14171c", "#0f1115", "#1b1f25", "#232830", "#2b313a", "#3d9be9", "#04121f", "#0e1014")
+        }),
         // Apparence des premières préversions 1.0 (« Alcyon »), conservée telle quelle.
         t("alcyon", &tr!("Alcyon (1.0 préversion)"), Palette {
             border: "#9cc3ff12".into(),
@@ -98,7 +112,7 @@ pub fn builtin_themes() -> Vec<ThemeDef> {
 
 /// Couleurs d'accent proposées (nom, valeur).
 pub const ACCENTS: [(&str, &str); 9] = [
-    ("Martin-pêcheur", "#3d9be9"),
+    ("Martin-pêcheur", "#5b8cff"),
     ("Turquoise", "#2fd4c5"),
     ("Bleu", "#5b8cff"),
     ("Violet", "#a77bff"),
@@ -219,22 +233,23 @@ impl Controller {
         let themes = self.all_themes();
         let def = themes.iter().find(|t| t.id == a.theme).cloned().unwrap_or_else(|| themes[0].clone());
         let base = Palette {
-            bg: "#14171c".into(),
-            sidebar: "#0f1115".into(),
-            surface: "#1b1f25".into(),
-            surface_hover: "#232830".into(),
-            surface_active: "#2b313a".into(),
+            bg: "#0a0b1a".into(),
+            sidebar: "#080918".into(),
+            surface: "#14162b".into(),
+            surface_hover: "#1c1f38".into(),
+            surface_active: "#262a48".into(),
             border: "#ffffff14".into(),
-            border_strong: "#ffffff26".into(),
-            text: "#eceef1".into(),
-            text_muted: "#a3abb6".into(),
-            text_dim: "#7e8793".into(),
-            accent: "#3d9be9".into(),
-            on_accent: "#04121f".into(),
-            warm: "#f08a24".into(),
-            danger: "#e5534b".into(),
-            success: "#3fb27f".into(),
-            bp_bg: "#0e1014".into(),
+            border_strong: "#ffffff29".into(),
+            text: "#f4f2ff".into(),
+            text_muted: "#aeb0cf".into(),
+            text_dim: "#8386a8".into(),
+            accent: "#5b8cff".into(),
+            on_accent: "#00102e".into(),
+            sheen: "#36e2ff".into(),
+            warm: "#ff7a1f".into(),
+            danger: "#ff5a6e".into(),
+            success: "#2fd99a".into(),
+            bp_bg: "#060716".into(),
         };
         let c = &def.colors;
         let pick = |v: &str, fallback: &str| parse_hex(v).or_else(|| parse_hex(fallback)).unwrap_or_default();
@@ -263,6 +278,15 @@ impl Controller {
                 theme.set_on_accent(if c.accent.is_empty() { pick(&base.on_accent, "") } else { pick(&c.on_accent, &hex(on_accent_for(pick(&c.accent, &base.accent)))) });
             }
         }
+        // Reflet du plumage : celui du thème ; sinon, dès que l'accent n'est plus celui de
+        // Halcyon (thème coloré ou accent choisi), un ton voisin de l'accent pour que les
+        // dégradés restent harmonieux.
+        let sheen = match parse_hex(&c.sheen) {
+            Some(v) => v,
+            None if parse_hex(&a.accent).is_some() || !c.accent.is_empty() => theme.get_accent().brighter(0.25),
+            None => pick(&base.sheen, ""),
+        };
+        theme.set_sheen(sheen);
         theme.set_density(i32::from(a.density.min(1)));
         theme.set_animated_background(a.animated_background);
         theme.set_background_opacity(a.background_opacity.clamp(0.02, 0.6));
@@ -535,6 +559,7 @@ impl Controller {
                 text_dim: hex(theme.get_text_dim()),
                 accent: hex(theme.get_accent()),
                 on_accent: hex(theme.get_on_accent()),
+                sheen: hex(theme.get_sheen()),
                 warm: hex(theme.get_warm()),
                 danger: hex(theme.get_danger()),
                 success: hex(theme.get_success()),

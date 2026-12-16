@@ -294,7 +294,7 @@ component CategoryItem inherits Rectangle {
     accessible-label: text;
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
-    if root.active: Rectangle { x: 0; y: 8px; width: Theme.perch; height: parent.height - 16px; background: Theme.accent; }
+    if root.active: Rectangle { x: 0; y: 8px; width: Theme.perch; height: parent.height - 16px; border-radius: 1.5px; background: Theme.plumage; }
     Icon { x: 12px; y: (parent.height - 16px) / 2; height: 16px; source: root.icon; size: 16px; tint: root.active ? Theme.accent : Theme.text-dim; }
     label := Text {
         x: 40px;
@@ -1167,7 +1167,7 @@ export component SettingsPage inherits Rectangle {
             }
 
             Text {
-                text: @tr("Halcyon {}. Made with Slint. Police Archivo (SIL OFL).", SettingsUi.version);
+                text: @tr("Halcyon {}. Made with Slint. Polices Mattone, Ronzino et Necto Mono de Collletttivo (SIL OFL), icônes Phosphor (MIT).", SettingsUi.version);
                 color: Theme.text-dim;
                 font-size: Theme.t-caption;
                 horizontal-alignment: center;

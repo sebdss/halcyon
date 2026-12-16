@@ -1,243 +1,136 @@
-# Système de design « Berge » — Halcyon 1.0
+# Système de design « Plongée » — Halcyon 2.0
 
-> Successeur d'« Alcyon » (préversions 1.0) et de « Nocturne » (0.4–0.5), tous deux conservés
-> comme thèmes : « Alcyon (1.0 préversion) » et « Nocturne (0.5) » dans *Système › Apparence*.
-
-## Pourquoi une nouvelle direction
-
-Les préversions avaient les traits des interfaces assemblées automatiquement : cartes arrondies
-partout, pilules, dégradé décoratif (la « ligne d'horizon »), halos lumineux, fond bleu saturé,
-grands titres resserrés, chaque bloc d'information posé dans sa propre carte. « Berge » repart
-du sujet plutôt que d'une tendance.
+> Successeur de « Berge » (1.x), conservé comme thème « Berge (1.x) » dans *Paramètres ›
+> Apparence* ; sa documentation reste dans [`DESIGN-SYSTEM-BERGE.md`](DESIGN-SYSTEM-BERGE.md).
+> Tout passe par `crates/halcyon-app/ui/theme.slint` ; les composants sont dans
+> `components.slint` et `shell.slint`.
 
 ## Le sujet
 
-Halcyon est le martin-pêcheur. Il se tient **immobile sur une branche au-dessus de l'eau**, puis
-plonge d'un **geste net**. Son logo réunit deux couleurs : le **bleu du plumage** et l'**orange
-des pattes**. L'interface en tire quatre principes :
+Berge montrait le martin-pêcheur **immobile sur sa branche**. Plongée, c'est **l'instant du
+plongeon** : la nuit de l'eau, l'éclat du plumage, le geste orange des pattes. Quatre principes :
 
-1. **Calme et mat.** Ardoise neutre, aucun verre, aucun dégradé décoratif, aucune lueur. Les
-   ombres sont réservées à ce qui flotte réellement (menus, dialogues, notifications).
-2. **Deux couleurs, deux rôles.** Le bleu dit *où l'on est* (sélection, focus, liens,
-   progression). L'orange est *le geste* : le bouton **Jouer**, l'état **en jeu**, ce qui est
-   vivant (téléchargement actif, succès débloqué). Jouer est orange partout, toujours dessiné de
-   la même façon : c'est la signature de Halcyon.
-3. **La perche.** Un trait d'accent court (3 px) marque l'élément actif : espace de navigation,
-   onglet, entrée d'un index, choix d'une liste, ligne sélectionnée. C'est la branche sur laquelle
-   l'oiseau se pose ; il n'y a pas d'autre ornement.
-4. **Une voix typographique.** Archivo Expanded pour les titres et les chiffres, Archivo pour le
-   texte. La hiérarchie vient de la taille, de la largeur et de la graisse du texte, pas des
-   boîtes.
+1. **Profondeur.** Une encre bleutée en couches (colonne < page < surfaces). Les surfaces ont
+   des coins généreux et se **soulèvent** au survol (tuiles : 4 px plus haut, ombre teintée de
+   la couleur du jeu). La lumière vient des éléments actifs, jamais du décor.
+2. **Deux couleurs, plus vives, chacune avec son dégradé.** Le **plumage** (`accent` → `sheen`,
+   bleu martin-pêcheur vers reflet turquoise) dit *où l'on est* : sélection, focus, progression,
+   onglet actif, action principale. Le **geste** (`warm`, orange des pattes) est réservé à
+   **Jouer**, à l'état *en jeu* et à ce qui vit. Les dégradés ne servent qu'à ces deux rôles.
+3. **La perche, devenue lumineuse.** Le trait de 3 px qui marque l'élément actif est arrondi,
+   en dégradé plumage, avec un léger halo. Les rubriques s'ouvrent par une perche de 28 px
+   posée sur un fil.
+4. **Trois voix typographiques libres** de la fonderie Collletttivo (SIL OFL) : **Mattone**
+   pour les titres, les grands chiffres et « Jouer » ; **Ronzino** pour le texte ; **Necto
+   Mono** pour les compteurs et les touches (raccourcis clavier et manette).
 
 ## Couleurs
 
 | Jeton | Valeur | Rôle |
 |---|---|---|
-| `sidebar` | `#0f1115` | colonne de navigation (la rive) |
-| `bg` | `#14171c` | page |
-| `surface` / `-hover` / `-active` | `#1b1f25` / `#232830` / `#2b313a` | groupes de réglages, menus, survol, sélection |
-| `border` / `border-strong` | blanc 8 % / 15 % | filets |
-| `text` / `text-muted` / `text-dim` | `#eceef1` / `#a3abb6` / `#7e8793` | texte principal, secondaire, discret |
-| `accent` | `#3d9be9` (bleu du logo) | sélection, focus, liens, progression |
-| `warm` | `#f08a24` (orange du logo) | Jouer, en jeu, vivant |
-| `danger` / `success` | `#e5534b` / `#3fb27f` | erreur, confirmation |
-| `bp-bg` | `#0e1014` | mode console |
+| `sidebar` | `#080918` | fond du dock de navigation |
+| `bg` | `#0a0b1a` | nuit indigo de la fenêtre, sous l'aurore |
+| `surface` / `-hover` / `-active` | `#14162b` / `#1c1f38` / `#262a48` | cartes, menus, survol, sélection ; `glass` = `surface` à 72 % (cartes posées sur l'aurore) |
+| `border` / `border-strong` | blanc 8 % / 16 % | contours des cartes et des pilules |
+| `text` / `text-muted` / `text-dim` | `#f4f2ff` / `#aeb0cf` / `#8386a8` | texte principal, secondaire, discret |
+| `accent` | `#5b8cff` | plumage : sélection, focus, liens, progression |
+| `sheen` | `#36e2ff` | reflet du plumage : second ton des dégradés, de l'aurore et des graphiques |
+| `warm` | `#ff7a1f` | geste : Jouer, en jeu, vivant |
+| `danger` / `success` | `#ff5a6e` / `#2fd99a` | erreur, confirmation |
+| `bp-bg` | `#060716` | mode console |
 
-Contrastes WCAG mesurés sur `bg` : texte 15,5:1, secondaire 7,7:1, discret 4,9:1, bleu 6,0:1,
-orange 7,2:1. Texte sur bouton bleu 6,4:1, sur bouton orange 7,5:1. Sur `surface`, le texte
-discret reste à 4,5:1.
+Dégradés : `plumage` (120°, accent → sheen), `gesture` (120°, orange éclairci → orange →
+orange assombri), `depth` (lueur d'accent en haut de page). Halos : `glow` (accent 38 %),
+`warm-glow` (orange 42 %), coupés en mode Performance (`Theme.effects`).
+
+Contrastes WCAG mesurés (sur `bg` / sur `surface`) : texte 17,7 / 16,1 ; secondaire 9,2 / 8,4 ;
+discret 5,5 / 5,0 ; bleu 6,2 / 5,6 ; orange 7,5 / 6,8 ; rouge 6,5 / 5,9 ; vert 10,7 / 9,8. Texte
+sur bouton bleu 6,0:1, sur bouton orange 7,3:1 ; onglet actif (texte `bg` sur pilule `text`)
+17,7:1. Tout est au niveau AA, le texte courant au niveau AAA. L'aurore est trop diffuse (au plus
+26 % d'opacité, en périphérie) pour faire passer un texte sous ces seuils.
+
+Si un thème ou l'utilisateur change l'accent sans fixer `sheen`, le reflet est dérivé de
+l'accent (éclairci de 25 %) : les dégradés restent dans la même famille de couleur.
 
 ## Typographie
 
-Police **Archivo** (SIL OFL), instanciée en fichiers statiques depuis la version variable :
-
-| Famille | Graisses | Usage |
+| Famille | Fichier | Usage |
 |---|---|---|
-| `Archivo Expanded` (`Theme.display`, largeur 125) | 600, 700, 800 | titres de page et de section, chiffres (temps de jeu, compteurs, mesures), libellé « Jouer », mode console |
-| `Archivo` (`Theme.font`, largeur 100) | 400, 500, 600, 700 | tout le texte courant |
+| `Mattone` (`Theme.display`) | `Mattone-Regular.ttf` | titres de page et de section, grands chiffres, « Jouer », surtitres espacés, mode console |
+| `Ronzino` (`Theme.font`) | `Ronzino-Regular/Medium/Bold.otf` | tout le texte courant (400, 500, 700) |
+| `Necto Mono` (`Theme.mono`) | `NectoMono-Regular.otf` | compteurs de navigation et d'onglets, raccourcis clavier |
 
-Échelle (× `text-scale`, 0,9 à 1,3) : 44 / 30 / 20 / 16 / 14 / 13 / 12 / 11 px. Aucune
-capitale espacée ; aucune approche négative ; les compteurs sont des chiffres composés dans la
-police d'affichage (« Outils 4 »), jamais des pastilles.
+Mattone a la même chasse qu'Archivo Expanded Bold et Ronzino celle d'Archivo (mesuré) : les
+mises en page de la 1.x tiennent sans retouche, y compris en allemand. Une seule graisse de
+Mattone est embarquée : elle est déjà lourde, et une graisse plus forte élargirait les titres
+de 7 %.
 
-## Forme et espacement
+Échelle (× `text-scale`, 0,9 à 1,3) : 42 / 28 / 19 / 16 / 14 / 13 / 12 / 10,5 px. Les titres
+d'affichage ont une approche légèrement négative (−0,3 à −0,6 px), les surtitres une approche
+positive (+0,8 px).
 
-- Rayons : 3 px (étiquettes, jaquettes, cases), 5 px (contrôles), 8 px (menus, dialogues). Plus
-  de pilules ; l'interrupteur a une piste droite et un curseur carré.
-- Grille de 4 px. Marge de page 40 px (28 px en densité compacte). Les réglages et l'apparence
-  se lisent dans une colonne bornée à environ 880 px.
-- Rangées de liste : 52 px (44 px compacte), séparées par un filet, sans carte.
+## Forme
 
-## Composition
-
-- **Pas de cartes par défaut.** Un sujet s'ouvre par une **rubrique** (`Rubric`) : filet de
-  tête, titre, contenu. Les jaquettes reposent sur la page. Les groupes de réglages
-  (`Panel`) sont un simple changement de teinte, sans contour.
-- **Un index à gauche** quand une page a beaucoup de filtres ou de catégories : bibliothèque
-  (sources, affichage, collections, genre), paramètres (catégories).
-- **Un chiffre-titre** quand une page a une mesure principale : complétion des succès, temps de
-  jeu total, processeur/mémoire/carte graphique.
-- **Une planche** pour l'image d'un jeu : bannière nette, coins presque droits, jamais fondue
-  dans un dégradé (sauf la vue immersive de la bibliothèque, choisie explicitement).
-
-## Écrans
-
-| Écran | Composition |
-|---|---|
-| Coque | Colonne de navigation (212 px, 64 px en icônes seules) : logo et nom, six espaces (Accueil, Bibliothèque, Minecraft, Activité, Outils, Système), puis Console et Analyser. L'espace actif prend la teinte de la page et porte la perche. Barre supérieure : historique, recherche (Ctrl K), états réels (en jeu, Performance, hors ligne) et modes. Barre d'espace : titre et onglets soulignés, compteurs en chiffres. |
-| Accueil | « Reprendre » : texte à gauche (titre, temps de jeu, dernière partie, source, Jouer), planche à droite. Puis les widgets choisis : étagères de jaquettes sur la page, widgets de données en rubriques. « Personnaliser l'accueil » en pied de page ; en édition, chaque widget montre son cadre. |
-| Bibliothèque | Index à gauche (sources, affichage, collections, genre), titre et nombre de jeux, barre d'outils (recherche, tri, taille, vue), puis grille, liste en tableau, carrousel, immersive ou compacte. Le carrousel et l'immersive rendent toute la largeur au jeu. |
-| Fiche de jeu | Bande illustrée nette, jaquette qui chevauche son bord, titre et provenance, Jouer et actions, chiffres réels à droite. Onglets soulignés. Corps en deux colonnes : contenu, et fiche technique (suivi, installation, édition). Dans les onglets, chaque sujet ouvre une rubrique à filet de tête ; listes en rangées ouvertes, temps de jeu en chiffre-titre. |
-| Minecraft | Même structure que Halcyon ; son univers tient dans un bloc d'herbe dessiné au pixel et un filet herbe et terre sous les onglets. |
-| Activité | Succès : complétion en chiffre-titre, rubriques par plateforme et par mois. Statistiques : temps total en chiffre-titre, relevé, graphiques en rubriques. Journal : index à gauche (recherche, catégories à perche), chronologie avec jour sous filet, heure, repère de catégorie et fil. Que jouer ? : suggestions avec leur raison. |
-| Outils | Téléchargements et mises à jour en rangées à perche (actif) ; stockage et émulateurs en rangées et groupes ; sauvegardes : jeux suivis en chiffre-titre, jeux en rangées (perche orange : dernière sauvegarde faite sur un autre PC), réglages en rubriques. |
-| Système | Performances en instruments (filet épais, valeur en grand, courbe sur une ligne de base). Apparence : thèmes en miniatures de l'interface. Paramètres : index des catégories, colonne de lecture. |
-| Console | Mise à l'échelle de la hauteur d'écran (`u = height / 1080`), rayons réduits, Jouer orange ; le focus télé reste blanc. Deux vues dans *Jouer* : rangée de jaquettes, ou **étagère** (ci-dessous). |
-| Collections | Index des collections à gauche (pastille de couleur, nom, nombre), séries détectées en dessous ; à droite une planche (bannière nette, ou bande de la couleur de la collection), nom, couleurs, visuels, puis les jeux en rangées numérotées (↑ ↓ ×). Le jeu « pris » au clavier ou à la manette prend une teinte d'accent. |
-| Sélection multiple | Jaquette cochée : voile et contour d'accent, coche carrée dans le coin supérieur gauche ; rangée cochée : perche et teinte d'accent. Une barre « *n* jeux cochés » (perche, actions) s'insère sous la barre d'outils. |
-| Désinstallation | Dialogue à filet rouge (`danger`), méthode en clair, taille et emplacement, case « Sauvegarder avant » ; focus initial sur **Annuler** ; bouton rouge quand Halcyon touche aux fichiers, bleu quand il délègue. En mode console, le même dialogue à l'échelle de l'écran avec le focus blanc. |
-
-### Étagère (mode console, coverflow en 1.0.0-alpha.7)
-
-- **Boîtier** (`ShelfCase`) : face 214 × 320 `u`, épaisseur 40 `u`. Une seule valeur animée,
-  l'angle θ ; la face mesure 214 · |cos θ|, le côté visible 40 · |sin θ|, côte à côte. Côté
-  visible : la **tranche** quand sin θ > 0 (à gauche de la face avant, à droite du dos), sinon le
-  **chant** opposé, plus sombre.
-- **Pile** : le boîtier choisi est **au centre**, presque de face (θ = 22°, on lit encore sa
-  tranche), légèrement levé (16 `u`). Les voisins reculent (× 0,74) et se tournent de ± 60° vers
-  le centre : à gauche on lit leurs tranches, à droite on voit leurs chants. Premier voisin à
-  252 `u` du centre, puis un pas de 84 `u` (ils se recouvrent ; `z` : le plus proche devant).
-  Toute la pile glisse ensemble (`normal` × 1,5). Au-delà de 9 boîtiers, fondu.
-- **Lumière** : lueur de la couleur de l'étagère derrière la face choisie (ombre colorée de
-  42 `u`) et **halo** radial (520 × 560 `u`) derrière la pile. Le halo « respire » (opacité
-  1 ↔ 0,55, 1,7 s) **six fois** après un déplacement, puis s'immobilise : aucune image n'est
-  redessinée au repos. Mouvement réduit ou aucun : halo fixe.
-- **Plastique** : liseré clair en haut de chaque face, **reflet** (bande claire à 104°) qui
-  glisse selon la place du boîtier dans la pile (55 % sur les voisins), voile noir de 34 % sur
-  les voisins, voile de 35 % sur un jeu non installé.
-- **Retourner** (Y à la manette, F au clavier) : θ passe de 22° à 158° (`slow` × 2) ; au-delà
-  de 90°, la face montre le **dos** et le boîtier s'approche (× 1,16). Dos réel (scan LaunchBox)
-  s'il existe, sinon **dos généré** (`BackCover`) : bannière ou jaquette en tête fondue dans la
-  couleur du jeu, titre en Archivo Expanded, résumé, genres, développeur et date, temps de jeu,
-  bandeau du bas à la couleur de la source avec son nom. Tout déplacement remet de face ; B
-  aussi, avant de quitter.
-- **Tranche** (`CaseSpine`, partagée avec le musée) : scan réel étiré s'il existe ; sinon bande
-  de 56 `u` de la couleur de la plateforme ou de la source, nom de la source, titre le long de la
-  tranche (lettres empilées avec le rendu logiciel, qui ne sait pas tourner un texte).
-- **Sélection** : liseré blanc de 2 `u` (4 `u`, opaque, en mode Performance), en plus de la
-  lueur.
-- **Planche**, **plaque**, **étagère suivante** et **fond** : inchangés (voir 1.0.0-alpha.6) ;
-  la planche est à 790 `u`, le bloc du jeu choisi en haut à gauche ne dépasse pas le bord gauche
-  du boîtier central.
-- **Mode Performance** : jaquettes à plat (66 % pour les voisins), ni côté, halo, lueur ni
-  reflet ; Retourner montre le dos d'un coup.
-
-### Boîtiers en 3D (mode console, 1.0.0-alpha.8)
-
-- **Boîtier** : pavé 1 × 1,495 × 0,187 (rapport de la 2,5D), six faces : jaquette (grande pour
-  le boîtier choisi), dos, tranche (réels LaunchBox, sinon composés), chant, dessus et dessous en
-  plastique sombre de la couleur du jeu.
-- **Étagère** : même pile que la 2,5D, mais en perspective (champ vertical 31°, caméra
-  légèrement plongeante) ; bord avant de la planche à 73 % de la hauteur, où la plaque Slint
-  est posée. Reflets des boîtiers sur le dessus de la planche (32 %, s'effacent sur 0,75 unité).
-  Projecteur doux de la couleur de l'étagère, halo Slint derrière.
-- **Lumière** : ambiante 0,5, principale venant d'en haut à gauche, reflet spéculaire et frange
-  de Fresnel sur les faces en plastique ; liseré blanc (faces arrière agrandies) autour du
-  boîtier choisi, chaud pour les nouveautés du musée.
-- **Musée** : rangées à 2,2 unités d'écart, tranches au pas de 0,215, caméra (champ 40°) qui
-  suit la rangée et le boîtier choisis ; plaques et carte Slint placées d'après la projection.
-  Éclairages : galerie (projecteur chaud), jour (lumière égale), néon (projecteur de la couleur
-  de la rangée).
-- **Inspecter** : fond radial sombre, boîtier seul (champ 32°), rotations par pas de 35° ou à la
-  souris, couvercle sur charnière côté tranche (115°), disque argenté avec l'image du jeu.
-- **Mouvement** : approche exponentielle (complet 9/s, réduit 18/s, aucun : immédiat).
-
-### Musée (mode console, 1.0.0-alpha.7)
-
-- **Mur** : une rangée par plateforme (chaque source PC, chaque système émulé), rangées par nom ;
-  trois rangées de 298 `u` à l'écran, celle choisie en deuxième position quand c'est possible.
-- **Boîtiers** debout, **tranche vers l'avant** : 30 × 196 `u`, pas de 34 `u`. Le boîtier
-  choisi sort de la rangée et se tourne de face (largeur 30 → 131 `u`, `normal`), monte de
-  10 `u`, porte une ombre ; ses voisins de droite s'écartent. Les autres rangées restent tranche
-  vers l'avant.
-- **Plaque** au début de chaque rangée (232 `u`) : couleur de la plateforme (plus vive pour la
-  rangée choisie), nom, nombre de jeux, temps de jeu cumulé. **Carte** sous le boîtier choisi :
-  titre, temps de jeu (ou « Non installé »), étoile des favoris.
-- **Éclairage** (touche L, retenu) : *galerie* (pièce sombre, projecteur chaud sur le boîtier
-  choisi, liseré chaud des planches), *jour* (mur gris clair, lumière égale), *néon* (pièce
-  noire, projecteur et liseré lumineux de la couleur de la rangée). Les boîtiers loin du
-  projecteur restent dans une légère pénombre (18 %).
-- **Nouveautés** : un jeu ajouté depuis la visite précédente porte un liseré `warm` lumineux.
-- **Entrée** : les rangées montent de 46 `u` en fondu (`slow` × 2) ; rien en mouvement aucun.
-- **Mode Performance** : ni ombre, projecteur, néon ni pénombre ; liseré de sélection opaque.
-
-## États
-
-| État | Traitement |
-|---|---|
-| Survol | teinte `surface` (rangées) ou `surface-hover` (contrôles) |
-| Focus clavier / manette | anneau `accent` 2 px à 3 px du contrôle, toujours visible |
-| Actif / sélectionné | perche `accent` et texte en graisse 650 |
-| Désactivé | texte `text-dim`, fond neutre ; l'infobulle dit pourquoi quand c'est utile |
-| Chargement | `Spinner`, `ProgressBar` (indéterminée : segment qui parcourt la piste), `Skeleton` (pulsation de teinte) |
-| Erreur | filet ou perche `danger`, message qui dit quoi faire |
-| Vide | ce qui manque et l'action qui le remplit (`EmptyState`, notes de rubrique) |
-| Confirmation | notification inversée (fond clair, perche de couleur d'état), en bas de la page |
+| Jeton | Valeur | Usage |
+|---|---|---|
+| `radius-sm` | 6 px | petits repères, infobulles d'index |
+| `radius` | 10 px | champs, entrées de navigation |
+| `radius-lg` | 18 px | panneaux, jaquette de la fiche |
+| `radius-xl` | 26 px | dock, cartes de l'accueil, bandeau d'accueil, fenêtres modales, palette de commandes |
+| `radius-cover` | 14 px | jaquettes |
+| pilule | hauteur / 2 | boutons, puces, sélecteurs segmentés, recherche, notifications, badges |
 
 ## Mouvement
 
-| Jeton | Complet | Réduit | Aucun |
-|---|---|---|---|
-| `fast` (survol, focus, pression) | 90 ms | 60 ms | 0 |
-| `normal` (perches, onglets, panneaux) | 160 ms | 90 ms | 0 |
-| `slow` (graphiques, apparition) | 240 ms | 120 ms | 0 |
-| `motion-distance` (glissement) | 6 px | 0 | 0 |
+Courbes nommées (cf. easings.net) : `ease-enter` = *ease-out-quint* pour ce qui apparaît ou se
+soulève ; `ease-move` = *ease-in-out-cubic* pour ce qui change de place ; `ease-pop` =
+*ease-out-back* (léger rebond) pour une confirmation : interrupteur, perche de navigation,
+bouton Jouer de la tuile. Durées : 120 / 220 / 380 ms (70 / 100 / 140 ms en mouvement réduit,
+0 en mouvement coupé). Aucune animation linéaire hors indicateurs de chargement.
 
-Rien ne flotte ni ne rebondit : les tuiles ne se soulèvent plus au survol (léger éclaircissement
-et bouton Jouer). Le mode Performance force « aucun » et coupe les ombres.
+## Composants (ce qui change par rapport à Berge)
 
-Exceptions mesurées : le boîtier choisi de l'étagère se tourne et la pile glisse (`normal`
-× 1,5), un boîtier se retourne (`slow` × 2), le halo respire six fois puis s'arrête, le boîtier
-choisi du musée sort de sa rangée (`normal`). La rotation n'est pas calculée image par image :
-seules deux largeurs (cos et sin d'un angle animé par Slint) changent. Avec le mouvement
-« aucun », tout est directement à sa place.
+- **Fenêtre** : fond indigo traversé d'une **aurore** (nappes de lumière plumage, reflet et
+  braise, en dégradés radiaux), coupée en mode Performance (`Theme.aurora`, `Theme.effects`).
+- **Navigation** : un **dock flottant** de verre, détaché des bords, au lieu d'une colonne
+  collée au bord. Chaque entrée est une pastille d'icône avec son libellé dessous (icône +
+  texte : reconnaître plutôt que se souvenir), cible de 68 px de haut ; l'entrée active est une
+  pastille pleine de plumage avec halo. Replié (fenêtre étroite, réglage *Libellés du menu*), le
+  dock garde les pastilles et affiche le libellé en infobulle.
+- **Barre supérieure** : flotte sur l'aurore, sans fond ni filet ; opaque seulement quand le
+  contenu défile dessous.
+- **Onglets** (espaces, fiche, pages) : **pilules** ; l'onglet actif est une pilule claire au
+  texte sombre (contraste 17,7:1), plus de soulignement.
+- **Accueil** : chaque widget de données est une **carte de verre** (loi de la région commune) ;
+  les étagères de jaquettes restent posées sur la page.
 
-Règle d'implémentation : un composant réutilisé garde une racine « propre » (pas d'`animate`,
-d'`opacity`, d'ombre ni de `visible` sur la racine) ; les effets vont sur un enfant. Sinon le
-compilateur Slint duplique le composant à chaque usage.
+- **Jouer** : pilule en dégradé *geste*, pastille sombre autour de l'icône, halo chaud, léger
+  enfoncement au clic (97 %). Toujours orange, toujours le même dessin.
+- **Bouton principal** : pilule en dégradé *plumage*, halo bleu au survol et au focus.
+- **Bouton secondaire, puces, sélecteur segmenté, recherche** : pilules sur `surface`.
+- **Tuile de jeu** : jaquette aux coins de 10 px, ombre teintée de la couleur du jeu, soulèvement
+  de 4 px, bouton Jouer rond qui remonte avec un rebond.
+- **Navigation** : entrée active en pilule baignée de plumage, perche lumineuse ; lueur du
+  plumage en haut de la colonne.
+- **Accueil** : le jeu à reprendre occupe toute la largeur (affiche qui se fond dans la page),
+  surtitre en pilule, titre en Mattone 42 px.
+- **Fiche** : bande en grande carte flottante (coins de 26 px, fondu interne), jaquette portant
+  l'ombre du jeu, titre posé sur le fondu.
+- **Mode console** : sections en pilules, boutons ronds, Jouer en pilule lumineuse.
+- **Interrupteur et curseur** : pistes arrondies en plumage, curseurs ronds blancs.
+- **Notification** : pilule avec pastille d'état.
+- **État vide** : médaillon (icône dans un cercle de plumage diffus).
 
-## Iconographie
+## Icônes
 
-Icônes SVG maison, grille 24 × 24, trait 1,6 px, **extrémités carrées et angles vifs** (accord
-avec Archivo), rayons de 1 px au plus. Exposées par le global `Icons`, colorées par `colorize`.
-Une icône seule a toujours une infobulle.
+**Phosphor** (MIT), graisse *bold* (*fill* pour Jouer et le favori actif), toutes sur la même
+grille de 256 unités ; teintées par `colorize` comme avant. Les noms de `Icons` n'ont pas
+changé.
 
-## Composants
+## Règles conservées
 
-| Composant | Rôle |
-|---|---|
-| `PlayButton` | Jouer (orange), `big` pour les en-têtes, `busy` pour « en jeu » |
-| `PrimaryButton`, `SecondaryButton`, `TextButton`, `IconButton` | Valider (bleu), action secondaire (contour), lien d'action, icône (infobulle, état actif souligné) |
-| `Chip`, `Segmented`, `Tabs`, `Dropdown`, `Toggle`, `ValueSlider` | Choix ; navigables aux flèches |
-| `TextField`, `TextArea` | Saisie ; focus : contour et trait d'accent |
-| `GameCover`, `GameTile` | Jaquette (planche typographique générée sans image), tuile avec légende titre / source / temps |
-| `Rubric`, `SectionHeader`, `SectionTitle`, `Overline`, `SettingRow`, `InfoRow`, `BigStat`, `MeterRow`, `BarChart`, `PageHeader` | Composition des pages |
-| `Notice`, `EmptyState`, `Badge`, `KeyHint`, `Skeleton`, `Spinner`, `ProgressBar` | Notes, états, étiquettes |
-| `Panel`, `Modal`, `ModalPanel`, `ContextMenu` | Groupes, dialogues, menus |
-| `Sidebar`, `TopBar`, `SpaceBar`, `CommandCenter` (`shell.slint`) | Coque |
-
-## Modes d'interface
-
-| Mode | Effet |
-|---|---|
-| Standard | Colonne de navigation complète |
-| Minimal | Colonne en icônes, accueil réduit (recherche, favoris, récents), animations réduites |
-| Cinéma | Colonne masquée |
-| Performance | Animations et effets coupés, tâches secondaires suspendues ; manuel ou automatique pendant une partie |
-
-## Responsive
-
-Fenêtre minimale 800 × 560. Sous 1080 px de large, la colonne de navigation passe en icônes ;
-sous 1000 px, l'index de la bibliothèque laisse place aux filtres en ligne ; sous 940 px, les
-paramètres passent en une colonne avec une liste déroulante de catégories. Les grilles calculent
-leurs colonnes d'après la largeur disponible ; les textes longs sont élidés.
+- Racines de composants « nues » (aucune animation, opacité, ombre ou visibilité conditionnelle
+  sur la racine) : le compilateur Slint ne recopie pas le composant.
+- Aucune valeur visuelle en dur : tout vient de `Theme`.
+- Focus toujours visible (anneau de 2 px), jamais seul indicateur d'état.
+- Mode Performance : halos et ombres larges coupés.

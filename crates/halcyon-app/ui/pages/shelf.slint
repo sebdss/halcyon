@@ -191,7 +191,7 @@ component ShelfCase inherits Rectangle {
     property <length> depth: 40 * root.u;
     property <float> t: min(1, abs(root.k));
     property <float> flip: root.selected && ShelfUi.flipped ? 1 : 0;
-    animate flip { duration: Theme.slow * 2; easing: ease-in-out; }
+    animate flip { duration: Theme.slow * 2; easing: Theme.ease-move; }
     // Sélectionné : 22° (on voit sa tranche) ; voisins : ±60° vers le centre ; retourné : 158°.
     property <angle> theta: root.flat ? (root.flip > 0.5 ? 180deg : 0deg) : 22deg * (1 - root.t) + (root.k < 0 ? 60deg : -60deg) * root.t + 136deg * root.flip;
     property <float> c: cos(root.theta);
@@ -227,7 +227,7 @@ component ShelfCase inherits Rectangle {
         height: root.height;
         clip: true;
         border-radius: 2 * root.u;
-        background: root.item.color-b.mix(#101215, 0.35);
+        background: root.item.color-b.mix(#0b0d13, 0.35);
         if root.spine-side: CaseSpine {
             width: parent.width;
             height: parent.height;
@@ -306,7 +306,7 @@ component ShelfCase inherits Rectangle {
             width: 30 * root.u;
             height: 30 * root.u;
             border-radius: 4 * root.u;
-            background: #000000a0;
+            background: #04060aa0;
             visible: root.face-vw > 80 * root.u;
             Icon { source: Icons.star-filled; size: 18 * root.u; tint: Theme.warm; }
         }
@@ -347,7 +347,7 @@ export component ShelfBackdrop inherits Rectangle {
         source: ShelfUi.bg-a;
         image-fit: cover;
         opacity: ShelfUi.bg-a-front ? (ShelfUi.bg-a-ambient ? 0.55 : 1) : 0;
-        animate opacity { duration: Theme.slow * 1.5; easing: ease-in-out; }
+        animate opacity { duration: Theme.slow * 1.5; easing: Theme.ease-move; }
     }
     Image {
         width: root.width;
@@ -355,7 +355,7 @@ export component ShelfBackdrop inherits Rectangle {
         source: ShelfUi.bg-b;
         image-fit: cover;
         opacity: !ShelfUi.bg-a-front ? (ShelfUi.bg-b-ambient ? 0.55 : 1) : 0;
-        animate opacity { duration: Theme.slow * 1.5; easing: ease-in-out; }
+        animate opacity { duration: Theme.slow * 1.5; easing: Theme.ease-move; }
     }
     // Assombri pour la lisibilité : voile général, puis fondus à gauche et en bas.
     Rectangle { background: #00000080; }
@@ -398,9 +398,9 @@ export component ShelfView inherits Rectangle {
     property <length> step: root.flat ? 150 * root.u : 84 * root.u;
     // Position animée : toute la pile glisse ensemble.
     property <float> pos: ShelfUi.focus;
-    animate pos { duration: Theme.normal * 1.5; easing: ease-out; }
+    animate pos { duration: Theme.normal * 1.5; easing: Theme.ease-enter; }
     property <float> next-pos: ShelfUi.next-focus;
-    animate next-pos { duration: Theme.normal; easing: ease-out; }
+    animate next-pos { duration: Theme.normal; easing: Theme.ease-enter; }
     property <length> anchor: root.mid-x;
 
     // ------------------------------------------------------------------ jeu sélectionné
@@ -492,7 +492,7 @@ export component ShelfView inherits Rectangle {
         height: 560 * root.u;
         background: @radial-gradient(circle, ShelfUi.color.with-alpha(0.42) 0%, ShelfUi.color.with-alpha(0.12) 45%, #00000000 72%);
         opacity: ShelfUi.breathe && Theme.motion == 0 ? 0.55 : 1;
-        animate opacity { duration: Theme.motion == 0 ? 1700ms : 0ms; easing: ease-in-out; }
+        animate opacity { duration: Theme.motion == 0 ? 1700ms : 0ms; easing: Theme.ease-move; }
     }
 
     // Vraie 3D : la scène OpenGL (boîtiers, planche, reflets), sous la plaque et les aides.
@@ -532,7 +532,7 @@ export component ShelfView inherits Rectangle {
             // Centre du boîtier : dégagement autour de la sélection, puis pile serrée.
             x: root.mid-x + self.sg * (self.ak < 1 ? self.ak * root.first : root.first + (self.ak - 1) * root.step) - self.width / 2;
             y: root.board-y - self.height - (self.selected ? 16 * root.u : 0px);
-            animate y { duration: Theme.fast; easing: ease-out; }
+            animate y { duration: Theme.fast; easing: Theme.ease-enter; }
             hovered => { BpUi.input("shelf-hover:" + b.index); }
             clicked => { BpUi.input("shelf-click:" + b.index); }
             double-clicked => { BpUi.input("shelf-play:" + b.index); }

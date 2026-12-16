@@ -1,5 +1,55 @@
 # Journal des modifications
 
+## 2.0.0 — Plongée : une nouvelle identité
+
+Halcyon change de visage. Le système de design « Berge » (1.x) laisse la place à
+**« Plongée »** : l'instant où le martin-pêcheur plonge. Toutes les pages, le mode console,
+l'étagère 3D et l'installateur en profitent ; aucune fonction n'est retirée et vos données ne
+sont pas touchées (base inchangée, retour à la 1.5 possible).
+
+- **Fenêtre et navigation repensées** : fond de nuit indigo traversé d'une aurore de lumière,
+  **dock de navigation flottant** (icônes en pastilles avec leur libellé dessous) à la place de la
+  colonne latérale, barre supérieure qui flotte, **onglets en pilules**, widgets de l'accueil en
+  **cartes de verre**.
+- **Nouvelle palette** : nuit indigo, bleu martin-pêcheur plus électrique avec son reflet cyan,
+  orange des pattes plus chaud. Contraste AA partout, AAA pour le
+  texte courant. L'ancienne apparence reste disponible : thème **« Berge (1.x) »** dans
+  *Paramètres › Apparence*.
+- **Nouvelles polices**, libres (SIL OFL), de la fonderie Collletttivo : **Mattone** pour les
+  titres et les chiffres, **Ronzino** pour le texte, **Necto Mono** pour les compteurs
+  et les raccourcis.
+- **Nouvelles icônes** : jeu Phosphor (MIT), toutes dessinées sur la même grille.
+- **Jouer** : pilule orange en dégradé avec un halo chaud et un léger enfoncement au clic.
+  Boutons, puces, recherche et sélecteurs passent en pilules ; interrupteurs et curseurs ronds.
+- **Accueil** : le jeu à reprendre occupe toute la largeur, comme une affiche qui se fond dans
+  la page.
+- **Fiche d'un jeu** : bande illustrée en grande carte flottante, plus haute, jaquette qui porte
+  l'ombre de la couleur du jeu.
+- **Bibliothèque** : les jaquettes se soulèvent au survol avec une ombre teintée ; le bouton
+  Jouer remonte avec un petit rebond.
+- **Mouvement** : courbes d'animation nommées (sortie franche, déplacement symétrique, rebond
+  de confirmation) au lieu d'une courbe unique. Les réglages « mouvement réduit » et « aucun
+  mouvement », et le mode Performance (halos coupés), sont respectés.
+- **Sessions** : la page vide affiche un état vide centré au lieu d'un en-tête perdu au milieu
+  de l'écran.
+
+### Corrigé
+
+- **Temps de jeu Fortnite compté plusieurs fois** (1.5.3) : avec plusieurs entrées Fortnite
+  (launcher Epic, Heroic, ajout manuel), le total des Statistiques, le classement des jeux les
+  plus joués et le temps de jeu de l'accueil additionnaient le temps du compte autant de fois.
+  Fortnite n'est plus compté qu'une fois ; chaque fiche garde le temps du compte.
+
+### Technique
+
+- `controller.rs` découpé (analyse des sources, paramètres, actualités dans `ctl_scan.rs`,
+  `ctl_settings.rs`, `ctl_news.rs`) ; la fiche d'un jeu découpée en un fichier Slint par onglet
+  (`ui/pages/game/`).
+- Nouveaux jetons de thème : `sheen`, `glow`, `warm-glow`, dégradés `plumage` / `gesture` /
+  `depth`, `radius-pill`, `lift`, courbes `ease-enter` / `ease-move` / `ease-pop`, police `mono`.
+  Les thèmes importés restent valides ; un thème sans `sheen` en reçoit un dérivé de son accent.
+- Documentation : `docs/DESIGN-SYSTEM.md` (Plongée), `docs/DESIGN-SYSTEM-BERGE.md` (archive).
+
 ## 1.5.3 — Correctif du temps de jeu Fortnite
 
 - Le temps de jeu du compte Fortnite s'applique à **chaque** entrée Fortnite de la bibliothèque

@@ -1142,8 +1142,8 @@ msgstr "{}: incluido security.log: claves de API definidas o eliminadas (nunca s
 
 #: crates/halcyon-app/ui/pages/settings.slint:1170
 #, placeholders
-msgid "Halcyon {}. Made with Slint. Police Archivo (SIL OFL)."
-msgstr "Halcyon {}. Made with Slint. Fuente Archivo (SIL OFL)."
+msgid "Halcyon {}. Made with Slint. Polices Mattone, Ronzino et Necto Mono de Collletttivo (SIL OFL), icônes Phosphor (MIT)."
+msgstr "Halcyon {}. Made with Slint. Fuentes Mattone, Ronzino y Necto Mono de Collletttivo (SIL OFL), iconos Phosphor (MIT)."
 
 #: crates/halcyon-app/src/ctl_perf.rs:62
 #, placeholders
@@ -1331,6 +1331,54 @@ msgid "{frames} images sur {duration} · {n} saccade (image > 2 × la médiane d
 msgid_plural "{frames} images sur {duration} · {n} saccades (image > 2 × la médiane de {median_ms} ms)"
 msgstr[0] "{frames} fotogramas en {duration} · {n} tirón (fotograma > 2 × la mediana de {median_ms} ms)"
 msgstr[1] "{frames} fotogramas en {duration} · {n} tirones (fotograma > 2 × la mediana de {median_ms} ms)"
+
+#: crates/halcyon-app/src/ctl_settings.rs:34
+#, placeholders
+msgid "Paramètres non enregistrés : {e}"
+msgstr "Ajustes no guardados: {e}"
+
+#: crates/halcyon-app/src/ctl_settings.rs:57
+msgid "Epic Games (launcher Epic, Heroic ou Legendary)"
+msgstr "Epic Games (launcher de Epic, Heroic o Legendary)"
+
+#: crates/halcyon-app/src/ctl_settings.rs:58
+msgid "GOG (Heroic ou GOG Galaxy)"
+msgstr "GOG (Heroic o GOG Galaxy)"
+
+#: crates/halcyon-app/src/ctl_settings.rs:105
+#, placeholders
+msgid "{thumbs} sur le disque · {u64} en mémoire"
+msgstr "{thumbs} en disco · {u64} en memoria"
+
+#: crates/halcyon-app/src/ctl_settings.rs:137
+#, placeholders
+msgid "Dossier introuvable : {p}"
+msgstr "Carpeta no encontrada: {p}"
+
+#: crates/halcyon-app/src/ctl_settings.rs:155
+msgid "Source trouvée — lancez une analyse pour importer les jeux"
+msgstr "Fuente encontrada: inicia un análisis para importar los juegos"
+
+#: crates/halcyon-app/src/ctl_settings.rs:155
+msgid "Source toujours introuvable à cet emplacement"
+msgstr "La fuente sigue sin encontrarse en esta ubicación"
+
+#: crates/halcyon-app/src/ctl_settings.rs:174
+msgid "Ce dossier est déjà surveillé"
+msgstr "Esta carpeta ya está vigilada"
+
+#: crates/halcyon-app/src/ctl_settings.rs:260
+msgid "Le SteamID64 est un nombre (17 chiffres)"
+msgstr "El SteamID64 es un número (17 cifras)"
+
+#: crates/halcyon-app/src/ctl_settings.rs:274
+msgid "L'identifiant d'application Discord est un nombre"
+msgstr "El ID de aplicación de Discord es un número"
+
+#: crates/halcyon-app/src/ctl_settings.rs:304
+#, placeholders
+msgid "{removed} libérés"
+msgstr "{removed} liberados"
 
 #: crates/halcyon-app/src/ctl_system.rs:21
 msgid "Rechercher dans la bibliothèque"

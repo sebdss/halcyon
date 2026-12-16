@@ -17,7 +17,7 @@ component TaskLine inherits Rectangle {
     height: col.preferred-height;
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
     // Transfert actif : perche d'accent.
-    if root.state == 0: Rectangle { x: 0; y: 14px; width: Theme.perch; height: parent.height - 28px; background: Theme.accent; }
+    if root.state == 0: Rectangle { x: 0; y: 14px; width: Theme.perch; height: parent.height - 28px; border-radius: 1.5px; background: Theme.plumage; }
     col := VerticalLayout {
         padding-top: 14px;
         padding-bottom: 14px;

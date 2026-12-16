@@ -1,11 +1,11 @@
 //! Faces générées des boîtiers 3D (quand aucun scan n'existe) : jaquette de repli, tranche et
 //! dos, dessinés sur le processeur dans de petites images RGBA, une fois par jeu, avec les
-//! polices de Halcyon (Archivo). `ab_glyph` ne fait que la rastérisation des lettres.
+//! polices de Halcyon (Mattone, Ronzino). `ab_glyph` ne fait que la rastérisation des lettres.
 
 use ab_glyph::{Font, FontRef, PxScale, ScaleFont};
 
-static DISPLAY: &[u8] = include_bytes!("../../ui/fonts/ArchivoExpanded-Bold.ttf");
-static BODY: &[u8] = include_bytes!("../../ui/fonts/Archivo-Medium.ttf");
+static DISPLAY: &[u8] = include_bytes!("../../ui/fonts/Mattone-Regular.ttf");
+static BODY: &[u8] = include_bytes!("../../ui/fonts/Ronzino-Medium.otf");
 
 pub type Rgba = [u8; 4];
 

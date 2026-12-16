@@ -69,7 +69,7 @@ component IndexEntry inherits Rectangle {
         }
     }
     ta := TouchArea { mouse-cursor: pointer; clicked => { fs.focus(); root.toggled(); } }
-    if root.checked: Rectangle { x: 0; y: 9px; width: Theme.perch; height: parent.height - 18px; background: Theme.accent; }
+    if root.checked: Rectangle { x: 0; y: 9px; width: Theme.perch; height: parent.height - 18px; border-radius: 1.5px; background: Theme.plumage; }
     if fs.has-focus: Rectangle { border-width: 2px; border-color: Theme.accent; border-radius: Theme.radius-sm; }
     Text {
         x: 14px;

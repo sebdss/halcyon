@@ -44,7 +44,7 @@ export component UpdatesPage inherits Rectangle {
             for u in UpdatesUi.pending: Rectangle {
                 height: 84px;
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
-                if u.downloading: Rectangle { x: 0; y: 14px; width: Theme.perch; height: parent.height - 28px; background: Theme.accent; }
+                if u.downloading: Rectangle { x: 0; y: 14px; width: Theme.perch; height: parent.height - 28px; border-radius: 1.5px; background: Theme.plumage; }
                 HorizontalLayout {
                     padding-top: 10px;
                     padding-bottom: 10px;

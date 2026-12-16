@@ -134,4 +134,4 @@ HALCYON_DATA_DIR=/tmp/halcyon-demo/data cargo run -p halcyon-app
 ## Licences
 
 Code : MIT. Interface : [Slint](https://slint.dev) (licence royalty-free pour applications desktop).
-Police : Archivo (SIL Open Font License, `crates/halcyon-app/ui/fonts/LICENSE-Archivo.txt`).
+Polices : Mattone, Ronzino et Necto Mono de Collletttivo (SIL Open Font License, `crates/halcyon-app/ui/fonts/OFL-Collletttivo.txt`). Icônes : Phosphor (MIT, `crates/halcyon-app/ui/icons/LICENSE-Phosphor.txt`).

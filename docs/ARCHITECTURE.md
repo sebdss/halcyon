@@ -36,7 +36,7 @@ Mesures indicatives pour une fenêtre affichant une grille de jaquettes (Windows
 - **Performances** : pas de navigateur, pas de GC, UI compilée en code natif. Démarrage mesuré
   à ~50 ms avec 5 000 jeux, RAM dominée par les jaquettes visibles (décodées à la bonne taille).
 - **Qualité visuelle** : langage déclaratif `.slint` (proche de QML) avec animations
-  d'état, dégradés, ombres portées, coins arrondis, clipping, police Archivo embarquée.
+  d'état, dégradés, ombres portées, coins arrondis, clipping, polices embarquées (Mattone, Ronzino, Necto Mono depuis la 2.0 ; Archivo avant).
 - **Maintenabilité** : un seul langage typé pour la logique, l'UI est vérifiée à la compilation
   (une propriété mal nommée = erreur de build, pas un bug silencieux).
 - **Distribution** : un exécutable unique (50 Mo en 0.3 avec police, icônes et définitions), sans runtime à installer.
@@ -479,6 +479,21 @@ bornés ; mode économie : intervalles allongés, sans liste des applications).
 **Schéma v8** : `play_sessions.notes`, `play_sessions.perf_id`, neuf colonnes facultatives de
 `perf_sessions` (températures, puissance, réseau, FPS, journal d'images), table `mod_history`.
 
+## 5 decies. Version 2.0.0 — identité « Plongée »
+
+- **Design system** « Plongée » (`docs/DESIGN-SYSTEM.md`) : nouvelles valeurs dans `theme.slint`
+  et nouveaux jetons (`sheen`, `glow`, `warm-glow`, dégradés `plumage` / `gesture` / `depth`,
+  `radius-pill`, `lift`, courbes `ease-enter` / `ease-move` / `ease-pop`, police `mono`). Les
+  pages n'ont presque pas changé : elles passaient déjà toutes par `Theme` et les composants.
+  « Berge » reste un thème intégré (`ctl_themes::builtin_themes`, identifiant `berge`).
+- **Polices** Collletttivo (SIL OFL) et **icônes** Phosphor (MIT), mêmes noms de jetons qu'avant.
+- **Découpage** : `controller.rs` (2 300 lignes) réparti en `controller.rs` (état, câblage,
+  bibliothèque, fiche), `ctl_scan.rs` (analyse et tâches en ligne), `ctl_settings.rs` (page
+  Paramètres) et `ctl_news.rs` (actualités) ; `pages/game.slint` (1 800 lignes) réduit à la coque
+  de la fiche, un fichier par onglet dans `pages/game/`.
+- **Statistiques** : `ctl_tracking::stats_games` donne la liste des jeux comptés dans les totaux
+  (jeux visibles, Fortnite une seule fois), utilisée par les Statistiques et l'accueil.
+
 ## 6. Arborescence
 
 ```
@@ -528,6 +543,8 @@ halcyon/
 | 1.0.0-alpha.6 | Collections faciles à créer (sélection multiple, création guidée, séries, page de collection), étagère du mode console, désinstallation par les plateformes | ✅ |
 | 1.0.0-alpha.7–8 | Étagère coverflow, musée, dos LaunchBox, boîtiers en vraie 3D | ✅ |
 | 1.0.0 | Version stable : retrait du jeu à distance, des extensions et de la page Manettes ; Sauvegardes, Journal et onglets de la fiche en « Berge » | ✅ Windows et Linux |
+| 1.5.x | Écosystème : sessions, statistiques enrichies, Performance Center (capteurs, alertes), Fortnite | ✅ |
+| 2.0.0 | Identité « Plongée » (palette, polices, icônes, mouvement), découpage du contrôleur et de la fiche | ✅ Linux (Xvfb) · Windows par la CI |
 
 Pistes suivantes : gestionnaire de téléchargements unifié, empreintes RetroAchievements des jeux sur disque, GOG via Heroic,
 validation de bout en bout sous Windows (préférence GPU, `.lnk`, icône de notification,

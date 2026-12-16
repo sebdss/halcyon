@@ -8,7 +8,7 @@ import { ListView, ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { Actions } from "../state.slint";
 import { SessionsUi } from "../sessions_state.slint";
-import { Segmented, TextField, TextArea, PrimaryButton, SecondaryButton, Rubric, Notice, GameCover, ListItem } from "../components.slint";
+import { Segmented, TextField, TextArea, PrimaryButton, SecondaryButton, Rubric, Notice, GameCover, ListItem, EmptyState } from "../components.slint";
 
 component SessionLine inherits ListItem {
     in property <string> game;
@@ -146,8 +146,15 @@ export component SessionsPage inherits Rectangle {
             }
         }
 
-        if SessionsUi.empty: Notice {
-            text: @tr("Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé.");
+        // Vide : l'état vide occupe la place restante (l'en-tête reste en haut).
+        if SessionsUi.empty: VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            EmptyState {
+                icon: Icons.clock;
+                title: @tr("Aucune session suivie pour l'instant.");
+                text: @tr("Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé.");
+            }
         }
 
         if !SessionsUi.empty: HorizontalLayout {
