@@ -244,7 +244,7 @@ impl Controller {
             steam: count(&[GameSource::Steam]),
             epic: count(&[GameSource::Epic]),
             others: count(&[GameSource::Standalone, GameSource::Manual, GameSource::Emulated, GameSource::Minecraft]),
-            playtime: util::format_playtime(visible.iter().map(|g| g.effective_playtime()).sum()).into(),
+            playtime: util::format_playtime(crate::ctl_tracking::stats_games(&lib.games).iter().map(|g| g.effective_playtime()).sum()).into(),
         });
 
         let mut recent: Vec<&Game> = Vec::new();
@@ -303,7 +303,7 @@ impl Controller {
             home.set_library_summary(ModelRc::new(VecModel::from(rows)));
         }
         if on(widget::PLAYTIME) {
-            let mut top: Vec<&Game> = visible.iter().copied().filter(|g| g.effective_playtime() > 0).collect();
+            let mut top: Vec<&Game> = crate::ctl_tracking::stats_games(&lib.games).into_iter().filter(|g| g.effective_playtime() > 0).collect();
             top.sort_by_key(|g| std::cmp::Reverse(g.effective_playtime()));
             let max = top.first().map_or(1, |g| g.effective_playtime()).max(1) as f32;
             let rows: Vec<KeyValue> = top

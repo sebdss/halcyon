@@ -198,7 +198,7 @@ impl Controller {
         let sessions = self.db().sessions().unwrap_or_default();
         let unlocks = self.db().unlock_times().unwrap_or_default();
         let lib = self.lib.borrow();
-        let games: Vec<&Game> = lib.games.iter().filter(|g| !g.hidden).collect();
+        let games = stats_games(&lib.games);
 
         let total: u64 = games.iter().map(|g| g.effective_playtime()).sum();
         let platform: u64 = games.iter().filter_map(|g| g.playtime_platform_secs).sum();
@@ -884,5 +884,49 @@ impl Controller {
             Ok(()) => self.toast(tr!("Statistiques exportées : {path}", path = path.display()), false),
             Err(e) => self.toast(tr!("Export impossible : {e}", e = e), true),
         }
+    }
+}
+
+/// Jeux comptés dans les statistiques : les jeux visibles, Fortnite une seule fois. Depuis la
+/// 1.5.3, le temps du compte fortnite-api.com est posé sur chaque entrée Fortnite (Epic,
+/// Heroic, ajout manuel…) : les additionner compterait le même temps plusieurs fois. On garde
+/// l'entrée au temps retenu le plus élevé.
+pub(crate) fn stats_games(all: &[Game]) -> Vec<&Game> {
+    let mut out: Vec<&Game> = Vec::with_capacity(all.len());
+    let mut fortnite: Option<&Game> = None;
+    for g in all.iter().filter(|g| !g.hidden) {
+        if crate::ctl_fortnite::is_fortnite(g) {
+            if fortnite.is_none_or(|f| g.effective_playtime() > f.effective_playtime()) {
+                fortnite = Some(g);
+            }
+        } else {
+            out.push(g);
+        }
+    }
+    out.extend(fortnite);
+    out
+}
+
+#[cfg(test)]
+mod stats_games_tests {
+    use super::stats_games;
+    use halcyon_core::{Game, GameSource};
+
+    #[test]
+    fn fortnite_counted_once() {
+        let mut epic = Game::blank(1, "Fortnite", GameSource::Epic);
+        epic.source_key = "Fortnite".into();
+        epic.playtime_secs = 36_000;
+        let mut manual = Game::blank(2, "Fortnite", GameSource::Manual);
+        manual.playtime_secs = 36_000;
+        let mut other = Game::blank(3, "Hollow Knight", GameSource::Steam);
+        other.playtime_secs = 3_600;
+        let mut hidden = Game::blank(4, "Caché", GameSource::Steam);
+        hidden.hidden = true;
+        hidden.playtime_secs = 99;
+        let all = vec![epic, manual, other, hidden];
+        let kept = stats_games(&all);
+        assert_eq!(kept.len(), 2);
+        assert_eq!(kept.iter().map(|g| g.effective_playtime()).sum::<u64>(), 39_600, "temps du compte compté une seule fois");
     }
 }

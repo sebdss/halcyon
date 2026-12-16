@@ -75,7 +75,7 @@ component DialogButton inherits Rectangle {
 /// désinstallation sans ce dialogue, y compris à la manette.
 export component UninstallDialog inherits Rectangle {
     property <float> k: UninstallUi.console ? max(1.4, root.height / 760px) : 1;
-    background: #000000b8;
+    background: #04060ab8;
     init => { scope.focus(); }
     TouchArea { }
     scope := FocusScope {

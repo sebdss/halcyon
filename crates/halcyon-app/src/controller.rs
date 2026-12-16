@@ -7,24 +7,22 @@
 //! Le contrôleur est réparti en plusieurs fichiers (`ctl_*.rs`) par domaine.
 
 use crate::ctl_bigpicture::BigPicture;
-use crate::images::{self, ImageCache, ImageKey, Kind, LoadResult};
+use crate::images::{ImageCache, ImageKey, Kind, LoadResult};
 use crate::models::{card_for, detail_for, GridModel, LibraryData, ListModel, Tracking};
 use crate::remote::RemoteImages;
 use crate::{
     dialogs, Actions, AppUi, AppWindow, BpUi, CollectionItem, DetailUi, GameCard, HomeUi, LibraryUi, Nav,
-    Page, SettingsUi, SourceInfo,
+    Page, SettingsUi,
 };
 use halcyon_core::achievements::Progress;
 use halcyon_core::util;
 use halcyon_core::{
-    Collection, Game, GameId, GameScanner, GameSource, LaunchSettingsUpdate, ManualGameInput, MetadataUpdate,
-    ScanContext, SortKey, SourceFilter,
+    Collection, Game, GameId, GameScanner, GameSource, LaunchSettingsUpdate, ManualGameInput, MetadataUpdate, SortKey, SourceFilter,
 };
-use halcyon_integrations::artwork::{url_candidates, Downloader, FetchError};
 use halcyon_integrations::emulators::{Detected, Registry};
 use halcyon_integrations::launcher::{self, LaunchOptions};
-use halcyon_integrations::{epic, roms, standalone, steam, steam_web};
-use halcyon_storage::{now_unix, AppPaths, ArtworkKind, Database, MergeStats, Settings};
+use halcyon_integrations::steam;
+use halcyon_storage::{now_unix, AppPaths, ArtworkKind, Database, Settings};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -49,15 +47,15 @@ pub fn post(f: impl FnOnce(&Rc<Controller>) + Send + 'static) {
 
 /// Nombre de jeux par étagère de l'accueil.
 /// Les échecs de téléchargement ne sont pas retentés avant ce délai.
-const RETRY_SECS: i64 = 7 * 86_400;
+pub(crate) const RETRY_SECS: i64 = 7 * 86_400;
 /// Fiches boutique Steam récupérées par analyse (limite de débit de la boutique).
-const METADATA_PER_RUN: usize = 150;
+pub(crate) const METADATA_PER_RUN: usize = 150;
 /// Jeux interrogés sur SteamGridDB par passe (4 requêtes chacun au plus).
-const SGDB_PER_RUN: usize = 60;
+pub(crate) const SGDB_PER_RUN: usize = 60;
 /// Recherches dans la boutique Steam par passage (elle limite à ~200 requêtes / 5 min).
-const STORE_PER_RUN: usize = 40;
+pub(crate) const STORE_PER_RUN: usize = 40;
 /// Jeux émulés cherchés dans libretro-thumbnails par passage.
-const LIBRETRO_PER_RUN: usize = 80;
+pub(crate) const LIBRETRO_PER_RUN: usize = 80;
 
 pub struct Controller {
     pub(crate) app: slint::Weak<AppWindow>,
@@ -337,7 +335,7 @@ impl Controller {
 
     // ------------------------------------------------------------------ câblage
 
-    fn restore_ui_state(&self, app: &AppWindow) {
+    pub(crate) fn restore_ui_state(&self, app: &AppWindow) {
         let s = self.settings.borrow();
         let lui = app.global::<LibraryUi>();
         let sort = SortKey::parse(&s.library_sort);
@@ -362,7 +360,7 @@ impl Controller {
         ui.set_scan_status(tr!("Jamais analysé pendant cette session").into());
     }
 
-    fn wire(self: &Rc<Self>, app: &AppWindow) {
+    pub(crate) fn wire(self: &Rc<Self>, app: &AppWindow) {
         self.wire_recap_with(app);
         let weak = Rc::downgrade(self);
         // Chaque callback récupère le contrôleur sans cycle de références.
@@ -633,7 +631,7 @@ impl Controller {
         sw.finish();
     }
 
-    fn read_query(&self, app: &AppWindow) -> halcyon_core::LibraryQuery {
+    pub(crate) fn read_query(&self, app: &AppWindow) -> halcyon_core::LibraryQuery {
         let lui = app.global::<LibraryUi>();
         // Index : 0 = toutes, puis les collections manuelles, puis les intelligentes.
         let collection = {
@@ -748,7 +746,7 @@ impl Controller {
     /// Reprend les collections de Steam sous le nom « Steam · <nom> » : créées, tenues à jour
     /// (mêmes jeux que dans Steam) et retirées quand elles disparaissent de Steam. Les autres
     /// collections ne sont jamais touchées.
-    fn sync_steam_collections(&self) {
+    pub(crate) fn sync_steam_collections(&self) {
         const PREFIX: &str = "Steam · ";
         if !self.settings.borrow().steam_enabled {
             return;
@@ -862,7 +860,7 @@ impl Controller {
     }
 
     /// Visuels de la fiche (captures distantes), republiés au fil des téléchargements.
-    fn publish_detail_shots(&self, g: &Game) {
+    pub(crate) fn publish_detail_shots(&self, g: &Game) {
         let Some(app) = self.app() else { return };
         let dui = app.global::<DetailUi>();
         let online = self.settings.borrow().online_metadata;
@@ -923,7 +921,7 @@ impl Controller {
 
     // ------------------------------------------------------------------ événements interface
 
-    fn on_query_changed(&self) {
+    pub(crate) fn on_query_changed(&self) {
         self.refresh_library();
         let sort = self.lib.borrow().query.sort;
         let changed = {
@@ -937,7 +935,7 @@ impl Controller {
         }
     }
 
-    fn on_columns_changed(&self, n: i32) {
+    pub(crate) fn on_columns_changed(&self, n: i32) {
         let n = n.max(1) as usize;
         if self.lib.borrow().columns != n {
             self.lib.borrow_mut().columns = n;
@@ -945,7 +943,7 @@ impl Controller {
         }
     }
 
-    fn on_image_loaded(&self, key: ImageKey, result: LoadResult) {
+    pub(crate) fn on_image_loaded(&self, key: ImageKey, result: LoadResult) {
         if self.images.complete(key, result) {
             self.gl3d_redraw();
             match key.kind {
@@ -1015,7 +1013,7 @@ impl Controller {
         }
     }
 
-    fn on_remote_ready(&self, url: String, ok: bool) {
+    pub(crate) fn on_remote_ready(&self, url: String, ok: bool) {
         self.remote.finished(&url);
         if ok {
             self.refresh_remote_views();
@@ -1023,7 +1021,7 @@ impl Controller {
     }
 
     /// Vues contenant des images distantes (icônes de succès, captures).
-    fn refresh_remote_views(&self) {
+    pub(crate) fn refresh_remote_views(&self) {
         if let Some(app) = self.app() {
             match app.global::<Nav>().get_page() {
                 Page::Game => self.refresh_detail_media(),
@@ -1155,7 +1153,7 @@ impl Controller {
         self.refresh_detail();
     }
 
-    fn save_launch(&self, id: GameId, name: &str, exe: &str, args: &str, wd: &str) {
+    pub(crate) fn save_launch(&self, id: GameId, name: &str, exe: &str, args: &str, wd: &str) {
         let Some(current) = self.lib.borrow().get(id).cloned() else { return };
         let opt = |s: &str| Some(PathBuf::from(s.trim())).filter(|p| !p.as_os_str().is_empty());
         // Jeux émulés : seul le nom est modifiable ici (le lancement dépend de l'émulateur).
@@ -1194,7 +1192,7 @@ impl Controller {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn save_metadata(
+    pub(crate) fn save_metadata(
         &self,
         id: GameId,
         description: &str,
@@ -1225,7 +1223,7 @@ impl Controller {
     }
 
     /// Copie une image choisie par l'utilisateur dans les données de Halcyon.
-    fn set_custom_artwork(&self, id: GameId, kind: &str, path: &str) {
+    pub(crate) fn set_custom_artwork(&self, id: GameId, kind: &str, path: &str) {
         let src = PathBuf::from(path.trim().trim_matches('"'));
         let kind = match kind {
             "cover" => ArtworkKind::Cover,
@@ -1279,7 +1277,7 @@ impl Controller {
         }
     }
 
-    fn add_manual_game(&self, name: &str, exe: &str, args: &str, wd: &str) -> bool {
+    pub(crate) fn add_manual_game(&self, name: &str, exe: &str, args: &str, wd: &str) -> bool {
         let exe_path = PathBuf::from(exe.trim().trim_matches('"'));
         if !exe_path.is_file() {
             self.toast(tr!("Fichier introuvable : {exe_path}", exe_path = exe_path.display()), true);
@@ -1310,7 +1308,7 @@ impl Controller {
         }
     }
 
-    fn toggle_collection(&self, game: GameId, collection: i64) {
+    pub(crate) fn toggle_collection(&self, game: GameId, collection: i64) {
         let member = self.db().game_collections(game).map(|s| s.contains(&collection)).unwrap_or(false);
         if let Err(e) = self.db().set_in_collection(collection, game, !member) {
             self.toast(tr!("Erreur : {e}", e = e), true);
@@ -1323,7 +1321,7 @@ impl Controller {
         self.refresh_detail();
     }
 
-    fn create_collection(&self, game: GameId, name: &str) {
+    pub(crate) fn create_collection(&self, game: GameId, name: &str) {
         let result = {
             let db = self.db();
             db.create_collection(name).and_then(|c| db.set_in_collection(c, game, true))
@@ -1340,978 +1338,4 @@ impl Controller {
         }
     }
 
-    // ------------------------------------------------------------------ analyse des sources
-
-    /// Détecte (sans analyser) les sources disponibles, pour la page Paramètres.
-    pub(crate) fn detect_sources(&self) {
-        let s = self.settings.borrow();
-        let steam = steam::SteamScanner::new(s.steam_path.clone()).root();
-        let epic = epic::EpicScanner::new(s.epic_manifests_path.clone()).location();
-        let mut found = self.found.borrow_mut();
-        found.insert(GameSource::Steam, (steam.is_some(), steam.map(|p| p.display().to_string()).unwrap_or_default()));
-        found.insert(GameSource::Epic, (epic.is_some(), epic.map(|p| p.display().to_string()).unwrap_or_default()));
-        let gog = halcyon_integrations::gog::GogScanner::new(s.gog_heroic_path.clone()).location();
-        found.insert(GameSource::Gog, (gog.is_some(), gog.map(|p| p.display().to_string()).unwrap_or_default()));
-        for l in GameSource::LAUNCHERS {
-            let at = halcyon_integrations::launchers::LauncherScanner::location(l);
-            found.insert(l, (at.is_some(), at.unwrap_or_default()));
-        }
-    }
-
-    pub(crate) fn start_scan(&self) {
-        if self.scanning.replace(true) {
-            return;
-        }
-        if let Some(app) = self.app() {
-            let ui = app.global::<AppUi>();
-            ui.set_scanning(true);
-            ui.set_scan_status(tr!("Préparation…").into());
-        }
-        self.task_start("scan", tr!("Analyse des sources"));
-        let settings = self.settings.borrow().clone();
-        let steam_web = if self.net_allowed() { self.steam_web() } else { None };
-        let tags_cache = self.paths.cache_dir.join(format!("steam-tags-{}.json", steam_web::steam_language()));
-        let tags_online = self.net_allowed() && settings.online_metadata;
-        let rom_folders: Vec<_> = {
-            let reg = self.registry.borrow();
-            settings
-                .rom_folders
-                .iter()
-                .filter_map(|f| reg.platform(&f.platform).map(|p| (p.clone(), f.path.clone())))
-                .collect()
-        };
-        let db = self.db.clone();
-        let mc_layout = self.mc_layout();
-        let started = std::time::Instant::now();
-        std::thread::Builder::new()
-            .name("halcyon-scan".into())
-            .spawn(move || {
-                let progress: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(|msg: &str| {
-                    let msg = msg.to_string();
-                    post(move |c| c.set_scan_status(&msg));
-                });
-                let ctx = ScanContext::new(Arc::new(AtomicBool::new(false)), progress);
-                let mut scanners: Vec<Box<dyn GameScanner>> = Vec::new();
-                if settings.steam_enabled {
-                    let tags = Arc::new(steam_tag_names(&tags_cache, tags_online));
-                    scanners.push(Box::new(steam::SteamScanner::new(settings.steam_path.clone()).with_web(steam_web).with_tag_names(tags)));
-                }
-                if settings.epic_enabled {
-                    scanners.push(Box::new(epic::EpicScanner::new(settings.epic_manifests_path.clone())));
-                }
-                if settings.gog_enabled {
-                    scanners.push(Box::new(halcyon_integrations::gog::GogScanner::new(settings.gog_heroic_path.clone())));
-                }
-                for l in GameSource::LAUNCHERS {
-                    use halcyon_integrations::launchers::LauncherScanner;
-                    if LauncherScanner::supported(l) && !settings.disabled_launchers.iter().any(|d| d == l.as_str()) {
-                        scanners.push(Box::new(LauncherScanner::new(l)));
-                    }
-                }
-                // Toujours exécutés : retirer un dossier rend ses jeux « non installés ».
-                scanners.push(Box::new(standalone::StandaloneScanner::new(settings.scan_folders.clone())));
-                scanners.push(Box::new(roms::RomScanner::new(rom_folders)));
-                scanners.push(Box::new(crate::ctl_minecraft::McScanner { layout: mc_layout }));
-
-                let mut results: Vec<(GameSource, Result<MergeStats, String>)> = Vec::new();
-                for scanner in scanners {
-                    let source = scanner.source();
-                    let outcome = match scanner.scan(&ctx) {
-                        Ok(report) => {
-                            for w in &report.warnings {
-                                log::warn!("{} : {w}", source.label());
-                            }
-                            db.lock().unwrap_or_else(|e| e.into_inner()).merge_scan(source, &report).map_err(|e| e.to_string())
-                        }
-                        Err(e) => Err(e.to_string()),
-                    };
-                    match &outcome {
-                        Ok(s) => log::info!("{} : +{} / ~{} / désinstallés {}", source.label(), s.added, s.updated, s.uninstalled),
-                        Err(e) => log::info!("{} ignoré : {e}", source.label()),
-                    }
-                    results.push((source, outcome));
-                }
-                let games = db.lock().unwrap_or_else(|e| e.into_inner()).load_games();
-                let elapsed = started.elapsed();
-                post(move |c| c.on_scan_finished(games, results, elapsed));
-            })
-            .expect("création du thread d'analyse");
-    }
-
-    fn set_scan_status(&self, msg: &str) {
-        let scan = self.tasks.borrow().find_kind("scan");
-        if let Some(id) = scan {
-            self.tasks.borrow_mut().update(id, None, Some(msg));
-        }
-        self.publish_tasks();
-        if let Some(app) = self.app() {
-            app.global::<AppUi>().set_scan_status(msg.into());
-        }
-    }
-
-    /// Remplace la bibliothèque en mémoire par celle de la base.
-    pub(crate) fn reload_games(&self, games: Vec<Game>) {
-        {
-            let lib = self.lib.borrow();
-            for g in &games {
-                if lib.get(g.id).is_some_and(|old| old.artwork != g.artwork) {
-                    self.images.invalidate(g.id);
-                    self.gl3d_forget(g.id);
-                }
-            }
-        }
-        self.lib.borrow_mut().set_games(games);
-    }
-
-    fn on_scan_finished(
-        self: &Rc<Self>,
-        games: halcyon_storage::Result<Vec<Game>>,
-        results: Vec<(GameSource, Result<MergeStats, String>)>,
-        elapsed: std::time::Duration,
-    ) {
-        self.scanning.set(false);
-        let games = match games {
-            Ok(g) => g,
-            Err(e) => {
-                log::error!("relecture de la bibliothèque impossible : {e}");
-                self.task_finish_kind("scan", false, tr!("Erreur de base de données : {e}", e = e));
-                self.toast(tr!("Erreur de base de données : {e}", e = e), true);
-                if let Some(app) = self.app() {
-                    app.global::<AppUi>().set_scanning(false);
-                }
-                return;
-            }
-        };
-        self.reload_games(games);
-        self.detect_sources();
-        self.sync_steam_collections();
-        self.reload_collections();
-        self.refresh_all();
-        self.refresh_emulators_ui();
-        if self.bp.borrow().active {
-            self.rebuild_bp_rows();
-        }
-
-        let new_updates: Vec<(GameId, String)> =
-            results.iter().filter_map(|(_, r)| r.as_ref().ok()).flat_map(|s| s.new_updates.iter().cloned()).collect();
-        self.notify_new_updates(&new_updates);
-        self.refresh_updates();
-        self.refresh_smart_ui();
-        let added: usize = results.iter().filter_map(|(_, r)| r.as_ref().ok()).map(|s| s.added).sum();
-        let total = self.lib.borrow().games.iter().filter(|g| !g.hidden).count();
-        let status = trn!(total, "Terminée en {secs} s · {n} jeu", "Terminée en {secs} s · {n} jeux", secs = halcyon_i18n::decimal(elapsed.as_secs_f64(), 1));
-        // Nouveaux jeux installés (pas au tout premier inventaire).
-        if added > 0 && total > added {
-            self.sound(halcyon_audio::Cue::Install);
-        }
-        let scan = self.tasks.borrow().find_kind("scan");
-        if let Some(id) = scan {
-            let detail = if added > 0 { trn!(added, "{status} · {n} nouveau", "{status} · {n} nouveaux", status = status) } else { status.clone() };
-            self.tasks.borrow_mut().finish(id, true, detail, crate::tasks::Action::OpenPage("library"), now_unix());
-        }
-        self.publish_tasks();
-        if let Some(app) = self.app() {
-            let ui = app.global::<AppUi>();
-            ui.set_scanning(false);
-            ui.set_scan_status(status.into());
-        }
-        let local_errors: Vec<&String> = results
-            .iter()
-            .filter(|(s, r)| r.is_err() && !matches!(s, GameSource::Steam | GameSource::Epic))
-            .filter_map(|(_, r)| r.as_ref().err())
-            .collect();
-        if let Some(e) = local_errors.first() {
-            self.toast(tr!("Analyse incomplète : {e}", e = e), true);
-        } else if added > 0 {
-            self.toast(trn!(added, "{n} nouveau jeu ajouté", "{n} nouveaux jeux ajoutés"), false);
-        }
-        self.ensure_update_polling();
-        self.start_online_jobs();
-        if self.settings.borrow().sync_achievements_on_startup {
-            self.start_ach_sync(None, false);
-        }
-    }
-
-    // ------------------------------------------------------------------ visuels et métadonnées en ligne
-
-    pub(crate) fn start_online_jobs(&self) {
-        // Mode Performance : téléchargements reportés à la fin de la partie.
-        if !self.net_allowed() || self.performance_active() {
-            return;
-        }
-        // Temps de jeu de Fortnite (statistiques du compte, au plus toutes les 10 min).
-        self.fortnite_sync(false);
-        let s = self.settings.borrow().clone();
-        if !(s.online_artwork || s.online_metadata) || self.downloading.swap(true, Ordering::SeqCst) {
-            return;
-        }
-        let mut failures = load_failures(&self.paths);
-        let now = now_unix();
-        failures.retain(|_, t| now - *t < RETRY_SECS);
-        let mut art_jobs: Vec<(GameId, ArtworkKind, Vec<String>, PathBuf, String)> = Vec::new();
-        let mut meta_jobs: Vec<(GameId, u64, String)> = Vec::new();
-        // Sans clé : boutique Steam (jeux standalone et ajoutés à la main) et libretro-thumbnails
-        // (jeux émulés). SteamGridDB, avec une clé, ne complète que ce qui manque encore.
-        #[allow(clippy::type_complexity)]
-        let mut store_jobs: Vec<(GameId, String, [bool; 3], PathBuf, String)> = Vec::new();
-        #[allow(clippy::type_complexity)]
-        let mut libretro_jobs: Vec<(GameId, String, Vec<String>, [bool; 2], PathBuf, String)> = Vec::new();
-        // SteamGridDB : jeux standalone et ajoutés à la main sans visuel ni adresse connue.
-        let sgdb_key = s.steamgriddb_api_key.trim().to_string();
-        #[allow(clippy::type_complexity)]
-        let mut sgdb_jobs: Vec<(GameId, String, [bool; 3], PathBuf, String)> = Vec::new();
-        {
-            let lib = self.lib.borrow();
-            let dir = self.paths.artwork_dir();
-            let mut games: Vec<&Game> = lib.games.iter().filter(|g| !g.hidden).collect();
-            games.sort_by(|a, b| b.installed.cmp(&a.installed).then_with(|| a.sort_key.cmp(&b.sort_key)));
-            for g in games {
-                let stem = format!("{}-{}", g.source.as_str(), sanitize(&g.source_key));
-                if s.online_artwork {
-                    let a = &g.artwork;
-                    for (kind, local, url, suffix) in [
-                        (ArtworkKind::Cover, &a.cover, &a.cover_url, "cover"),
-                        (ArtworkKind::Banner, &a.banner, &a.banner_url, "banner"),
-                        (ArtworkKind::Logo, &a.logo, &a.logo_url, "logo"),
-                    ] {
-                        let missing = local.as_ref().is_none_or(|p| !p.is_file());
-                        if let (true, Some(url)) = (missing, url) {
-                            let key = format!("{stem}-{suffix}");
-                            if !failures.contains_key(&key) {
-                                art_jobs.push((g.id, kind, url_candidates(url), dir.join(&key), key));
-                            }
-                        }
-                    }
-                }
-                // Visuel à chercher : absent du disque, sans adresse connue ou adresse en échec.
-                let need = |local: &Option<PathBuf>, url: &Option<String>, suffix: &str| {
-                    local.as_ref().is_none_or(|p| !p.is_file()) && (url.is_none() || failures.contains_key(&format!("{stem}-{suffix}")))
-                };
-                // Jeux sans visuels fournis par leur plateforme : autonomes, ajoutés à la main et
-                // autres launchers (Ubisoft, EA, Xbox…), cherchés par leur nom.
-                let by_name = matches!(g.source, GameSource::Standalone | GameSource::Manual) || GameSource::LAUNCHERS.contains(&g.source);
-                if s.online_artwork && by_name && store_jobs.len() < STORE_PER_RUN {
-                    let a = &g.artwork;
-                    let want = [need(&a.cover, &a.cover_url, "cover"), need(&a.banner, &a.banner_url, "banner"), need(&a.logo, &a.logo_url, "logo")];
-                    let key = format!("steamstore-{stem}");
-                    if want.iter().any(|w| *w) && !failures.contains_key(&key) {
-                        store_jobs.push((g.id, g.name.clone(), want, dir.join(&stem), key));
-                    }
-                }
-                if s.online_artwork && g.source == GameSource::Emulated && libretro_jobs.len() < LIBRETRO_PER_RUN {
-                    let system = g.platform.as_deref().and_then(|p| self.registry.borrow().platform(p).and_then(|d| d.libretro.clone()));
-                    let a = &g.artwork;
-                    let want = [need(&a.cover, &a.cover_url, "cover"), need(&a.banner, &a.banner_url, "banner")];
-                    let key = format!("libretro-{stem}");
-                    if let (Some(system), true, false) = (system, want.iter().any(|w| *w), failures.contains_key(&key)) {
-                        let titles = halcyon_integrations::libretro::titles(g.executable.as_deref(), &g.name);
-                        libretro_jobs.push((g.id, system, titles, want, dir.join(&stem), key));
-                    }
-                }
-                if s.online_artwork
-                    && !sgdb_key.is_empty()
-                    && (by_name || g.source == GameSource::Minecraft)
-                    && sgdb_jobs.len() < SGDB_PER_RUN
-                {
-                    let a = &g.artwork;
-                    let want = [need(&a.cover, &a.cover_url, "cover"), need(&a.banner, &a.banner_url, "banner"), need(&a.logo, &a.logo_url, "logo")];
-                    let key = format!("sgdb-{stem}");
-                    if want.iter().any(|w| *w) && !failures.contains_key(&key) {
-                        sgdb_jobs.push((g.id, g.name.clone(), want, dir.join(&stem), key));
-                    }
-                }
-                if s.online_metadata
-                    && g.source == GameSource::Steam
-                    && g.description.is_none()
-                    && meta_jobs.len() < METADATA_PER_RUN
-                {
-                    let key = format!("meta-{}", g.source_key);
-                    if let (false, Ok(appid)) = (failures.contains_key(&key), g.source_key.parse::<u64>()) {
-                        meta_jobs.push((g.id, appid, key));
-                    }
-                }
-            }
-        }
-        if art_jobs.is_empty() && meta_jobs.is_empty() && sgdb_jobs.is_empty() && store_jobs.is_empty() && libretro_jobs.is_empty() {
-            self.downloading.store(false, Ordering::SeqCst);
-            return;
-        }
-        log::info!(
-            "en ligne : {} visuels, {} jeux dans la boutique Steam, {} sur libretro-thumbnails, {} sur SteamGridDB, {} fiches à récupérer",
-            art_jobs.len(),
-            store_jobs.len(),
-            libretro_jobs.len(),
-            sgdb_jobs.len(),
-            meta_jobs.len()
-        );
-        let task = self.task_start("online", tr!("Visuels et fiches en ligne"));
-        self.task_update(
-            task,
-            None,
-            Some(&tr!(
-                "Visuels à récupérer : {sgdb_jobs} · fiches : {plugin_jobs}",
-                sgdb_jobs = art_jobs.len() + store_jobs.len() + libretro_jobs.len() + sgdb_jobs.len(),
-                plugin_jobs = meta_jobs.len()
-            )),
-        );
-        let db = self.db.clone();
-        let flag = self.downloading.clone();
-        let paths = self.paths.clone();
-        std::thread::Builder::new()
-            .name("halcyon-online".into())
-            .spawn(move || {
-                let dl = Downloader::new();
-                let mut network_errors = 0;
-                let mut ok = 0;
-                for (id, kind, urls, stem, fail_key) in art_jobs {
-                    match dl.fetch_first(&urls, &stem) {
-                        Ok(path) => {
-                            network_errors = 0;
-                            ok += 1;
-                            if let Err(e) = db.lock().unwrap_or_else(|e| e.into_inner()).set_artwork(id, kind, Some(&path), false) {
-                                log::error!("{e}");
-                                continue;
-                            }
-                            post(move |c| c.on_artwork_downloaded(id, kind, path));
-                        }
-                        Err(FetchError::Network(e)) => {
-                            network_errors += 1;
-                            if network_errors >= 3 {
-                                log::warn!("réseau indisponible : téléchargements interrompus ({e})");
-                                break;
-                            }
-                        }
-                        Err(FetchError::Unavailable(_)) => {
-                            failures.insert(fail_key, now_unix());
-                        }
-                    }
-                }
-                // Visuels obtenus sans clé, par jeu (cover, bannière, logo) : SteamGridDB ne
-                // cherche ensuite que ce qui manque encore.
-                let mut got: HashMap<GameId, [bool; 3]> = HashMap::new();
-                // Télécharge la première adresse qui répond et l'enregistre comme visuel du jeu.
-                let save = |id: GameId, kind: ArtworkKind, urls: &[String], dest: &Path| -> Result<bool, FetchError> {
-                    match dl.fetch_first(urls, dest) {
-                        Ok(path) => {
-                            if db.lock().unwrap_or_else(|e| e.into_inner()).set_artwork(id, kind, Some(&path), false).is_ok() {
-                                post(move |c| c.on_artwork_downloaded(id, kind, path));
-                            }
-                            Ok(true)
-                        }
-                        Err(FetchError::Unavailable(_)) => Ok(false),
-                        Err(e) => Err(e),
-                    }
-                };
-                let named = |stem: &Path, suffix: &str| stem.with_file_name(format!("{}-{suffix}", stem.file_name().and_then(|n| n.to_str()).unwrap_or("jeu")));
-                if network_errors < 3 {
-                    'store: for (id, name, want, stem, key) in store_jobs {
-                        std::thread::sleep(std::time::Duration::from_millis(1600));
-                        match steam_web::store_search(&dl, &name) {
-                            Ok(Some(appid)) => {
-                                let urls = steam::cdn_artwork(appid);
-                                let mut found = [false; 3];
-                                for (i, (kind, suffix)) in [(ArtworkKind::Cover, "cover"), (ArtworkKind::Banner, "banner"), (ArtworkKind::Logo, "logo")].into_iter().enumerate() {
-                                    if !want[i] {
-                                        continue;
-                                    }
-                                    match save(id, kind, &url_candidates(&urls[i]), &named(&stem, suffix)) {
-                                        Ok(true) => {
-                                            found[i] = true;
-                                            ok += 1;
-                                        }
-                                        Ok(false) => {}
-                                        Err(e) => {
-                                            log::warn!("boutique Steam interrompue : {e}");
-                                            network_errors = 3;
-                                            break 'store;
-                                        }
-                                    }
-                                }
-                                log::info!("boutique Steam : « {name} » → {appid}");
-                                got.insert(id, found);
-                                // Visuel absent de la boutique (souvent le logo) : nouvel essai
-                                // après le délai habituel, pas à chaque démarrage.
-                                if want.iter().zip(&found).any(|(w, f)| *w && !f) {
-                                    failures.insert(key, now_unix());
-                                }
-                            }
-                            Ok(None) | Err(FetchError::Unavailable(_)) => {
-                                failures.insert(key, now_unix());
-                            }
-                            Err(FetchError::Network(e)) => {
-                                log::warn!("boutique Steam interrompue : {e}");
-                                network_errors = 3;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if network_errors < 3 {
-                    'libretro: for (id, system, titles, want, stem, key) in libretro_jobs {
-                        use halcyon_integrations::libretro::{candidates, Thumb};
-                        // Dépôts GitHub publics : rythme modéré.
-                        std::thread::sleep(std::time::Duration::from_millis(200));
-                        let mut missing = false;
-                        for (i, (kind, thumb, suffix)) in [(ArtworkKind::Cover, Thumb::Boxart, "cover"), (ArtworkKind::Banner, Thumb::Snap, "banner")].into_iter().enumerate() {
-                            if !want[i] {
-                                continue;
-                            }
-                            match save(id, kind, &candidates(&system, thumb, &titles), &named(&stem, suffix)) {
-                                Ok(true) => ok += 1,
-                                Ok(false) => missing = true,
-                                Err(e) => {
-                                    log::warn!("libretro-thumbnails interrompu : {e}");
-                                    network_errors = 3;
-                                    break 'libretro;
-                                }
-                            }
-                        }
-                        if missing {
-                            failures.insert(key, now_unix());
-                        }
-                    }
-                }
-                if network_errors < 3 {
-                    for (id, name, mut want, stem, key) in sgdb_jobs {
-                        if let Some(done) = got.get(&id) {
-                            for (w, d) in want.iter_mut().zip(done) {
-                                *w &= !d;
-                            }
-                            if !want.iter().any(|w| *w) {
-                                continue;
-                            }
-                        }
-                        std::thread::sleep(std::time::Duration::from_millis(250));
-                        match halcyon_integrations::steamgriddb::find_art(&dl, &sgdb_key, &name, want) {
-                            Ok(Some(art)) => {
-                                let mut got = 0;
-                                for (kind, url, suffix) in [
-                                    (ArtworkKind::Cover, &art.cover, "cover"),
-                                    (ArtworkKind::Banner, &art.banner, "banner"),
-                                    (ArtworkKind::Logo, &art.logo, "logo"),
-                                ] {
-                                    let Some(url) = url else { continue };
-                                    let dest = stem.with_file_name(format!("{}-{suffix}", stem.file_name().and_then(|n| n.to_str()).unwrap_or("jeu")));
-                                    match dl.fetch_first(&url_candidates(url), &dest) {
-                                        Ok(path) => {
-                                            got += 1;
-                                            ok += 1;
-                                            if db.lock().unwrap_or_else(|e| e.into_inner()).set_artwork(id, kind, Some(&path), false).is_ok() {
-                                                post(move |c| c.on_artwork_downloaded(id, kind, path));
-                                            }
-                                        }
-                                        Err(e) => log::warn!("SteamGridDB, « {name} » : {e}"),
-                                    }
-                                }
-                                log::info!("SteamGridDB : « {name} » (jeu {}) : {got} visuel(s)", art.game_id);
-                                if got == 0 {
-                                    failures.insert(key, now_unix());
-                                }
-                            }
-                            Ok(None) => {
-                                log::info!("SteamGridDB : « {name} » introuvable");
-                                failures.insert(key, now_unix());
-                            }
-                            Err(FetchError::Unavailable(e)) if *e == tr!("accès refusé (clé d'API invalide ou profil privé)") => {
-                                log::warn!("SteamGridDB : clé d'API refusée ({e})");
-                                post(|c| c.toast(tr!("SteamGridDB a refusé la clé d'API : vérifiez-la dans Paramètres › Comptes"), true));
-                                break;
-                            }
-                            Err(FetchError::Unavailable(e)) => {
-                                log::warn!("SteamGridDB, « {name} » : {e}");
-                                failures.insert(key, now_unix());
-                            }
-                            Err(FetchError::Network(e)) => {
-                                log::warn!("SteamGridDB interrompu : {e}");
-                                network_errors = 3;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if network_errors < 3 {
-                    for (id, appid, key) in meta_jobs {
-                        // La boutique Steam limite à ~200 requêtes / 5 min.
-                        std::thread::sleep(std::time::Duration::from_millis(1600));
-                        match steam_web::store_metadata(&dl, appid) {
-                            Ok(Some(meta)) => {
-                                let _ = db.lock().unwrap_or_else(|e| e.into_inner()).apply_online_metadata(id, &meta);
-                                post(move |c| c.on_metadata_updated(id));
-                            }
-                            Ok(None) | Err(FetchError::Unavailable(_)) => {
-                                failures.insert(key, now_unix());
-                            }
-                            Err(FetchError::Network(e)) => {
-                                log::warn!("métadonnées interrompues : {e}");
-                                break;
-                            }
-                        }
-                    }
-                }
-                save_failures(&paths, &failures);
-                log::info!("{ok} visuels téléchargés");
-                flag.store(false, Ordering::SeqCst);
-                let interrupted = network_errors >= 3;
-                post(move |c| {
-                    let detail = if interrupted {
-                        trn!(ok, "{n} visuel récupéré · réseau indisponible, reprise plus tard", "{n} visuels récupérés · réseau indisponible, reprise plus tard")
-                    } else {
-                        trn!(ok, "{n} visuel récupéré", "{n} visuels récupérés")
-                    };
-                    c.task_finish(task, !interrupted, detail, crate::tasks::Action::None);
-                });
-            })
-            .ok();
-    }
-
-    fn on_artwork_downloaded(&self, id: GameId, kind: ArtworkKind, path: PathBuf) {
-        if let Some(g) = self.lib.borrow_mut().get_mut(id) {
-            match kind {
-                ArtworkKind::Cover => g.artwork.cover = Some(path),
-                ArtworkKind::Banner => g.artwork.banner = Some(path),
-                ArtworkKind::Logo => g.artwork.logo = Some(path),
-            }
-        }
-        self.images.invalidate(id);
-        self.gl3d_forget(id);
-        self.game_changed(id);
-    }
-
-    fn on_metadata_updated(&self, id: GameId) {
-        let game = self.db().get_game(id);
-        if let Ok(g) = game {
-            self.lib.borrow_mut().upsert(g);
-            if self.detail_id.get() == Some(id) {
-                self.refresh_detail();
-            }
-            self.refresh_filters();
-        }
-    }
-
-    // ------------------------------------------------------------------ paramètres
-
-    /// Sauvegardes et mods de la fiche ouverte (analyse plus coûteuse : pas à chaque rafraîchissement).
-    pub(crate) fn refresh_game_tools(&self) {
-        let Some(id) = self.detail_id.get() else { return };
-        let g = self.lib.borrow().get(id).cloned();
-        if let Some(g) = g {
-            self.refresh_saves_tab(&g);
-            if g.source != GameSource::Emulated {
-                self.refresh_mods_tab(&g);
-            }
-        }
-    }
-
-    pub(crate) fn save_settings(&self) {
-        if self.no_save.get() {
-            return;
-        }
-        if let Err(e) = self.settings.borrow().save(&self.paths.settings_path()) {
-            log::error!("enregistrement des paramètres impossible : {e}");
-            self.toast(tr!("Paramètres non enregistrés : {e}", e = e), true);
-        }
-    }
-
-    pub(crate) fn refresh_settings_ui(&self) {
-        let Some(app) = self.app() else { return };
-        let s = self.settings.borrow();
-        let found = self.found.borrow();
-        let lib = self.lib.borrow();
-        let info = |source: GameSource, name: &str, enabled: bool, over: &Option<PathBuf>| {
-            let (ok, path) = found.get(&source).cloned().unwrap_or_default();
-            SourceInfo {
-                key: source.as_str().into(),
-                name: name.into(),
-                enabled,
-                found: ok,
-                detected: path.into(),
-                path_override: over.as_ref().map(|p| p.display().to_string()).unwrap_or_default().into(),
-                count: lib.games.iter().filter(|g| g.source == source && g.installed).count() as i32,
-            }
-        };
-        let sui = app.global::<SettingsUi>();
-        sui.set_steam(info(GameSource::Steam, "Steam", s.steam_enabled, &s.steam_path));
-        sui.set_epic(info(GameSource::Epic, &tr!("Epic Games (launcher Epic, Heroic ou Legendary)"), s.epic_enabled, &s.epic_manifests_path));
-        sui.set_gog(info(GameSource::Gog, &tr!("GOG (Heroic ou GOG Galaxy)"), s.gog_enabled, &s.gog_heroic_path));
-        let launchers: Vec<SourceInfo> = GameSource::LAUNCHERS
-            .into_iter()
-            .filter(|l| halcyon_integrations::launchers::LauncherScanner::supported(*l))
-            .map(|l| info(l, &l.label(), !s.disabled_launchers.iter().any(|d| d == l.as_str()), &None))
-            .collect();
-        sui.set_launchers(ModelRc::new(VecModel::from(launchers)));
-        let folders: Vec<SharedString> = s.scan_folders.iter().map(|p| p.display().to_string().into()).collect();
-        sui.set_folders(ModelRc::new(VecModel::from(folders)));
-        sui.set_online_artwork(s.online_artwork);
-        sui.set_console_3d(s.console_3d);
-        drop(s);
-        self.lb_publish();
-        let s = self.settings.borrow();
-        sui.set_scan_on_startup(s.scan_on_startup);
-        sui.set_minimize_on_launch(s.minimize_on_launch);
-        sui.set_launch_screen(s.launch_screen);
-        sui.set_break_reminder(s.break_reminder_hours.min(3) as i32);
-        sui.set_free_games(s.free_games_notifications);
-        sui.set_disk_alerts(s.disk_alerts);
-        sui.set_discord_presence(s.discord_presence);
-        sui.set_discord_client_id(s.discord_client_id.as_str().into());
-        sui.set_animated_banner(s.animated_banner);
-        sui.set_is_linux(cfg!(target_os = "linux"));
-        sui.set_windows_runner(s.windows_runner.as_str().into());
-        sui.set_steam_key(s.steam_api_key.as_str().into());
-        sui.set_steam_id(s.steam_id.as_str().into());
-        sui.set_steam_id_detected(self.local_steam_id().map(|i| i.to_string()).unwrap_or_default().into());
-        sui.set_steam_local(self.steam_local().is_some());
-        sui.set_ra_user(s.ra_user.as_str().into());
-        sui.set_ra_key(s.ra_api_key.as_str().into());
-        sui.set_online_metadata(s.online_metadata);
-        sui.set_notifications(s.achievement_notifications);
-        sui.set_polling(s.achievement_polling);
-        sui.set_sync_on_startup(s.sync_achievements_on_startup);
-        sui.set_check_updates(s.check_updates);
-        sui.set_update_repo(s.update_repo.as_str().into());
-        sui.set_start_big_picture(s.start_in_big_picture);
-        sui.set_update_notifications(s.update_notifications);
-        sui.set_nexus_key(s.nexus_api_key.as_str().into());
-        sui.set_steamgriddb_key(s.steamgriddb_api_key.as_str().into());
-        sui.set_offline_forced(s.offline_forced);
-        sui.set_backups_dir(self.paths.data_dir.join("backups").to_string_lossy().into_owned().into());
-        let thumbs = images::dir_size(&self.paths.thumbs_dir())
-            + images::dir_size(&self.paths.artwork_dir())
-            + images::dir_size(&self.paths.cache_dir.join("remote"));
-        sui.set_cache_size(
-            tr!("{thumbs} sur le disque · {u64} en mémoire", thumbs = util::format_size(thumbs), u64 = util::format_size(self.images.memory_usage() as u64))
-                .into(),
-        );
-        sui.set_data_dir(self.paths.data_dir.display().to_string().into());
-        sui.set_log_dir(self.paths.logs_dir.display().to_string().into());
-        sui.set_version(env!("CARGO_PKG_VERSION").into());
-    }
-
-    fn set_source_enabled(&self, key: &str, enabled: bool) {
-        {
-            let mut s = self.settings.borrow_mut();
-            match key {
-                "steam" => s.steam_enabled = enabled,
-                "epic" => s.epic_enabled = enabled,
-                "gog" => s.gog_enabled = enabled,
-                k if GameSource::LAUNCHERS.iter().any(|l| l.as_str() == k) => {
-                    s.disabled_launchers.retain(|d| d != k);
-                    if !enabled {
-                        s.disabled_launchers.push(k.to_string());
-                    }
-                }
-                _ => return,
-            }
-        }
-        self.save_settings();
-        self.refresh_settings_ui();
-    }
-
-    fn set_source_path(&self, key: &str, path: &str) {
-        let path = Some(PathBuf::from(path.trim())).filter(|p| !p.as_os_str().is_empty());
-        if let Some(p) = &path {
-            if !p.is_dir() {
-                self.toast(tr!("Dossier introuvable : {p}", p = p.display()), true);
-                return;
-            }
-        }
-        {
-            let mut s = self.settings.borrow_mut();
-            match key {
-                "steam" => s.steam_path = path,
-                "epic" => s.epic_manifests_path = path,
-                "gog" => s.gog_heroic_path = path,
-                _ => return,
-            }
-        }
-        self.save_settings();
-        self.detect_sources();
-        self.refresh_settings_ui();
-        let ok = self.found.borrow().get(&if key == "steam" { GameSource::Steam } else { GameSource::Epic }).is_some_and(|f| f.0);
-        self.toast(
-            if ok { tr!("Source trouvée — lancez une analyse pour importer les jeux") } else { tr!("Source toujours introuvable à cet emplacement") },
-            !ok,
-        );
-    }
-
-    fn add_folder(&self, path: &str) {
-        let path = PathBuf::from(path.trim().trim_matches('"'));
-        if path.as_os_str().is_empty() {
-            return;
-        }
-        if !path.is_dir() {
-            self.toast(tr!("Dossier introuvable : {path}", path = path.display()), true);
-            return;
-        }
-        let key = util::path_key(&path);
-        {
-            let mut s = self.settings.borrow_mut();
-            if s.scan_folders.iter().any(|p| util::path_key(p) == key) {
-                drop(s);
-                self.toast(tr!("Ce dossier est déjà surveillé"), true);
-                return;
-            }
-            s.scan_folders.push(path);
-        }
-        self.save_settings();
-        self.refresh_settings_ui();
-        self.start_scan();
-    }
-
-    fn remove_folder(&self, index: usize) {
-        {
-            let mut s = self.settings.borrow_mut();
-            if index >= s.scan_folders.len() {
-                return;
-            }
-            s.scan_folders.remove(index);
-        }
-        self.save_settings();
-        self.refresh_settings_ui();
-        self.start_scan();
-    }
-
-    fn set_option(&self, name: &str, value: bool) {
-        {
-            let mut s = self.settings.borrow_mut();
-            match name {
-                "online_artwork" => s.online_artwork = value,
-                "scan_on_startup" => s.scan_on_startup = value,
-                "minimize_on_launch" => s.minimize_on_launch = value,
-                "online_metadata" => s.online_metadata = value,
-                "achievement_notifications" => s.achievement_notifications = value,
-                "achievement_polling" => s.achievement_polling = value,
-                "sync_achievements_on_startup" => s.sync_achievements_on_startup = value,
-                "check_updates" => s.check_updates = value,
-                "start_in_big_picture" => s.start_in_big_picture = value,
-                "offline_forced" => s.offline_forced = value,
-                "launch_screen" => s.launch_screen = value,
-                "free_games_notifications" => s.free_games_notifications = value,
-                "disk_alerts" => s.disk_alerts = value,
-                "discord_presence" => s.discord_presence = value,
-                "animated_banner" => s.animated_banner = value,
-                "console_3d" => s.console_3d = value,
-                _ => return,
-            }
-        }
-        self.save_settings();
-        self.refresh_settings_ui();
-        if (name == "online_artwork" || name == "online_metadata") && value {
-            self.start_online_jobs();
-        }
-        if name == "console_3d" {
-            self.gl3d_redraw();
-        }
-        if name == "free_games_notifications" && value {
-            self.check_free_games();
-        }
-        if name == "disk_alerts" && value {
-            self.check_disks();
-        }
-        if name == "discord_presence" {
-            self.update_presence();
-        }
-        if name == "animated_banner" {
-            self.refresh_detail_media();
-        }
-        if name == "offline_forced" {
-            let online = self.online.get();
-            if let Some(app) = self.app() {
-                app.global::<AppUi>().set_online(online && !value);
-            }
-            if !value && online {
-                self.start_online_jobs();
-            }
-        }
-    }
-
-    fn set_text(&self, key: &str, value: &str) {
-        let v = value.trim().to_string();
-        {
-            let mut s = self.settings.borrow_mut();
-            match key {
-                "steam_api_key" => s.steam_api_key = v.clone(),
-                "steam_id" => {
-                    if !v.is_empty() && v.parse::<u64>().is_err() {
-                        drop(s);
-                        self.toast(tr!("Le SteamID64 est un nombre (17 chiffres)"), true);
-                        return;
-                    }
-                    s.steam_id = v.clone();
-                }
-                "ra_user" => s.ra_user = v.clone(),
-                "ra_api_key" => s.ra_api_key = v.clone(),
-                "windows_runner" => s.windows_runner = if v.is_empty() { "wine".into() } else { v.clone() },
-                "update_repo" => s.update_repo = v.clone(),
-                "nexus_api_key" => s.nexus_api_key = v.clone(),
-                "steamgriddb_api_key" => s.steamgriddb_api_key = v.clone(),
-                "discord_client_id" => {
-                    if !v.chars().all(|c| c.is_ascii_digit()) {
-                        drop(s);
-                        self.toast(tr!("L'identifiant d'application Discord est un nombre"), true);
-                        return;
-                    }
-                    s.discord_client_id = v.clone();
-                }
-                _ => return,
-            }
-        }
-        self.save_settings();
-        if key == "steamgriddb_api_key" {
-            self.start_online_jobs();
-        }
-        self.refresh_settings_ui();
-        self.refresh_ach_page();
-        self.toast(tr!("Enregistré"), false);
-    }
-
-    fn clear_cache(&self) {
-        let mut removed = 0u64;
-        for dir in [self.paths.thumbs_dir(), self.paths.cache_dir.join("remote")] {
-            if let Ok(entries) = std::fs::read_dir(&dir) {
-                for e in entries.flatten() {
-                    let len = e.metadata().map(|m| m.len()).unwrap_or(0);
-                    if std::fs::remove_file(e.path()).is_ok() {
-                        removed += len;
-                    }
-                }
-            }
-        }
-        self.refresh_settings_ui();
-        self.toast(tr!("{removed} libérés", removed = util::format_size(removed)), false);
-    }
-
-    pub(crate) fn save_window_state(&self) {
-        if let Some(app) = self.app() {
-            let w = app.window();
-            if !self.bp.borrow().active {
-                let scale = w.scale_factor();
-                let size = w.size().to_logical(scale);
-                let mut s = self.settings.borrow_mut();
-                s.window_maximized = w.is_maximized();
-                if !s.window_maximized && size.width > 0.0 {
-                    s.window_width = size.width as u32;
-                    s.window_height = size.height as u32;
-                }
-            }
-        }
-        self.save_settings();
-    }
-
-    pub(crate) fn local_steam_id(&self) -> Option<u64> {
-        let root = steam::SteamScanner::new(self.settings.borrow().steam_path.clone()).root()?;
-        steam::local_steam_id64(&root)
-    }
-}
-
-fn sanitize(s: &str) -> String {
-    let cleaned: String = s.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
-    if cleaned.len() > 80 { format!("{:016x}", util::stable_hash(s)) } else { cleaned }
-}
-
-fn failures_path(paths: &AppPaths) -> PathBuf {
-    paths.cache_dir.join("online-failures.json")
-}
-
-fn load_failures(paths: &AppPaths) -> HashMap<String, i64> {
-    std::fs::read(failures_path(paths)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
-}
-
-fn save_failures(paths: &AppPaths, failures: &HashMap<String, i64>) {
-    if let Ok(data) = serde_json::to_vec(failures) {
-        let _ = std::fs::write(failures_path(paths), data);
-    }
-}
-
-impl Controller {
-    /// Actualités officielles d'un jeu Steam (Game Hub, 1.0.0) : en ligne uniquement, une
-    /// requête par jeu et par heure au plus.
-    pub(crate) fn refresh_game_news(&self, id: GameId) {
-        let Some(app) = self.app() else { return };
-        let ui = app.global::<DetailUi>();
-        let game = self.lib.borrow().get(id).map(|g| (g.source, g.source_key.clone()));
-        let Some((GameSource::Steam, appid)) = game else {
-            ui.set_news(ModelRc::default());
-            ui.set_news_status("".into());
-            return;
-        };
-        let now = halcyon_storage::now_unix();
-        if let Some((at, items)) = self.news_cache.borrow().get(&id).cloned() {
-            if now - at < 3600 {
-                self.publish_news(id, &items, "");
-                return;
-            }
-        }
-        ui.set_news(ModelRc::default());
-        if !self.net_allowed() {
-            ui.set_news_status(tr!("Hors ligne : actualités indisponibles.").into());
-            return;
-        }
-        ui.set_news_status(tr!("Chargement des actualités…").into());
-        std::thread::Builder::new()
-            .name("news".into())
-            .spawn(move || {
-                let dl = halcyon_integrations::artwork::Downloader::new();
-                let r = halcyon_integrations::news::fetch_steam(&dl, &appid, 5);
-                post(move |c| match r {
-                    Ok(items) => {
-                        c.news_cache.borrow_mut().insert(id, (now, items.clone()));
-                        c.publish_news(id, &items, &if items.is_empty() { tr!("Aucune actualité publiée.") } else { String::new() });
-                    }
-                    Err(e) => {
-                        log::info!("actualités indisponibles : {e}");
-                        c.publish_news(id, &[], &tr!("Actualités indisponibles pour le moment."));
-                    }
-                });
-            })
-            .ok();
-    }
-
-    fn publish_news(&self, id: GameId, items: &[halcyon_integrations::news::NewsItem], status: &str) {
-        if self.detail_id.get() != Some(id) {
-            return;
-        }
-        let Some(app) = self.app() else { return };
-        let ui = app.global::<DetailUi>();
-        let rows: Vec<crate::NewsRow> = items
-            .iter()
-            .map(|n| crate::NewsRow {
-                title: n.title.as_str().into(),
-                url: n.url.as_str().into(),
-                meta: [halcyon_core::util::format_date(n.date), n.source.clone()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ").into(),
-                excerpt: n.excerpt.as_str().into(),
-            })
-            .collect();
-        ui.set_news(ModelRc::new(VecModel::from(rows)));
-        ui.set_news_status(status.into());
-    }
-}
-
-/// Noms des étiquettes de la boutique Steam dans la langue de Halcyon : copie locale,
-/// renouvelée au plus une fois par mois (liste publique, sans clé). Hors ligne : la copie.
-fn steam_tag_names(cache: &Path, online: bool) -> HashMap<u64, String> {
-    const MAX_AGE: i64 = 30 * 86_400;
-    let saved: serde_json::Value = std::fs::read_to_string(cache).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
-    let local: HashMap<u64, String> = saved
-        .get("tags")
-        .and_then(|t| t.as_object())
-        .map(|m| m.iter().filter_map(|(k, v)| Some((k.parse().ok()?, v.as_str()?.to_string()))).collect())
-        .unwrap_or_default();
-    let fresh = saved.get("fetched").and_then(|v| v.as_i64()).is_some_and(|t| now_unix() - t < MAX_AGE);
-    if !online || (fresh && !local.is_empty()) {
-        return local;
-    }
-    let url = halcyon_integrations::steam_appinfo::tag_list_url(steam_web::steam_language());
-    match Downloader::new().get_json(&url).map(|v| halcyon_integrations::steam_appinfo::parse_tag_list(&v)) {
-        Ok(tags) if !tags.is_empty() => {
-            let map: serde_json::Map<String, serde_json::Value> = tags.iter().map(|(k, v)| (k.to_string(), serde_json::Value::from(v.as_str()))).collect();
-            let _ = std::fs::write(cache, serde_json::json!({ "fetched": now_unix(), "tags": map }).to_string());
-            tags
-        }
-        Ok(_) => local,
-        Err(e) => {
-            log::warn!("étiquettes Steam non téléchargées : {e}");
-            local
-        }
-    }
 }

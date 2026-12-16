@@ -444,6 +444,76 @@ msgstr "La raccolta «{name}» verrà eliminata. I giochi restano nella libreria
 msgid "« {game} » retiré de « {name} »"
 msgstr "«{game}» rimosso da «{name}»"
 
+#: crates/halcyon-app/src/ctl_scan.rs:45
+msgid "Préparation…"
+msgstr "Preparazione…"
+
+#: crates/halcyon-app/src/ctl_scan.rs:47
+msgid "Analyse des sources"
+msgstr "Analisi delle fonti"
+
+#: crates/halcyon-app/src/ctl_scan.rs:154 crates/halcyon-app/src/ctl_scan.rs:155
+#, placeholders
+msgid "Erreur de base de données : {e}"
+msgstr "Errore del database: {e}"
+
+#: crates/halcyon-app/src/ctl_scan.rs:179
+#, placeholders
+msgid "Terminée en {secs} s · {n} jeu"
+msgid_plural "Terminée en {secs} s · {n} jeux"
+msgstr[0] "Completata in {secs} s · {n} gioco"
+msgstr[1] "Completata in {secs} s · {n} giochi"
+
+#: crates/halcyon-app/src/ctl_scan.rs:186
+#, placeholders
+msgid "{status} · {n} nouveau"
+msgid_plural "{status} · {n} nouveaux"
+msgstr[0] "{status} · {n} nuovo"
+msgstr[1] "{status} · {n} nuovi"
+
+#: crates/halcyon-app/src/ctl_scan.rs:201
+#, placeholders
+msgid "Analyse incomplète : {e}"
+msgstr "Analisi incompleta: {e}"
+
+#: crates/halcyon-app/src/ctl_scan.rs:203
+#, placeholders
+msgid "{n} nouveau jeu ajouté"
+msgid_plural "{n} nouveaux jeux ajoutés"
+msgstr[0] "{n} nuovo gioco aggiunto"
+msgstr[1] "{n} nuovi giochi aggiunti"
+
+#: crates/halcyon-app/src/ctl_scan.rs:324
+msgid "Visuels et fiches en ligne"
+msgstr "Immagini e schede online"
+
+#: crates/halcyon-app/src/ctl_scan.rs:328
+#, placeholders
+msgid "Visuels à récupérer : {sgdb_jobs} · fiches : {plugin_jobs}"
+msgstr "Immagini da recuperare: {sgdb_jobs} · schede: {plugin_jobs}"
+
+#: crates/halcyon-app/src/ctl_scan.rs:492 crates/halcyon-integrations/src/artwork.rs:31
+msgid "accès refusé (clé d'API invalide ou profil privé)"
+msgstr "accesso negato (chiave API non valida o profilo privato)"
+
+#: crates/halcyon-app/src/ctl_scan.rs:494
+msgid "SteamGridDB a refusé la clé d'API : vérifiez-la dans Paramètres › Comptes"
+msgstr "SteamGridDB ha rifiutato la chiave API: verificala in Impostazioni › Account"
+
+#: crates/halcyon-app/src/ctl_scan.rs:534
+#, placeholders
+msgid "{n} visuel récupéré · réseau indisponible, reprise plus tard"
+msgid_plural "{n} visuels récupérés · réseau indisponible, reprise plus tard"
+msgstr[0] "{n} immagine recuperata · rete non disponibile, si riprenderà più tardi"
+msgstr[1] "{n} immagini recuperate · rete non disponibile, si riprenderà più tardi"
+
+#: crates/halcyon-app/src/ctl_scan.rs:536
+#, placeholders
+msgid "{n} visuel récupéré"
+msgid_plural "{n} visuels récupérés"
+msgstr[0] "{n} immagine recuperata"
+msgstr[1] "{n} immagini recuperate"
+
 #: crates/halcyon-core/src/model.rs:93
 msgid "Standalone"
 msgstr "Autonomo"

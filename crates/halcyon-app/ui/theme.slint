@@ -1,68 +1,83 @@
-// Système de design « Berge » de Halcyon (1.0, successeur d'« Alcyon ») — voir
+// Système de design « Plongée » de Halcyon 2.0 (successeur de « Berge » 1.0) — voir
 // docs/DESIGN-SYSTEM.md.
 //
-// Le martin-pêcheur se tient immobile sur sa branche au-dessus de l'eau, puis plonge d'un
-// geste net. L'interface suit ce caractère :
-// - matière mate : ardoise neutre, aucun verre, aucun dégradé décoratif, ombres réservées
-//   aux éléments qui flottent réellement (menus, dialogues) ;
-// - deux couleurs, celles du logo, chacune avec un rôle : le bleu du plumage indique où
-//   l'on est (sélection, focus, progression), l'orange des pattes est le geste (Jouer, en
-//   jeu, ce qui est vivant) ;
-// - une voix typographique : Archivo Expanded pour les titres et les chiffres, Archivo
-//   pour le texte ; la hiérarchie vient de la taille et de la graisse, pas des boîtes ;
-// - une géométrie droite : petits rayons, alignements sur une grille de 4 px, la
-//   « perche » (trait d'accent court) marque l'élément actif.
+// Berge montrait le martin-pêcheur immobile sur sa branche. Plongée, c'est l'instant du
+// plongeon : la nuit de l'eau, l'éclat du plumage, le geste orange. Principes :
+// - profondeur : une encre bleutée en couches (colonne < page < surfaces), des surfaces
+//   aux coins généreux qui se soulèvent au survol ; la lumière vient des éléments actifs ;
+// - deux couleurs du logo, plus vives : le plumage (bleu martin-pêcheur → reflet turquoise)
+//   dit où l'on est, l'orange des pattes est le geste (Jouer, en jeu, ce qui vit) ;
+// - trois voix typographiques libres de Collletttivo (SIL OFL) : Mattone pour les titres et
+//   les grands chiffres, Ronzino pour le texte, Necto Mono pour les mesures ;
+// - un mouvement qui décélère franchement (courbes ease-out-quint / expo, voir easings.net),
+//   jamais linéaire ; un léger rebond réservé aux confirmations ;
+// - lois de l'UX appliquées : cibles d'au moins 36 px (Fitts), une action principale par
+//   écran (Hick), contraste AA pour tout texte, focus toujours visible.
 //
-// Toutes les valeurs visuelles passent par ce fichier : couleurs (modifiables depuis Rust
-// pour les thèmes et l'accent), typographie, espacements, rayons et mouvement. Les noms
-// de couleur des versions précédentes sont conservés : les thèmes importés restent valides.
+// Toutes les valeurs visuelles passent par ce fichier. Les noms des versions précédentes
+// sont conservés : les thèmes importés restent valides.
 
 export global Theme {
     // ---------------------------------------------------------------- couleurs
     // Couches : sidebar (colonne de navigation) < bg (page) < surface (groupes, menus)
     // < surface-hover < surface-active.
-    in-out property <color> bg: #14171c;
-    in-out property <color> sidebar: #0f1115;
-    in-out property <color> surface: #1b1f25;
-    in-out property <color> surface-hover: #232830;
-    in-out property <color> surface-active: #2b313a;
-    in-out property <color> border: #ffffff14;
-    in-out property <color> border-strong: #ffffff26;
+    in-out property <color> bg: #0b0d13;
+    in-out property <color> sidebar: #07090d;
+    in-out property <color> surface: #12151d;
+    in-out property <color> surface-hover: #191d28;
+    in-out property <color> surface-active: #222736;
+    in-out property <color> border: #ffffff12;
+    in-out property <color> border-strong: #ffffff24;
     /// Voile pour le texte posé sur une image.
-    out property <color> scrim: #000000a6;
+    out property <color> scrim: #04060ab3;
 
-    in-out property <color> text: #eceef1;
-    in-out property <color> text-muted: #a3abb6;
-    in-out property <color> text-dim: #7e8793;
+    in-out property <color> text: #f4f2ec;
+    in-out property <color> text-muted: #a9afbd;
+    in-out property <color> text-dim: #7d8496;
 
     /// Plumage : sélection, focus, liens, progression.
-    in-out property <color> accent: #3d9be9;
+    in-out property <color> accent: #3aa2ff;
     out property <color> accent-hover: self.accent.brighter(0.12);
     out property <color> accent-pressed: self.accent.darker(0.15);
-    in-out property <color> on-accent: #04121f;
-    out property <color> accent-soft: self.accent.with-alpha(0.14);
+    in-out property <color> on-accent: #00142a;
+    out property <color> accent-soft: self.accent.with-alpha(0.15);
+    /// Reflet turquoise du plumage : second ton des dégradés et des graphiques.
+    in-out property <color> sheen: #2ee6d6;
+    /// Halo des éléments actifs (ombre colorée).
+    out property <color> glow: self.accent.with-alpha(0.38);
     /// Anneau de focus (clavier, manette) : toujours visible, jamais seul indicateur d'état.
     out property <color> focus: self.accent;
 
     /// Pattes : le geste (Jouer), ce qui est vivant (en jeu, en cours).
-    in-out property <color> warm: #f08a24;
+    in-out property <color> warm: #ff7a1f;
     out property <color> warm-hover: self.warm.brighter(0.1);
-    out property <color> on-warm: #1f0e00;
-    in-out property <color> danger: #e5534b;
-    in-out property <color> success: #3fb27f;
+    out property <color> on-warm: #1f0900;
+    out property <color> warm-glow: self.warm.with-alpha(0.42);
+    in-out property <color> danger: #ff5a5f;
+    in-out property <color> success: #2fd08a;
     /// Fond du mode console.
-    in-out property <color> bp-bg: #0e1014;
+    in-out property <color> bp-bg: #05070b;
+
+    /// Dégradés de signature (réservés : action principale, progression, héros).
+    out property <brush> plumage: @linear-gradient(120deg, self.accent 0%, self.sheen 100%);
+    out property <brush> gesture: @linear-gradient(120deg, self.warm.brighter(0.18) 0%, self.warm 55%, self.warm.darker(0.12) 100%);
+    /// Lueur de profondeur posée en haut des pages.
+    out property <brush> depth: @linear-gradient(180deg, self.accent.with-alpha(0.07) 0%, transparent 100%);
 
     // ---------------------------------------------------------------- forme
-    out property <length> radius-sm: 3px;
-    out property <length> radius: 5px;
-    out property <length> radius-lg: 8px;
-    out property <length> radius-xl: 10px;
-    /// Jaquettes : presque droites, comme une planche imprimée.
-    out property <length> radius-cover: 3px;
+    out property <length> radius-sm: 6px;
+    out property <length> radius: 10px;
+    out property <length> radius-lg: 14px;
+    out property <length> radius-xl: 20px;
+    /// Jaquettes : coins doux, comme un boîtier.
+    out property <length> radius-cover: 10px;
+    /// Pilule (boutons, puces, champ de recherche).
+    out property <length> radius-pill: 999px;
     out property <length> focus-width: 2px;
     /// La perche : trait d'accent qui marque l'élément actif.
     out property <length> perch: 3px;
+    /// Soulèvement au survol des tuiles.
+    out property <length> lift: self.motion == 0 && self.animations ? 4px : 0px;
 
     // ---------------------------------------------------------------- espacements (grille de 4 px)
     /// Densité : 0 confortable, 1 compacte.
@@ -75,37 +90,44 @@ export global Theme {
     out property <length> s6: self.density == 1 ? 26px : 32px;
     out property <length> s7: self.density == 1 ? 36px : 48px;
     out property <length> page-padding: self.density == 1 ? 28px : 40px;
-    out property <length> nav-height: self.density == 1 ? 34px : 38px;
-    out property <length> control-height: self.density == 1 ? 32px : 36px;
+    out property <length> nav-height: self.density == 1 ? 36px : 40px;
+    out property <length> control-height: self.density == 1 ? 34px : 38px;
     /// Hauteur d'une rangée de liste ou de réglage.
-    out property <length> row-height: self.density == 1 ? 44px : 52px;
+    out property <length> row-height: self.density == 1 ? 46px : 54px;
 
     // ---------------------------------------------------------------- typographie
-    /// Police d'affichage : titres, chiffres, mode console.
-    out property <string> display: "Archivo Expanded";
-    /// Police du texte.
-    out property <string> font: "Archivo";
+    /// Police d'affichage : titres, grands chiffres, mode console (Mattone).
+    out property <string> display: "Mattone";
+    /// Police du texte (Ronzino).
+    out property <string> font: "Ronzino";
+    /// Police des mesures : FPS, températures, durées en colonnes (Necto Mono).
+    out property <string> mono: "Necto Mono";
     /// Facteur de taille du texte (accessibilité) : 0,9 à 1,3.
     in-out property <float> text-scale: 1.0;
-    out property <length> t-display: 44px * self.text-scale;
-    out property <length> t-title: 30px * self.text-scale;
-    out property <length> t-heading: 20px * self.text-scale;
+    out property <length> t-display: 42px * self.text-scale;
+    out property <length> t-title: 28px * self.text-scale;
+    out property <length> t-heading: 19px * self.text-scale;
     out property <length> t-subheading: 16px * self.text-scale;
     out property <length> t-body: 14px * self.text-scale;
     out property <length> t-small: 13px * self.text-scale;
     out property <length> t-caption: 12px * self.text-scale;
-    out property <length> t-overline: 11px * self.text-scale;
+    out property <length> t-overline: 10.5px * self.text-scale;
 
     // ---------------------------------------------------------------- mouvement
     /// 0 : complet, 1 : réduit (fondus courts, aucun déplacement), 2 : aucun.
     in-out property <int> motion: 0;
     /// Compatibilité 0.3 : vrai sauf en mode « aucun ».
     in-out property <bool> animations: true;
-    out property <duration> fast: self.motion == 2 || !self.animations ? 0ms : self.motion == 1 ? 60ms : 90ms;
-    out property <duration> normal: self.motion == 2 || !self.animations ? 0ms : self.motion == 1 ? 90ms : 160ms;
-    out property <duration> slow: self.motion == 2 || !self.animations ? 0ms : self.motion == 1 ? 120ms : 240ms;
+    out property <duration> fast: self.motion == 2 || !self.animations ? 0ms : self.motion == 1 ? 70ms : 120ms;
+    out property <duration> normal: self.motion == 2 || !self.animations ? 0ms : self.motion == 1 ? 100ms : 220ms;
+    out property <duration> slow: self.motion == 2 || !self.animations ? 0ms : self.motion == 1 ? 140ms : 380ms;
+    /// Courbes (easings.net) : sortie franche pour ce qui arrive, symétrique pour ce qui
+    /// change de place, rebond léger pour une confirmation.
+    out property <easing> ease-enter: ease-out-quint;
+    out property <easing> ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+    out property <easing> ease-pop: ease-out-back;
     /// Amplitude des déplacements animés (0 en mouvement réduit).
-    out property <length> motion-distance: self.motion == 0 && self.animations ? 6px : 0px;
+    out property <length> motion-distance: self.motion == 0 && self.animations ? 10px : 0px;
     /// Effets coûteux (ombres larges, fond animé) : coupés en mode Performance.
     in-out property <bool> effects: true;
 

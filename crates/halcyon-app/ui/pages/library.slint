@@ -28,7 +28,7 @@ component ListRow inherits Rectangle {
     height: 60px;
     background: root.game.marked ? Theme.accent.with-alpha(0.14) : root.selected ? Theme.surface-active : ta.has-hover ? Theme.surface : transparent;
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
-    if root.selected || root.game.marked: Rectangle { x: 0; width: Theme.perch; background: Theme.accent; }
+    if root.selected || root.game.marked: Rectangle { x: 0; width: Theme.perch; border-radius: 1.5px; background: Theme.plumage; }
 
     ta := TouchArea {
         mouse-cursor: pointer;
@@ -152,7 +152,7 @@ component Strip inherits Rectangle {
     in property <bool> show-text: true;
     in property <float> anchor: 0.5;
     property <float> pos: LibraryUi.selected;
-    animate pos { duration: Theme.normal; easing: ease-out; }
+    animate pos { duration: Theme.normal; easing: Theme.ease-enter; }
     height: root.show-text ? root.tile * 1.5 * 1.08 + 60px : root.tile * 1.5 * 1.08 + 12px;
     clip: true;
 
@@ -165,7 +165,7 @@ component Strip inherits Rectangle {
         game: item.card;
         selected: self.is-sel;
         show-text: root.show-text;
-        animate cover-width, y { duration: Theme.fast; easing: ease-out; }
+        animate cover-width, y { duration: Theme.fast; easing: Theme.ease-enter; }
         open(id) => {
             if (self.is-sel) {
                 Actions.open-game(id);
@@ -244,7 +244,7 @@ component FocusInfo inherits VerticalLayout {
 /// Illustration plein cadre du jeu sélectionné : bannière, sinon ambiance tirée de la jaquette.
 component Backdrop inherits Rectangle {
     clip: true;
-    background: LibraryUi.focus-game.color-a.mix(#101215, 0.35);
+    background: LibraryUi.focus-game.color-a.mix(#0b0d13, 0.35);
     if LibraryUi.focus-game.has-banner: Image {
         x: 0; y: 0;
         width: root.width;
@@ -305,9 +305,9 @@ component IndexItem inherits Rectangle {
     accessible-label: root.text;
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
-    background: ta.has-hover ? Theme.surface : transparent;
+    background: root.active ? Theme.accent.with-alpha(0.1) : ta.has-hover ? Theme.surface : transparent;
     border-radius: Theme.radius-sm;
-    if root.active: Rectangle { x: 0; y: 7px; width: Theme.perch; height: parent.height - 14px; background: Theme.accent; }
+    if root.active: Rectangle { x: 0; y: 7px; width: Theme.perch; height: parent.height - 14px; border-radius: 1.5px; background: Theme.plumage; }
     label := Text {
         x: 12px;
         width: parent.width - 16px;
@@ -345,10 +345,10 @@ component IndexCheck inherits Rectangle {
     Rectangle {
         x: 12px;
         y: (parent.height - self.height) / 2;
-        width: 14px;
-        height: 14px;
-        border-radius: 2px;
-        background: root.checked ? Theme.accent : transparent;
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+        background: root.checked ? Theme.plumage : transparent;
         border-width: root.checked ? 0px : 1px;
         border-color: Theme.text-dim;
         if root.checked: Icon { source: Icons.check; size: 12px; tint: Theme.on-accent; }
@@ -714,7 +714,7 @@ export component LibraryPage inherits Rectangle {
                     height: 44px;
                     background: Theme.surface;
                     border-radius: Theme.radius;
-                    Rectangle { x: 0; width: Theme.perch; background: Theme.accent; }
+                    Rectangle { x: 0; width: Theme.perch; border-radius: 1.5px; background: Theme.plumage; }
                     HorizontalLayout {
                         padding-left: 16px;
                         padding-right: 8px;

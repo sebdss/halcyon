@@ -1,0 +1,384 @@
+// Fiche d'un jeu : onglet Paramètres (lancement, émulation, métadonnées, profils) (découpé de pages/game.slint en 2.0).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Art } from "../../theme.slint";
+import { AchievementRow, ProfileRow, ModRow } from "../../types.slint";
+import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../../state.slint";
+import { SessionsUi } from "../../sessions_state.slint";
+import { FortniteUi } from "../../fortnite_state.slint";
+import {
+    GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
+} from "../../components.slint";
+import { Field, Head, HeadRule, PathField } from "common.slint";
+
+export component LaunchSettings inherits VerticalLayout {
+    in-out property <string> name: DetailUi.game.title;
+    in-out property <string> exe: DetailUi.game.executable;
+    in-out property <string> args: DetailUi.game.arguments;
+    in-out property <string> wd: DetailUi.game.working-dir;
+    spacing: 18px;
+
+    Field {
+        label: @tr("Nom affiché");
+        TextField { text <=> root.name; }
+    }
+    Field {
+        label: @tr("Exécutable");
+        hint: DetailUi.game.platform-client
+            ? @tr("Laisser vide pour lancer via le client de la plateforme (recommandé : succès, cloud et DRM restent gérés par la plateforme).")
+            : "";
+        PathField { value <=> root.exe; placeholder: DetailUi.game.platform-client ? @tr("Lancement via la plateforme") : @tr("Chemin de l'exécutable"); }
+    }
+    Field {
+        label: @tr("Arguments de lancement");
+        hint: DetailUi.game.platform-client && root.exe == ""
+            ? @tr("Non transmis lors d'un lancement via la plateforme : définissez-les dans Steam / Epic, ou indiquez un exécutable ci-dessus.")
+            : @tr("Séparés par des espaces ; utilisez des guillemets pour les valeurs contenant des espaces.");
+        TextField { text <=> root.args; mono: true; placeholder: @tr("ex. -windowed -nosplash"); }
+    }
+    Field {
+        label: @tr("Répertoire de travail");
+        hint: @tr("Par défaut : le dossier de l'exécutable.");
+        PathField { value <=> root.wd; folder: true; placeholder: @tr("Dossier de l'exécutable"); }
+    }
+    HorizontalLayout {
+        alignment: start;
+        PrimaryButton {
+            text: @tr("Enregistrer le lancement");
+            icon: Icons.check;
+            has-icon: true;
+            clicked => { DetailUi.save-launch(DetailUi.game.id, root.name, root.exe, root.args, root.wd); }
+        }
+    }
+}
+
+export component EmulationSettings inherits VerticalLayout {
+    in-out property <string> name: DetailUi.game.title;
+    in-out property <string> ra: DetailUi.game.ra-id;
+    spacing: 18px;
+    Field {
+        label: @tr("Nom affiché");
+        HorizontalLayout {
+            spacing: 8px;
+            TextField { text <=> root.name; }
+            SecondaryButton {
+                text: @tr("Renommer");
+                h: 36px;
+                clicked => { DetailUi.save-launch(DetailUi.game.id, root.name, "", "", ""); }
+            }
+        }
+    }
+    Field {
+        label: @tr("Émulateur");
+        hint: @tr("« Par défaut » utilise l'émulateur choisi pour la plateforme dans la page Émulateurs.");
+        HorizontalLayout {
+            alignment: start;
+            Dropdown {
+                prefix: "";
+                options: DetailUi.emulator-options;
+                selected <=> DetailUi.emulator-index;
+                changed(i) => { DetailUi.set-emulator(DetailUi.game.id, i); }
+            }
+        }
+    }
+    Field {
+        label: @tr("Identifiant RetroAchievements");
+        hint: @tr("Trouvé automatiquement par empreinte pour les consoles à cartouche. Pour les jeux sur disque, saisissez l'ID visible dans l'adresse de la page du jeu sur retroachievements.org.");
+        HorizontalLayout {
+            spacing: 8px;
+            TextField { text <=> root.ra; placeholder: @tr("ex. 1446"); }
+            SecondaryButton {
+                text: @tr("Associer");
+                h: 36px;
+                clicked => { DetailUi.set-ra-id(DetailUi.game.id, root.ra); }
+            }
+        }
+    }
+}
+
+export component MetadataSettings inherits VerticalLayout {
+    in-out property <string> description: DetailUi.game.description;
+    in-out property <string> developer: DetailUi.game.developer;
+    in-out property <string> publisher: DetailUi.game.publisher;
+    in-out property <string> release: DetailUi.game.release;
+    in-out property <string> genres: DetailUi.game.genres;
+    in-out property <string> tags: DetailUi.game.tags;
+    in-out property <string> cover;
+    in-out property <string> banner;
+    spacing: 18px;
+
+    Head { text: @tr("Métadonnées"); }
+    Field {
+        label: @tr("Description");
+        TextArea { text <=> root.description; height: 110px; }
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        Field { label: @tr("Développeur"); TextField { text <=> root.developer; } }
+        Field { label: @tr("Éditeur"); TextField { text <=> root.publisher; } }
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        Field { label: @tr("Date de sortie"); TextField { text <=> root.release; placeholder: @tr("ex. 2023-02-10"); } }
+        Field { label: @tr("Genres (séparés par des virgules)"); TextField { text <=> root.genres; placeholder: @tr("Action, RPG"); } }
+    }
+    Field {
+        label: @tr("Étiquettes (séparées par des virgules)");
+        hint: @tr("Utilisées par la recherche (tag:…) et les collections intelligentes, ex. multijoueur, coop, solo.");
+        TextField { text <=> root.tags; placeholder: @tr("multijoueur, coop"); }
+    }
+    HorizontalLayout {
+        alignment: start;
+        PrimaryButton {
+            text: @tr("Enregistrer les métadonnées");
+            icon: Icons.check;
+            has-icon: true;
+            clicked => { DetailUi.save-metadata(DetailUi.game.id, root.description, root.developer, root.publisher, root.release, root.genres, root.tags); }
+        }
+    }
+
+    Head { text: @tr("Visuels personnalisés"); }
+    Field {
+        label: @tr("Jaquette (portrait 2:3)");
+        hint: @tr("L'image est copiée dans les données de Halcyon et remplace la jaquette de la plateforme.");
+        HorizontalLayout {
+            spacing: 8px;
+            PathField { value <=> root.cover; image: true; placeholder: @tr("Fichier image (.jpg, .png, .webp)"); }
+            SecondaryButton { text: @tr("Appliquer"); h: 36px; clicked => { DetailUi.set-artwork(DetailUi.game.id, "cover", root.cover); } }
+        }
+    }
+    Field {
+        label: @tr("Bannière (paysage)");
+        HorizontalLayout {
+            spacing: 8px;
+            PathField { value <=> root.banner; image: true; placeholder: @tr("Fichier image (.jpg, .png, .webp)"); }
+            SecondaryButton { text: @tr("Appliquer"); h: 36px; clicked => { DetailUi.set-artwork(DetailUi.game.id, "banner", root.banner); } }
+        }
+    }
+    if DetailUi.game.can-remove: HorizontalLayout {
+        alignment: start;
+        SecondaryButton {
+            text: @tr("Retirer de la bibliothèque");
+            icon: Icons.trash;
+            has-icon: true;
+            danger: true;
+            clicked => { DetailUi.remove(DetailUi.game.id); }
+        }
+    }
+}
+
+export component ProfileEditor inherits Panel {
+    in property <ProfileRow> p;
+    in-out property <string> name: root.p.name;
+    in-out property <string> args: root.p.args;
+    in-out property <bool> replace-args: root.p.replace-args;
+    in-out property <string> resolution: root.p.resolution;
+    in-out property <int> display: root.p.display;
+    in-out property <string> fps: root.p.fps;
+    in-out property <int> gpu: root.p.gpu;
+    in-out property <bool> allow-gpu: root.p.allow-gpu-registry;
+    in-out property <int> priority: root.p.priority;
+    in-out property <string> wd: root.p.working-dir;
+    in-out property <string> env: root.p.env;
+    in-out property <string> pre: root.p.pre;
+    in-out property <string> post: root.p.post;
+    in-out property <bool> is-default: root.p.is-default;
+    in-out property <int> mod-profile: root.p.mod-profile;
+    in-out property <int> pad-profile: root.p.pad-profile;
+    in-out property <string> comp-path;
+    in-out property <string> comp-args;
+    in-out property <bool> comp-close: true;
+
+    VerticalLayout {
+        padding: 22px;
+        spacing: 16px;
+        Text { text: root.p.id == 0 ? @tr("Nouveau profil") : @tr("Modifier « {} »", root.p.name); color: Theme.text; font-size: Theme.t-subheading; font-weight: 700; }
+        Notice { text: @tr("Moteur détecté : {}. Les réglages sans équivalent pour ce jeu ou ce mode de lancement sont signalés à l'enregistrement, jamais simulés.", DetailUi.engine); }
+        HorizontalLayout {
+            spacing: 12px;
+            Field { label: @tr("Nom du profil"); TextField { text <=> root.name; placeholder: @tr("ex. Performance, Fenêtré, Streaming"); } }
+            VerticalLayout {
+                spacing: 6px;
+                Text { text: @tr("Profil par défaut"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
+                Toggle { checked <=> root.is-default; }
+            }
+        }
+        Field {
+            label: @tr("Arguments");
+            hint: @tr("Ajoutés à ceux du jeu, sauf si l'option ci-dessous est activée.");
+            TextField { text <=> root.args; mono: true; placeholder: @tr("ex. -dx11 -novid"); }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Toggle { checked <=> root.replace-args; }
+            Text { text: @tr("Remplacer les arguments du jeu"); color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            Field { label: @tr("Résolution"); TextField { text <=> root.resolution; mono: true; placeholder: "1920x1080"; } }
+            Field { label: @tr("Limite d'images/s"); TextField { text <=> root.fps; mono: true; placeholder: @tr("ex. 60"); } }
+        }
+        HorizontalLayout {
+            spacing: 18px;
+            alignment: start;
+            Field {
+                label: @tr("Affichage");
+                Dropdown { prefix: ""; align-left: true; popup-width: 240px; options: [@tr("Réglage du jeu"), @tr("Fenêtré"), @tr("Plein écran"), @tr("Fenêtré sans bordure")]; selected <=> root.display; }
+            }
+            Field {
+                label: @tr("Carte graphique");
+                Dropdown { prefix: ""; align-left: true; popup-width: 280px; options: [@tr("Choix du système"), @tr("Haute performance (GPU dédié)"), @tr("Économie d'énergie (GPU intégré)")]; selected <=> root.gpu; }
+            }
+            Field {
+                label: @tr("Priorité du processus");
+                Dropdown { prefix: ""; align-left: true; popup-width: 240px; options: [@tr("Basse"), @tr("Inférieure à la normale"), @tr("Normale"), @tr("Supérieure à la normale"), @tr("Haute")]; selected <=> root.priority; }
+            }
+        }
+        if DetailUi.is-windows && root.gpu != 0: HorizontalLayout {
+            spacing: 10px;
+            Toggle { checked <=> root.allow-gpu; }
+            Text {
+                text: @tr("Autoriser Halcyon à modifier temporairement la préférence graphique Windows de cet exécutable (rétablie après la session).");
+                color: Theme.text-muted;
+                font-size: Theme.t-caption;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+        }
+        Field {
+            label: @tr("Répertoire de travail");
+            PathField { value <=> root.wd; folder: true; placeholder: @tr("Celui du jeu"); }
+        }
+        if DetailUi.mod-launch-labels.length > 1: Field {
+            label: @tr("Mods au lancement");
+            hint: @tr("Le profil de mods choisi est appliqué avant le lancement s'il n'est pas déjà en place.");
+            HorizontalLayout {
+                alignment: start;
+                Dropdown { prefix: ""; align-left: true; popup-width: 260px; options: DetailUi.mod-launch-labels; selected <=> root.mod-profile; }
+            }
+        }
+        if DetailUi.game.is-emulated && DetailUi.pad-profile-labels.length > 1: Field {
+            label: @tr("Profil de manette");
+            hint: @tr("Les options de manette de ce profil pour l'émulateur sont ajoutées à la ligne de commande (page Manettes).");
+            HorizontalLayout {
+                alignment: start;
+                Dropdown { prefix: ""; align-left: true; popup-width: 260px; options: DetailUi.pad-profile-labels; selected <=> root.pad-profile; }
+            }
+        }
+        Field {
+            label: @tr("Variables d'environnement");
+            hint: @tr("Une par ligne : NOM=valeur.");
+            TextArea { text <=> root.env; height: 70px; }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            Field { label: @tr("Commande avant le lancement"); hint: @tr("Attendue (60 s max)."); TextField { text <=> root.pre; mono: true; } }
+            Field { label: @tr("Commande après la session"); hint: @tr("Exécutée à la fin de la session."); TextField { text <=> root.post; mono: true; } }
+        }
+        Field {
+            label: @tr("Programmes lancés avec le jeu");
+            hint: @tr("Démarrés avant le jeu ; « fermer après » les arrête à la fin de la session (uniquement ceux démarrés par Halcyon).");
+            for c[i] in DetailUi.edit-companions: HorizontalLayout {
+                height: 34px;
+                spacing: 8px;
+                Text { text: c.path; color: Theme.text; font-size: Theme.t-caption; font-family: "monospace"; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: c.args; color: Theme.text-dim; font-size: Theme.t-caption; vertical-alignment: center; overflow: elide; }
+                if c.close-after: Badge { y: 8px; text: @tr("fermé après"); }
+                IconButton { size: 30px; icon-size: 15px; icon: Icons.trash; active-tint: Theme.danger; clicked => { DetailUi.remove-companion(i); } }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                PathField { value <=> root.comp-path; placeholder: @tr("Programme"); }
+                TextField { width: 160px; text <=> root.comp-args; placeholder: @tr("Arguments"); mono: true; }
+                Chip { y: 3px; text: @tr("Fermer après"); checked: root.comp-close; toggled => { root.comp-close = !root.comp-close; } }
+                SecondaryButton {
+                    text: @tr("Ajouter");
+                    h: 36px;
+                    enabled: root.comp-path != "";
+                    clicked => { DetailUi.add-companion(root.comp-path, root.comp-args, root.comp-close); root.comp-path = ""; root.comp-args = ""; }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: end;
+            SecondaryButton { text: @tr("Annuler"); clicked => { DetailUi.editing-open = false; } }
+            PrimaryButton {
+                text: @tr("Enregistrer le profil");
+                icon: Icons.check;
+                has-icon: true;
+                enabled: root.name != "";
+                clicked => {
+                    DetailUi.save-profile(DetailUi.game.id, {
+                        id: root.p.id, name: root.name, is-default: root.is-default, args: root.args,
+                        replace-args: root.replace-args, resolution: root.resolution, display: root.display, fps: root.fps,
+                        gpu: root.gpu, allow-gpu-registry: root.allow-gpu, priority: root.priority, working-dir: root.wd,
+                        env: root.env, pre: root.pre, post: root.post, mod-profile: root.mod-profile,
+                        pad-profile: root.pad-profile
+                    });
+                }
+            }
+        }
+    }
+}
+
+export component ProfilesTab inherits VerticalLayout {
+    spacing: 14px;
+    HeadRule { }
+    HorizontalLayout {
+        SectionTitle { text: @tr("Profils de lancement"); horizontal-stretch: 1; }
+        if !DetailUi.editing-open: SecondaryButton {
+            text: @tr("Nouveau profil");
+            icon: Icons.plus;
+            has-icon: true;
+            clicked => { DetailUi.new-profile(DetailUi.game.id); }
+        }
+    }
+    Text {
+        text: @tr("Plusieurs façons de lancer ce jeu (arguments, résolution, GPU, scripts…). Choisissez le profil à côté du bouton Jouer. Les fichiers du jeu ne sont jamais modifiés.");
+        color: Theme.text-dim;
+        font-size: Theme.t-small;
+        wrap: word-wrap;
+    }
+    if DetailUi.profile-notes.length > 0: Notice {
+        warning: true;
+        text: @tr("Remarques sur ce profil pour ce jeu (réglages limités par le mode de lancement) :");
+    }
+    for n in DetailUi.profile-notes: Text { text: "• " + n; color: Theme.text-muted; font-size: Theme.t-caption; wrap: word-wrap; }
+    if DetailUi.editing-open: ProfileEditor { p: DetailUi.editing; }
+    if !DetailUi.editing-open && DetailUi.profiles.length == 0: Text {
+        text: @tr("Aucun profil : le jeu se lance avec ses paramètres habituels.");
+        color: Theme.text-muted;
+        font-size: Theme.t-small;
+    }
+    if !DetailUi.editing-open: VerticalLayout {
+        spacing: 8px;
+        for p in DetailUi.profiles: Rectangle {
+            height: 60px;
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 8px;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 3px;
+                    horizontal-stretch: 1;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Text { text: p.name; color: Theme.text; font-size: Theme.t-body; font-weight: 650; }
+                        if p.is-default: Badge { text: @tr("Par défaut"); tint: Theme.accent; }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Text { text: p.summary; color: Theme.text-dim; font-size: Theme.t-caption; overflow: elide; }
+                }
+                IconButton { y: (parent.height - self.height) / 2; icon: Icons.play; tooltip: @tr("Lancer avec ce profil"); clicked => { DetailUi.play-with(DetailUi.game.id, p.id); } }
+                IconButton { y: (parent.height - self.height) / 2; icon: Icons.edit; tooltip: @tr("Modifier"); clicked => { DetailUi.edit-profile(p.id); } }
+                IconButton { y: (parent.height - self.height) / 2; icon: Icons.trash; active-tint: Theme.danger; tooltip: @tr("Supprimer"); clicked => { DetailUi.delete-profile(p.id); } }
+            }
+        }
+    }
+}

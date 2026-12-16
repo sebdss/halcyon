@@ -4,9 +4,10 @@
 // d'après la configuration enregistrée ; seuls les widgets affichés reçoivent des données.
 // Codes des widgets : voir `halcyon_storage::settings::widget`.
 //
-// Composition « Berge » : pas de cartes. Les étagères de jaquettes reposent sur la page ;
-// les widgets de données sont des colonnes ouvertes par un filet et un titre, comme les
-// rubriques d'un carnet. En mode édition seulement, chaque widget montre son cadre.
+// Composition « Plongée » (2.0) : le jeu à reprendre occupe toute la largeur, comme une
+// affiche de cinéma qui se fond dans la page ; les étagères de jaquettes reposent sur la
+// page ; les widgets de données s'ouvrent par une perche de plumage et un titre. En mode
+// édition seulement, chaque widget montre son cadre.
 
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
@@ -47,18 +48,15 @@ component Fact inherits VerticalLayout {
 
 /// Planche du jeu à reprendre : bannière, sinon jaquette recadrée, sinon planche générée.
 component HeroArt inherits Rectangle {
+    /// Logo du jeu à droite (planche en fond de bandeau : le texte occupe la gauche).
+    in property <bool> logo-right: false;
     clip: true;
-    border-radius: Theme.radius-cover;
-    background: HomeUi.hero.color-a.mix(#101215, 0.55);
+    border-radius: Theme.radius-xl;
+    background: @linear-gradient(140deg, HomeUi.hero.color-a.mix(#0b0d13, 0.45) 0%, HomeUi.hero.color-b.mix(#0b0d13, 0.75) 100%);
     if HomeUi.hero.has-banner: Image { width: parent.width; height: parent.height; source: HomeUi.hero.banner; image-fit: cover; }
     if !HomeUi.hero.has-banner && HomeUi.hero.has-cover: Image { width: parent.width; height: parent.height; source: HomeUi.hero.cover; image-fit: cover; }
-    if !HomeUi.hero.has-banner && !HomeUi.hero.has-cover: Rectangle {
-        y: 0;
-        height: 4px;
-        background: HomeUi.hero.color-b;
-    }
     if !HomeUi.hero.has-banner && !HomeUi.hero.has-cover: Text {
-        x: 28px;
+        x: root.logo-right ? parent.width - self.width - 28px : 28px;
         y: 18px;
         text: HomeUi.hero.initials;
         color: #ffffff24;
@@ -68,16 +66,25 @@ component HeroArt inherits Rectangle {
     }
     // Logo officiel du jeu, posé en bas à gauche de la planche.
     if HomeUi.hero.has-logo: Image {
-        x: 24px;
-        y: parent.height - self.height - 22px;
-        width: min(parent.width * 0.42, 320px);
-        height: parent.height * 0.32;
+        x: root.logo-right ? parent.width - self.width - 32px : 24px;
+        y: parent.height - self.height - 28px;
+        width: min(parent.width * (root.logo-right ? 0.3 : 0.42), 320px);
+        height: parent.height * 0.3;
         source: HomeUi.hero.logo;
         image-fit: contain;
-        horizontal-alignment: left;
+        horizontal-alignment: root.logo-right ? right : left;
         vertical-alignment: bottom;
     }
-    Rectangle { border-radius: Theme.radius-cover; border-width: 1px; border-color: #ffffff12; }
+    // Fondu vers la page : le bandeau n'a pas de bord, il s'enfonce dans l'encre.
+    if root.logo-right: Rectangle {
+        background: @linear-gradient(90deg, Theme.bg 0%, Theme.bg.with-alpha(0.94) 24%, Theme.bg.with-alpha(0.55) 48%, Theme.bg.with-alpha(0.0) 78%);
+    }
+    if root.logo-right: Rectangle {
+        y: parent.height * 0.4;
+        height: parent.height * 0.6;
+        background: @linear-gradient(180deg, Theme.bg.with-alpha(0.0) 0%, Theme.bg.with-alpha(0.85) 100%);
+    }
+    Rectangle { border-radius: Theme.radius-xl; border-width: 1px; border-color: #ffffff14; }
 }
 
 /// « Reprendre » : le dernier jeu installé lancé. En tête de page : texte à gauche, planche
@@ -85,29 +92,54 @@ component HeroArt inherits Rectangle {
 component Hero inherits Rectangle {
     in property <bool> card: false;
     property <bool> stacked: root.card || root.width < 860px;
-    height: root.stacked ? root.width * 0.42 + text-col.preferred-height + 20px : 360px;
+    height: root.stacked ? root.width * 0.42 + text-col.preferred-height + 20px : 420px;
 
+    // Halo de la couleur du jeu derrière le bandeau.
+    if !root.stacked && Theme.effects: Rectangle {
+        x: root.width * 0.3;
+        y: 20px;
+        width: root.width * 0.6;
+        height: root.height - 40px;
+        border-radius: Theme.radius-xl;
+        background: Theme.bg;
+        drop-shadow-color: HomeUi.hero.color-a.with-alpha(0.35);
+        drop-shadow-blur: 80px;
+    }
     art := HeroArt {
-        x: root.stacked ? 0px : root.width * 0.42;
+        x: 0px;
         y: 0px;
-        width: root.stacked ? root.width : root.width * 0.58;
+        logo-right: !root.stacked;
+        width: root.width;
         height: root.stacked ? root.width * 0.42 : root.height;
     }
     text-col := VerticalLayout {
-        x: 0px;
+        x: root.stacked ? 0px : 40px;
         y: root.stacked ? art.height + 20px : 0px;
-        width: root.stacked ? root.width : root.width * 0.42 - 40px;
+        width: root.stacked ? root.width : min(560px, root.width * 0.5);
         height: root.stacked ? self.preferred-height : root.height;
+        padding-bottom: root.stacked ? 0px : 40px;
         spacing: 14px;
         alignment: root.stacked ? LayoutAlignment.start : LayoutAlignment.end;
 
-        Text { text: HomeUi.hero-kicker; color: Theme.accent; font-size: Theme.t-small; font-weight: 600; }
+        // Surtitre en pilule : « Reprendre », « Nouveauté »…
+        HorizontalLayout {
+            alignment: start;
+            Rectangle {
+                height: 26px;
+                width: kick.preferred-width + 22px;
+                border-radius: 13px;
+                background: Theme.accent.with-alpha(0.16);
+                border-width: 1px;
+                border-color: Theme.accent.with-alpha(0.35);
+                kick := Text { text: HomeUi.hero-kicker; color: Theme.accent.brighter(0.2); font-family: Theme.display; font-size: Theme.t-overline; letter-spacing: 0.8px; }
+            }
+        }
         Text {
             text: HomeUi.hero.title;
             color: Theme.text;
             font-family: Theme.display;
-            font-size: root.card ? Theme.t-heading + 4px : Theme.t-title + 6px;
-            font-weight: 800;
+            font-size: root.card ? Theme.t-heading + 4px : Theme.t-display;
+            letter-spacing: -0.6px;
             wrap: word-wrap;
         }
         HorizontalLayout {
@@ -130,7 +162,7 @@ component Hero inherits Rectangle {
             }
             SecondaryButton {
                 text: @tr("Voir la fiche");
-                h: root.card ? Theme.control-height : 48px;
+                h: root.card ? Theme.control-height : 52px;
                 clicked => { Actions.open-game(HomeUi.hero.id); }
             }
         }
@@ -144,13 +176,13 @@ component Welcome inherits Rectangle {
         width: min(660px, root.width - 2 * Theme.page-padding);
         alignment: center;
         spacing: 16px;
-        Image { source: Icons.logo; width: 56px; height: 56px; horizontal-alignment: left; }
+        Image { source: Icons.logo; width: 64px; height: 64px; horizontal-alignment: left; }
         Text {
             text: @tr("Bienvenue dans Halcyon");
             color: Theme.text;
             font-family: Theme.display;
-            font-size: Theme.t-title;
-            font-weight: 800;
+            font-size: Theme.t-display;
+            wrap: word-wrap;
         }
         Text {
             text: @tr("Toute votre ludothèque au même endroit. Halcyon détecte les jeux installés via Steam et Epic Games, et les jeux rangés dans vos propres dossiers.");
@@ -214,11 +246,16 @@ component WidgetFrame inherits Rectangle {
     in property <string> action;
     in property <bool> bare;
     callback action-clicked;
-    border-radius: Theme.radius;
+    border-radius: Theme.radius-lg;
     border-width: HomeUi.editing ? 1px : 0px;
     border-color: Theme.accent.with-alpha(0.5);
     background: HomeUi.editing ? Theme.accent.with-alpha(0.04) : transparent;
-    if !root.bare && !HomeUi.editing: Rectangle { y: 0; height: 1px; background: Theme.border-strong; }
+    if !root.bare && !HomeUi.editing: Rectangle {
+        y: 0;
+        height: 3px;
+        Rectangle { y: 1px; height: 1px; background: Theme.border; }
+        Rectangle { x: 0; width: 28px; border-radius: 1.5px; background: Theme.plumage; }
+    }
 
     VerticalLayout {
         padding-left: HomeUi.editing ? Theme.s4 : 0px;

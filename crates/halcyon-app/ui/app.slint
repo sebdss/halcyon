@@ -1,12 +1,10 @@
 // Fenêtre principale de Halcyon.
 
-import "fonts/Archivo-Regular.ttf";
-import "fonts/Archivo-Medium.ttf";
-import "fonts/Archivo-SemiBold.ttf";
-import "fonts/Archivo-Bold.ttf";
-import "fonts/ArchivoExpanded-SemiBold.ttf";
-import "fonts/ArchivoExpanded-Bold.ttf";
-import "fonts/ArchivoExpanded-ExtraBold.ttf";
+import "fonts/Ronzino-Regular.otf";
+import "fonts/Ronzino-Medium.otf";
+import "fonts/Ronzino-Bold.otf";
+import "fonts/NectoMono-Regular.otf";
+import "fonts/Mattone-Regular.ttf";
 
 import { Theme, Icons, Layout } from "theme.slint";
 import { Sound } from "sound.slint";
@@ -296,27 +294,35 @@ component ConfirmDialog inherits Rectangle {
 }
 
 component Toast inherits Rectangle {
-    height: 44px;
+    height: 48px;
     width: min(row.preferred-width, 720px);
-    border-radius: Theme.radius;
-    background: Theme.text;
-    drop-shadow-blur: Theme.effects ? 20px : 0px;
-    drop-shadow-color: #00000080;
-    clip: true;
-    // Perche : la confirmation porte la couleur de son état.
-    Rectangle { x: 0; width: 4px; background: AppUi.toast-error ? Theme.danger : Theme.accent; }
+    border-radius: 24px;
+    background: Theme.surface-hover;
+    border-width: 1px;
+    border-color: Theme.border-strong;
+    drop-shadow-blur: Theme.effects ? 30px : 0px;
+    drop-shadow-offset-y: 10px;
+    drop-shadow-color: #04060aa0;
     row := HorizontalLayout {
-        padding-left: 18px;
-        padding-right: 20px;
-        spacing: 10px;
-        Icon {
-            source: AppUi.toast-error ? Icons.alert : Icons.check;
-            size: 18px;
-            tint: AppUi.toast-error ? Theme.danger.darker(0.2) : Theme.accent.darker(0.25);
+        padding-left: 8px;
+        padding-right: 22px;
+        spacing: 12px;
+        // Pastille d'état : la confirmation porte la couleur de son état.
+        Rectangle {
+            width: 32px;
+            height: 32px;
+            y: 8px;
+            border-radius: 16px;
+            background: AppUi.toast-error ? Theme.danger : Theme.plumage;
+            Icon {
+                source: AppUi.toast-error ? Icons.alert : Icons.check;
+                size: 16px;
+                tint: AppUi.toast-error ? #ffffff : Theme.on-accent;
+            }
         }
         Text {
             text: AppUi.toast;
-            color: Theme.bg;
+            color: Theme.text;
             font-size: Theme.t-small;
             font-weight: 600;
             vertical-alignment: center;
@@ -332,7 +338,7 @@ component Toast inherits Rectangle {
 
 /// Lancement rapide (Ctrl+K) : recherche approximative dans les jeux et les pages.
 component QuickLaunch inherits Rectangle {
-    background: #000000a0;
+    background: #03050ab8;
     TouchArea { clicked => { QuickUi.open = false; } }
     init => { field.focus(); }
     panel := Rectangle {
@@ -340,7 +346,7 @@ component QuickLaunch inherits Rectangle {
         y: 80px;
         width: min(680px, parent.width - 80px);
         height: col.preferred-height;
-        border-radius: Theme.radius-lg;
+        border-radius: Theme.radius-xl;
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.border-strong;
@@ -383,7 +389,7 @@ component QuickLaunch inherits Rectangle {
                     height: 50px;
                     border-radius: Theme.radius-sm;
                     background: QuickUi.selected == i ? Theme.surface-active : rta.has-hover ? Theme.surface-hover : transparent;
-                    if QuickUi.selected == i: Rectangle { x: 0; width: Theme.perch; y: 10px; height: parent.height - 20px; background: Theme.accent; }
+                    if QuickUi.selected == i: Rectangle { x: 0; width: Theme.perch; y: 10px; height: parent.height - 20px; border-radius: 1.5px; background: Theme.plumage; }
                     rta := TouchArea {
                         mouse-cursor: pointer;
                         clicked => { QuickUi.activate(i, false); }
@@ -451,7 +457,7 @@ export component AppWindow inherits Window {
     preferred-width: 1440px;
     preferred-height: 900px;
     background: Theme.bg;
-    default-font-family: "Archivo";
+    default-font-family: "Ronzino";
     default-font-size: Theme.t-body;
     forward-focus: keys;
 
@@ -656,8 +662,8 @@ export component AppWindow inherits Window {
                             pages.opacity: 0;
                             page-slide.y: Theme.motion-distance;
                             out {
-                                animate pages.opacity { duration: Theme.normal; easing: ease-out; }
-                                animate page-slide.y { duration: Theme.normal; easing: ease-out; }
+                                animate pages.opacity { duration: Theme.normal; easing: Theme.ease-enter; }
+                                animate page-slide.y { duration: Theme.normal; easing: Theme.ease-enter; }
                             }
                         }
                     ]
@@ -708,7 +714,7 @@ export component AppWindow inherits Window {
                     y: 56px;
                     height: parent.height - 56px;
                     visible: self.x < parent.width;
-                    animate x { duration: Theme.normal; easing: ease-out; }
+                    animate x { duration: Theme.normal; easing: Theme.ease-enter; }
                 }
             }
         }
@@ -737,7 +743,7 @@ export component AppWindow inherits Window {
         drop-shadow-blur: 24px;
         drop-shadow-color: #00000090;
         Rectangle { x: 0; width: 4px; background: Theme.warm; }
-        animate y { duration: Theme.animations ? 320ms : 0ms; easing: ease-out; }
+        animate y { duration: Theme.animations ? 320ms : 0ms; easing: Theme.ease-enter; }
         HorizontalLayout {
             padding: 14px;
             spacing: 14px;
@@ -786,7 +792,7 @@ export component AppWindow inherits Window {
         x: (parent.width - self.width) / 2 + root.sidebar-width / 2;
         y: AppUi.toast-visible ? parent.height - self.height - 28px : parent.height + 20px;
         opacity: AppUi.toast-visible ? 1 : 0;
-        animate y, opacity { duration: Theme.animations ? 260ms : 0ms; easing: ease-out; }
+        animate y, opacity { duration: Theme.animations ? 260ms : 0ms; easing: Theme.ease-enter; }
     }
 }
 
@@ -823,7 +829,7 @@ export component MiniWindow inherits Window {
     width: 340px;
     height: 520px;
     background: Theme.bg;
-    default-font-family: "Archivo";
+    default-font-family: "Ronzino";
     in property <bool> on-top: true;
     in-out property <string> query;
     in property <[MiniRow]> favorites;
@@ -882,7 +888,7 @@ export component CompanionWindow inherits Window {
     width: 300px;
     height: 340px;
     background: Theme.bg;
-    default-font-family: "Archivo";
+    default-font-family: "Ronzino";
     in property <string> game;
     in property <string> elapsed;
     in property <string> achievements;

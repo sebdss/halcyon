@@ -13,98 +13,786 @@ msgstr ""
 "X-Halcyon-Decimal-Separator: ,\n"
 "X-Halcyon-Domain: navigation\n"
 
-#: crates/halcyon-app/ui/app.slint:198
+#: crates/halcyon-app/ui/app.slint:196
 msgid "Exécutable (.exe), script (.bat) ou raccourci (.lnk, .url)."
 msgstr "Exécutable (.exe), script (.bat) ou raccourci (.lnk, .url)."
 
-#: crates/halcyon-app/ui/app.slint:204
+#: crates/halcyon-app/ui/app.slint:202
 msgid "Exécutable *"
 msgstr "Exécutable *"
 
-#: crates/halcyon-app/ui/app.slint:207
+#: crates/halcyon-app/ui/app.slint:205
 msgid "C:\\Jeux\\MonJeu\\MonJeu.exe"
 msgstr "C:\\Jeux\\MonJeu\\MonJeu.exe"
 
-#: crates/halcyon-app/ui/app.slint:221
+#: crates/halcyon-app/ui/app.slint:219
 msgid "Déduit du nom de l'exécutable si vide"
 msgstr "Déduit du nom de l'exécutable si vide"
 
-#: crates/halcyon-app/ui/app.slint:226
+#: crates/halcyon-app/ui/app.slint:223 crates/halcyon-app/ui/pages/game/settings_tab.slint:208 crates/halcyon-app/ui/pages/game/settings_tab.slint:295
+msgid "Arguments"
+msgstr "Arguments"
+
+#: crates/halcyon-app/ui/app.slint:224
 msgid "Optionnel"
 msgstr "Optionnel"
 
-#: crates/halcyon-app/ui/app.slint:233
+#: crates/halcyon-app/ui/app.slint:228 crates/halcyon-app/ui/pages/game/settings_tab.slint:41 crates/halcyon-app/ui/pages/game/settings_tab.slint:252
+msgid "Répertoire de travail"
+msgstr "Répertoire de travail"
+
+#: crates/halcyon-app/ui/app.slint:231
 msgid "Dossier de l'exécutable par défaut"
 msgstr "Dossier de l'exécutable par défaut"
 
-#: crates/halcyon-app/ui/app.slint:377
+#: crates/halcyon-app/ui/app.slint:383
 msgid "Jouer à…, aller à une page, un réglage, une collection ou une commande"
 msgstr "Jouer à…, aller à une page, un réglage, une collection ou une commande"
 
-#: crates/halcyon-app/ui/app.slint:423
+#: crates/halcyon-app/ui/app.slint:429
 msgid "Entrée : jouer · Ctrl+Entrée : fiche"
 msgstr "Entrée : jouer · Ctrl+Entrée : fiche"
 
-#: crates/halcyon-app/ui/app.slint:423
+#: crates/halcyon-app/ui/app.slint:429
 msgid "Entrée : ouvrir"
 msgstr "Entrée : ouvrir"
 
-#: crates/halcyon-app/ui/app.slint:431
+#: crates/halcyon-app/ui/app.slint:437
 msgid "Aucun résultat"
 msgstr "Aucun résultat"
 
-#: crates/halcyon-app/ui/app.slint:756
+#: crates/halcyon-app/ui/app.slint:762
 #, placeholders
 msgid "Succès débloqué, {}"
 msgstr "Succès débloqué, {}"
 
-#: crates/halcyon-app/ui/app.slint:756
+#: crates/halcyon-app/ui/app.slint:762
 msgid "Succès débloqué"
 msgstr "Succès débloqué"
 
-#: crates/halcyon-app/ui/app.slint:820
+#: crates/halcyon-app/ui/app.slint:826
 msgid "Halcyon — compact"
 msgstr "Halcyon — compact"
 
-#: crates/halcyon-app/ui/app.slint:844
+#: crates/halcyon-app/ui/app.slint:850
 msgid "Rechercher un jeu…"
 msgstr "Rechercher un jeu…"
 
-#: crates/halcyon-app/ui/app.slint:850
+#: crates/halcyon-app/ui/app.slint:856
 msgid "Toujours au premier plan"
 msgstr "Toujours au premier plan"
 
-#: crates/halcyon-app/ui/app.slint:851
+#: crates/halcyon-app/ui/app.slint:857
 msgid "Fenêtre complète"
 msgstr "Fenêtre complète"
 
-#: crates/halcyon-app/ui/app.slint:860
+#: crates/halcyon-app/ui/app.slint:866
 msgid "Résultats"
 msgstr "Résultats"
 
-#: crates/halcyon-app/ui/app.slint:861
+#: crates/halcyon-app/ui/app.slint:867
 msgid "Aucun jeu trouvé"
 msgstr "Aucun jeu trouvé"
 
-#: crates/halcyon-app/ui/app.slint:863
+#: crates/halcyon-app/ui/app.slint:869
 msgid "Récemment joués"
 msgstr "Récemment joués"
 
-#: crates/halcyon-app/ui/app.slint:865
+#: crates/halcyon-app/ui/app.slint:871
 msgid "Vos favoris et jeux récents apparaîtront ici."
 msgstr "Vos favoris et jeux récents apparaîtront ici."
 
-#: crates/halcyon-app/ui/app.slint:879
+#: crates/halcyon-app/ui/app.slint:885
 msgid "Halcyon — session"
 msgstr "Halcyon — session"
 
-#: crates/halcyon-app/ui/app.slint:898
+#: crates/halcyon-app/ui/app.slint:904
 msgid "Masquer jusqu'à la prochaine partie"
 msgstr "Masquer jusqu'à la prochaine partie"
 
-#: crates/halcyon-app/ui/app.slint:901
+#: crates/halcyon-app/ui/app.slint:907
 msgid "Session en cours"
 msgstr "Session en cours"
+
+#: crates/halcyon-app/ui/app.slint:909 crates/halcyon-app/ui/pages/game/tracking_tab.slint:168 crates/halcyon-app/ui/pages/sessions.slint:100
+msgid "Notes"
+msgstr "Notes"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:56
+msgid "Succès caché"
+msgstr "Succès caché"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:62
+msgid "Hardcore"
+msgstr "Hardcore"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:63
+msgid "Personnalisé, non vérifié"
+msgstr "Personnalisé, non vérifié"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:68
+msgid "Débloquez-le pour découvrir sa description."
+msgstr "Débloquez-le pour découvrir sa description."
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:88
+msgid "Verrouillé"
+msgstr "Verrouillé"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:108
+msgid "Marquer comme verrouillé"
+msgstr "Marquer comme verrouillé"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:108
+msgid "Marquer comme débloqué"
+msgstr "Marquer comme débloqué"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:194
+msgid "Révéler les succès cachés"
+msgstr "Révéler les succès cachés"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:210
+msgid "Créer un succès personnalisé"
+msgstr "Créer un succès personnalisé"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:216
+msgid "Ce jeu ne dispose d'aucun système de succès reconnu. Vos succès personnalisés sont marqués comme tels et ne sont jamais présentés comme vérifiés par une plateforme."
+msgstr "Ce jeu ne dispose d'aucun système de succès reconnu. Vos succès personnalisés sont marqués comme tels et ne sont jamais présentés comme vérifiés par une plateforme."
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:223
+msgid "Nom (ex. Terminer en difficulté maximale)"
+msgstr "Nom (ex. Terminer en difficulté maximale)"
+
+#: crates/halcyon-app/ui/pages/game/achievements_tab.slint:224
+msgid "Description (facultatif)"
+msgstr "Description (facultatif)"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:27
+msgid "Les mods modifient les fichiers du jeu : évitez-les dans les jeux en ligne protégés par un anti-triche. Halcyon met de côté chaque fichier remplacé et peut tout retirer."
+msgstr "Les mods modifient les fichiers du jeu : évitez-les dans les jeux en ligne protégés par un anti-triche. Halcyon met de côté chaque fichier remplacé et peut tout retirer."
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:32
+#, placeholders
+msgid "Steam Workshop : {n} objet installé"
+msgid_plural "Steam Workshop : {n} objets installés"
+msgstr[0] "Steam Workshop : {n} objet installé"
+msgstr[1] "Steam Workshop : {n} objets installés"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:38
+msgid "Gérés par Steam : abonnez-vous ou désabonnez-vous dans le Workshop, Steam les installe et les met à jour."
+msgstr "Gérés par Steam : abonnez-vous ou désabonnez-vous dans le Workshop, Steam les installe et les met à jour."
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:57
+msgid "Page du Workshop"
+msgstr "Page du Workshop"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:63
+msgid "Dossier d'installation introuvable : les mods sont indisponibles pour ce jeu."
+msgstr "Dossier d'installation introuvable : les mods sont indisponibles pour ce jeu."
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:71
+msgid "Méthode d'installation"
+msgstr "Méthode d'installation"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:76
+msgid "BepInEx (Unity)"
+msgstr "BepInEx (Unity)"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:76
+msgid "Paquets Unreal (.pak)"
+msgstr "Paquets Unreal (.pak)"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:82
+msgid "Dossier Content/Paks"
+msgstr "Dossier Content/Paks"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:82
+msgid "Sous-dossier cible (facultatif)"
+msgstr "Sous-dossier cible (facultatif)"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:85
+msgid "MonJeu/Content/Paks"
+msgstr "MonJeu/Content/Paks"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:85
+msgid "ex. data"
+msgstr "ex. data"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:96
+msgid "Profil :"
+msgstr "Profil :"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:103
+msgid "Nouveau profil (ex. Vanilla+)"
+msgstr "Nouveau profil (ex. Vanilla+)"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:108
+msgid "Aucun mod dans la bibliothèque de ce jeu : importez une archive .zip ou un dossier."
+msgstr "Aucun mod dans la bibliothèque de ce jeu : importez une archive .zip ou un dossier."
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:108
+msgid "Ordre de chargement : en cas de conflit, le mod le plus bas l'emporte."
+msgstr "Ordre de chargement : en cas de conflit, le mod le plus bas l'emporte."
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:129
+#, placeholders
+msgid "v{} disponible"
+msgstr "v{} disponible"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:131
+#, placeholders
+msgid "{n} conflit"
+msgid_plural "{n} conflits"
+msgstr[0] "{n} conflit"
+msgstr[1] "{n} conflits"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:134 crates/halcyon-app/ui/pages/game/saves_tab.slint:135
+#, placeholders
+msgid "{n} fichier, {}"
+msgid_plural "{n} fichiers, {}"
+msgstr[0] "{n} fichier, {}"
+msgstr[1] "{n} fichiers, {}"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:134
+#, placeholders
+msgid ", Nexus {}"
+msgstr ", Nexus {}"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:142
+msgid "Version et identifiant Nexus"
+msgstr "Version et identifiant Nexus"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:149
+msgid "Supprimer de la bibliothèque"
+msgstr "Supprimer de la bibliothèque"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:155 crates/halcyon-app/ui/pages/game/tracking_tab.slint:181 crates/halcyon-installer/src/engine.rs:401
+msgid "Version"
+msgstr "Version"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:156
+msgid "ID Nexus Mods"
+msgstr "ID Nexus Mods"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:164
+msgid "Archive .zip ou dossier du mod"
+msgstr "Archive .zip ou dossier du mod"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:165
+msgid "Nom (facultatif)"
+msgstr "Nom (facultatif)"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:177
+msgid "Appliquer le profil au jeu"
+msgstr "Appliquer le profil au jeu"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:178
+msgid "Retirer tous les mods"
+msgstr "Retirer tous les mods"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:183
+msgid "Conflits"
+msgstr "Conflits"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:185
+msgid "Fichiers de mods présents mais non installés par Halcyon (laissés tels quels)"
+msgstr "Fichiers de mods présents mais non installés par Halcyon (laissés tels quels)"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:190
+msgid "Jeu sur Nexus (ex. stardewvalley)"
+msgstr "Jeu sur Nexus (ex. stardewvalley)"
+
+#: crates/halcyon-app/ui/pages/game/mods_tab.slint:191
+msgid "Vérifier les versions sur Nexus Mods"
+msgstr "Vérifier les versions sur Nexus Mods"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:18
+msgid "À propos"
+msgstr "À propos"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:20
+msgid "Aucune description disponible pour ce jeu."
+msgstr "Aucune description disponible pour ce jeu."
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:26
+#, placeholders
+msgid "Genres : {}"
+msgstr "Genres : {}"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:32
+msgid "Captures d'écran"
+msgstr "Captures d'écran"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:54
+msgid "Configuration requise"
+msgstr "Configuration requise"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:73
+msgid "Minimale"
+msgstr "Minimale"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:74
+msgid "Recommandée"
+msgstr "Recommandée"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:75
+msgid "Ce PC"
+msgstr "Ce PC"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:105
+msgid "Actualités"
+msgstr "Actualités"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:146
+msgid "Nouvelle collection (ex. Coop, À finir)"
+msgstr "Nouvelle collection (ex. Coop, À finir)"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:153
+msgid "Créer et ajouter"
+msgstr "Créer et ajouter"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:171
+#, placeholders
+msgid "Vos captures ({})"
+msgstr "Vos captures ({})"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:193
+msgid "Visuels officiels"
+msgstr "Visuels officiels"
+
+#: crates/halcyon-app/ui/pages/game/overview_tab.slint:208
+msgid "Les vidéos ne sont pas lues dans Halcyon. Les captures Steam sont lues dans le dossier de votre compte local, sans modification."
+msgstr "Les vidéos ne sont pas lues dans Halcyon. Les captures Steam sont lues dans le dossier de votre compte local, sans modification."
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:26
+msgid "Halcyon conserve des copies versionnées de vos sauvegardes, avant et après chaque session. Une restauration crée toujours d'abord une copie de l'état actuel."
+msgstr "Halcyon conserve des copies versionnées de vos sauvegardes, avant et après chaque session. Une restauration crée toujours d'abord une copie de l'état actuel."
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:40
+msgid "Restaurer la version de l'autre PC"
+msgstr "Restaurer la version de l'autre PC"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:41
+msgid "Garder la version de ce PC"
+msgstr "Garder la version de ce PC"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:44
+msgid "Emplacements"
+msgstr "Emplacements"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:57
+msgid "Introuvable pour l'instant (le jeu n'a peut-être pas encore sauvegardé)"
+msgstr "Introuvable pour l'instant (le jeu n'a peut-être pas encore sauvegardé)"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:60
+msgid "Retirer (les fichiers ne sont pas supprimés)"
+msgstr "Retirer (les fichiers ne sont pas supprimés)"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:63
+msgid "Emplacements détectés"
+msgstr "Emplacements détectés"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:76
+msgid ", correspondance approximative"
+msgstr ", correspondance approximative"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:79 crates/halcyon-app/ui/pages/game/settings_tab.slint:92
+msgid "Associer"
+msgstr "Associer"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:84
+msgid "Ajouter un dossier ou fichier de sauvegarde"
+msgstr "Ajouter un dossier ou fichier de sauvegarde"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:93
+msgid "Avant chaque session"
+msgstr "Avant chaque session"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:98
+msgid "Après chaque session"
+msgstr "Après chaque session"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:105
+msgid "Note facultative (ex. avant le boss final)"
+msgstr "Note facultative (ex. avant le boss final)"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:107
+msgid "Sauvegarder maintenant"
+msgstr "Sauvegarder maintenant"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:115
+#, placeholders
+msgid "Historique ({})"
+msgstr "Historique ({})"
+
+#: crates/halcyon-app/ui/pages/game/saves_tab.slint:141
+msgid "Comparer avec les fichiers actuels"
+msgstr "Comparer avec les fichiers actuels"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:23 crates/halcyon-app/ui/pages/game/settings_tab.slint:61
+msgid "Nom affiché"
+msgstr "Nom affiché"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:29
+msgid "Laisser vide pour lancer via le client de la plateforme (recommandé : succès, cloud et DRM restent gérés par la plateforme)."
+msgstr "Laisser vide pour lancer via le client de la plateforme (recommandé : succès, cloud et DRM restent gérés par la plateforme)."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:31
+msgid "Lancement via la plateforme"
+msgstr "Lancement via la plateforme"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:31
+msgid "Chemin de l'exécutable"
+msgstr "Chemin de l'exécutable"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:36
+msgid "Non transmis lors d'un lancement via la plateforme : définissez-les dans Steam / Epic, ou indiquez un exécutable ci-dessus."
+msgstr "Non transmis lors d'un lancement via la plateforme : définissez-les dans Steam / Epic, ou indiquez un exécutable ci-dessus."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:37
+msgid "Séparés par des espaces ; utilisez des guillemets pour les valeurs contenant des espaces."
+msgstr "Séparés par des espaces ; utilisez des guillemets pour les valeurs contenant des espaces."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:38
+msgid "ex. -windowed -nosplash"
+msgstr "ex. -windowed -nosplash"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:42
+msgid "Par défaut : le dossier de l'exécutable."
+msgstr "Par défaut : le dossier de l'exécutable."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:43
+msgid "Dossier de l'exécutable"
+msgstr "Dossier de l'exécutable"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:48
+msgid "Enregistrer le lancement"
+msgstr "Enregistrer le lancement"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:73 crates/halcyon-app/src/models.rs:197
+msgid "Émulateur"
+msgstr "Émulateur"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:74
+msgid "« Par défaut » utilise l'émulateur choisi pour la plateforme dans la page Émulateurs."
+msgstr "« Par défaut » utilise l'émulateur choisi pour la plateforme dans la page Émulateurs."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:86
+msgid "Identifiant RetroAchievements"
+msgstr "Identifiant RetroAchievements"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:87
+msgid "Trouvé automatiquement par empreinte pour les consoles à cartouche. Pour les jeux sur disque, saisissez l'ID visible dans l'adresse de la page du jeu sur retroachievements.org."
+msgstr "Trouvé automatiquement par empreinte pour les consoles à cartouche. Pour les jeux sur disque, saisissez l'ID visible dans l'adresse de la page du jeu sur retroachievements.org."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:90
+msgid "ex. 1446"
+msgstr "ex. 1446"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:111
+msgid "Métadonnées"
+msgstr "Métadonnées"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:113
+msgid "Description"
+msgstr "Description"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:123
+msgid "Date de sortie"
+msgstr "Date de sortie"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:123
+msgid "ex. 2023-02-10"
+msgstr "ex. 2023-02-10"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:124
+msgid "Genres (séparés par des virgules)"
+msgstr "Genres (séparés par des virgules)"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:124
+msgid "Action, RPG"
+msgstr "Action, RPG"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:127
+msgid "Étiquettes (séparées par des virgules)"
+msgstr "Étiquettes (séparées par des virgules)"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:128
+msgid "Utilisées par la recherche (tag:…) et les collections intelligentes, ex. multijoueur, coop, solo."
+msgstr "Utilisées par la recherche (tag:…) et les collections intelligentes, ex. multijoueur, coop, solo."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:129
+msgid "multijoueur, coop"
+msgstr "multijoueur, coop"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:134
+msgid "Enregistrer les métadonnées"
+msgstr "Enregistrer les métadonnées"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:141
+msgid "Visuels personnalisés"
+msgstr "Visuels personnalisés"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:143
+msgid "Jaquette (portrait 2:3)"
+msgstr "Jaquette (portrait 2:3)"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:144
+msgid "L'image est copiée dans les données de Halcyon et remplace la jaquette de la plateforme."
+msgstr "L'image est copiée dans les données de Halcyon et remplace la jaquette de la plateforme."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:147 crates/halcyon-app/ui/pages/game/settings_tab.slint:155
+msgid "Fichier image (.jpg, .png, .webp)"
+msgstr "Fichier image (.jpg, .png, .webp)"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:152
+msgid "Bannière (paysage)"
+msgstr "Bannière (paysage)"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:196 crates/halcyon-app/ui/pages/game/settings_tab.slint:334
+msgid "Nouveau profil"
+msgstr "Nouveau profil"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:196
+#, placeholders
+msgid "Modifier « {} »"
+msgstr "Modifier « {} »"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:197
+#, placeholders
+msgid "Moteur détecté : {}. Les réglages sans équivalent pour ce jeu ou ce mode de lancement sont signalés à l'enregistrement, jamais simulés."
+msgstr "Moteur détecté : {}. Les réglages sans équivalent pour ce jeu ou ce mode de lancement sont signalés à l'enregistrement, jamais simulés."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:200
+msgid "Nom du profil"
+msgstr "Nom du profil"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:200
+msgid "ex. Performance, Fenêtré, Streaming"
+msgstr "ex. Performance, Fenêtré, Streaming"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:203
+msgid "Profil par défaut"
+msgstr "Profil par défaut"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:209
+msgid "Ajoutés à ceux du jeu, sauf si l'option ci-dessous est activée."
+msgstr "Ajoutés à ceux du jeu, sauf si l'option ci-dessous est activée."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:210
+msgid "ex. -dx11 -novid"
+msgstr "ex. -dx11 -novid"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:215
+msgid "Remplacer les arguments du jeu"
+msgstr "Remplacer les arguments du jeu"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:221
+msgid "Limite d'images/s"
+msgstr "Limite d'images/s"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:221
+msgid "ex. 60"
+msgstr "ex. 60"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:227
+msgid "Affichage"
+msgstr "Affichage"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:235
+msgid "Priorité du processus"
+msgstr "Priorité du processus"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:243
+msgid "Autoriser Halcyon à modifier temporairement la préférence graphique Windows de cet exécutable (rétablie après la session)."
+msgstr "Autoriser Halcyon à modifier temporairement la préférence graphique Windows de cet exécutable (rétablie après la session)."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:253
+msgid "Celui du jeu"
+msgstr "Celui du jeu"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:256
+msgid "Mods au lancement"
+msgstr "Mods au lancement"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:257
+msgid "Le profil de mods choisi est appliqué avant le lancement s'il n'est pas déjà en place."
+msgstr "Le profil de mods choisi est appliqué avant le lancement s'il n'est pas déjà en place."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:264
+msgid "Profil de manette"
+msgstr "Profil de manette"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:265
+msgid "Les options de manette de ce profil pour l'émulateur sont ajoutées à la ligne de commande (page Manettes)."
+msgstr "Les options de manette de ce profil pour l'émulateur sont ajoutées à la ligne de commande (page Manettes)."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:272
+msgid "Variables d'environnement"
+msgstr "Variables d'environnement"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:273
+msgid "Une par ligne : NOM=valeur."
+msgstr "Une par ligne : NOM=valeur."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:278
+msgid "Commande avant le lancement"
+msgstr "Commande avant le lancement"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:278
+msgid "Attendue (60 s max)."
+msgstr "Attendue (60 s max)."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:279
+msgid "Commande après la session"
+msgstr "Commande après la session"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:279
+msgid "Exécutée à la fin de la session."
+msgstr "Exécutée à la fin de la session."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:282
+msgid "Programmes lancés avec le jeu"
+msgstr "Programmes lancés avec le jeu"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:283
+msgid "Démarrés avant le jeu ; « fermer après » les arrête à la fin de la session (uniquement ceux démarrés par Halcyon)."
+msgstr "Démarrés avant le jeu ; « fermer après » les arrête à la fin de la session (uniquement ceux démarrés par Halcyon)."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:289
+msgid "fermé après"
+msgstr "fermé après"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:294
+msgid "Programme"
+msgstr "Programme"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:296
+msgid "Fermer après"
+msgstr "Fermer après"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:310
+msgid "Enregistrer le profil"
+msgstr "Enregistrer le profil"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:332
+msgid "Profils de lancement"
+msgstr "Profils de lancement"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:341
+msgid "Plusieurs façons de lancer ce jeu (arguments, résolution, GPU, scripts…). Choisissez le profil à côté du bouton Jouer. Les fichiers du jeu ne sont jamais modifiés."
+msgstr "Plusieurs façons de lancer ce jeu (arguments, résolution, GPU, scripts…). Choisissez le profil à côté du bouton Jouer. Les fichiers du jeu ne sont jamais modifiés."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:348
+msgid "Remarques sur ce profil pour ce jeu (réglages limités par le mode de lancement) :"
+msgstr "Remarques sur ce profil pour ce jeu (réglages limités par le mode de lancement) :"
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:353
+msgid "Aucun profil : le jeu se lance avec ses paramètres habituels."
+msgstr "Aucun profil : le jeu se lance avec ses paramètres habituels."
+
+#: crates/halcyon-app/ui/pages/game/settings_tab.slint:378
+msgid "Lancer avec ce profil"
+msgstr "Lancer avec ce profil"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:37
+msgid "Statistiques Fortnite"
+msgstr "Statistiques Fortnite"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:38
+msgid "Compte…"
+msgstr "Compte…"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:41
+msgid "Actualisation…"
+msgstr "Actualisation…"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:52
+msgid "Epic ne publie pas les statistiques des joueurs : Halcyon les demande au service communautaire fortnite-api.com, avec votre pseudo Epic et votre clé gratuite (dash.fortnite-api.com, connexion par Discord). Dans Fortnite, activez aussi Paramètres › Compte et confidentialité › Statistiques de jeu publiques."
+msgstr "Epic ne publie pas les statistiques des joueurs : Halcyon les demande au service communautaire fortnite-api.com, avec votre pseudo Epic et votre clé gratuite (dash.fortnite-api.com, connexion par Discord). Dans Fortnite, activez aussi Paramètres › Compte et confidentialité › Statistiques de jeu publiques."
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:59
+msgid "Pseudo Epic"
+msgstr "Pseudo Epic"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:62
+msgid "Clé d'API fortnite-api.com"
+msgstr "Clé d'API fortnite-api.com"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:78
+msgid "Lecture des statistiques…"
+msgstr "Lecture des statistiques…"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:86
+msgid "Depuis toujours"
+msgstr "Depuis toujours"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:86
+msgid "Saison"
+msgstr "Saison"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:136
+msgid "Rapporté par la plateforme"
+msgstr "Rapporté par la plateforme"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:137
+msgid "Suivi par Halcyon"
+msgstr "Suivi par Halcyon"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:138
+msgid "Session moyenne"
+msgstr "Session moyenne"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:139
+msgid "Première session suivie"
+msgstr "Première session suivie"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:140
+msgid "Correction manuelle"
+msgstr "Correction manuelle"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:140 crates/halcyon-app/src/models.rs:202
+msgid "Aucune"
+msgstr "Aucune"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:147
+msgid "Temps réel, ex. 12h30 ou 45m"
+msgstr "Temps réel, ex. 12h30 ou 45m"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:149
+msgid "Corriger"
+msgstr "Corriger"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:155
+msgid "Revenir au temps calculé"
+msgstr "Revenir au temps calculé"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:161
+msgid "La correction remplace le temps affiché partout (bibliothèque, statistiques). Les données de la plateforme et du suivi local sont conservées."
+msgstr "La correction remplace le temps affiché partout (bibliothèque, statistiques). Les données de la plateforme et du suivi local sont conservées."
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:173
+msgid "Enregistrer les notes"
+msgstr "Enregistrer les notes"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:189
+msgid "Non fournie par la plateforme"
+msgstr "Non fournie par la plateforme"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:209
+msgid "Prérequis fournis avec le jeu"
+msgstr "Prérequis fournis avec le jeu"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:220
+msgid "Sessions suivies"
+msgstr "Sessions suivies"
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:222
+msgid "Aucune session suivie par Halcyon pour ce jeu."
+msgstr "Aucune session suivie par Halcyon pour ce jeu."
+
+#: crates/halcyon-app/ui/pages/game/tracking_tab.slint:241
+msgid "Bilans, performances et notes de ces sessions"
+msgstr "Bilans, performances et notes de ces sessions"
 
 #: crates/halcyon-app/ui/pages/museum.slint:320
 msgid "Le musée est vide. Ajoutez des jeux ou analysez vos sources depuis le centre de contrôle."
@@ -202,15 +890,15 @@ msgstr "Tout"
 msgid "Filtrer par jeu"
 msgstr "Filtrer par jeu"
 
-#: crates/halcyon-app/ui/pages/sessions.slint:150
+#: crates/halcyon-app/ui/pages/sessions.slint:156
 msgid "Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé."
 msgstr "Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé."
 
-#: crates/halcyon-app/ui/pages/sessions.slint:161
+#: crates/halcyon-app/ui/pages/sessions.slint:168
 msgid "Aucune session pour ce filtre."
 msgstr "Aucune session pour ce filtre."
 
-#: crates/halcyon-app/ui/pages/sessions.slint:183
+#: crates/halcyon-app/ui/pages/sessions.slint:190
 msgid "Choisissez une session pour voir son bilan."
 msgstr "Choisissez une session pour voir son bilan."
 
@@ -263,118 +951,118 @@ msgstr "Réduire"
 msgid "Agrandir"
 msgstr "Agrandir"
 
-#: crates/halcyon-app/ui/shell.slint:277
+#: crates/halcyon-app/ui/shell.slint:283
 msgid "en jeu"
 msgstr "en jeu"
 
-#: crates/halcyon-app/ui/shell.slint:292
+#: crates/halcyon-app/ui/shell.slint:298
 msgid "Console"
 msgstr "Console"
 
-#: crates/halcyon-app/ui/shell.slint:293
+#: crates/halcyon-app/ui/shell.slint:299
 msgid "Analyser"
 msgstr "Analyser"
 
-#: crates/halcyon-app/ui/shell.slint:375
+#: crates/halcyon-app/ui/shell.slint:380
 msgid "Historique"
 msgstr "Historique"
 
-#: crates/halcyon-app/ui/shell.slint:378
+#: crates/halcyon-app/ui/shell.slint:383
 msgid "Vue d'ensemble"
 msgstr "Vue d'ensemble"
 
-#: crates/halcyon-app/ui/shell.slint:379
+#: crates/halcyon-app/ui/shell.slint:384
 msgid "Récap"
 msgstr "Récap"
 
-#: crates/halcyon-app/ui/shell.slint:386
+#: crates/halcyon-app/ui/shell.slint:391
 msgid "nouvelle version"
 msgstr "nouvelle version"
 
-#: crates/halcyon-app/ui/shell.slint:414
+#: crates/halcyon-app/ui/shell.slint:419
 msgid "Rechercher un jeu, une page, un réglage"
 msgstr "Rechercher un jeu, une page, un réglage"
 
-#: crates/halcyon-app/ui/shell.slint:478
+#: crates/halcyon-app/ui/shell.slint:482
 msgid "Précédent (Alt+←)"
 msgstr "Précédent (Alt+←)"
 
-#: crates/halcyon-app/ui/shell.slint:486
+#: crates/halcyon-app/ui/shell.slint:490
 msgid "Suivant (Alt+→)"
 msgstr "Suivant (Alt+→)"
 
-#: crates/halcyon-app/ui/shell.slint:500
+#: crates/halcyon-app/ui/shell.slint:504
 #, placeholders
 msgid "En jeu : {}"
 msgstr "En jeu : {}"
 
-#: crates/halcyon-app/ui/shell.slint:501
+#: crates/halcyon-app/ui/shell.slint:505
 msgid "Performance (auto)"
 msgstr "Performance (auto)"
 
-#: crates/halcyon-app/ui/shell.slint:501
+#: crates/halcyon-app/ui/shell.slint:505
 msgid "Performance"
 msgstr "Performance"
 
-#: crates/halcyon-app/ui/shell.slint:509
+#: crates/halcyon-app/ui/shell.slint:513
 msgid "Quitter le mode Performance"
 msgstr "Quitter le mode Performance"
 
-#: crates/halcyon-app/ui/shell.slint:517
+#: crates/halcyon-app/ui/shell.slint:521
 msgid "Mode standard (clic : minimaliste)"
 msgstr "Mode standard (clic : minimaliste)"
 
-#: crates/halcyon-app/ui/shell.slint:517
+#: crates/halcyon-app/ui/shell.slint:521
 msgid "Mode minimaliste (clic : cinéma)"
 msgstr "Mode minimaliste (clic : cinéma)"
 
-#: crates/halcyon-app/ui/shell.slint:517
+#: crates/halcyon-app/ui/shell.slint:521
 msgid "Mode cinéma (clic : standard)"
 msgstr "Mode cinéma (clic : standard)"
 
-#: crates/halcyon-app/ui/shell.slint:526 crates/halcyon-app/ui/shell.slint:605 crates/halcyon-app/src/ctl_palette.rs:38
+#: crates/halcyon-app/ui/shell.slint:530 crates/halcyon-app/ui/shell.slint:609 crates/halcyon-app/src/ctl_palette.rs:38
 msgid "Centre de commandes"
 msgstr "Centre de commandes"
 
-#: crates/halcyon-app/ui/shell.slint:607
+#: crates/halcyon-app/ui/shell.slint:611
 #, placeholders
 msgid "{n} tâche en cours"
 msgid_plural "{n} tâches en cours"
 msgstr[0] "{n} tâche en cours"
 msgstr[1] "{n} tâches en cours"
 
-#: crates/halcyon-app/ui/shell.slint:607
+#: crates/halcyon-app/ui/shell.slint:611
 msgid "Aucune tâche en cours"
 msgstr "Aucune tâche en cours"
 
-#: crates/halcyon-app/ui/shell.slint:607
+#: crates/halcyon-app/ui/shell.slint:611
 #, placeholders
 msgid "{n} erreur récente"
 msgid_plural "{n} erreurs récentes"
 msgstr[0] "{n} erreur récente"
 msgstr[1] "{n} erreurs récentes"
 
-#: crates/halcyon-app/ui/shell.slint:612
+#: crates/halcyon-app/ui/shell.slint:616
 msgid "Fermer (Échap)"
 msgstr "Fermer (Échap)"
 
-#: crates/halcyon-app/ui/shell.slint:627
+#: crates/halcyon-app/ui/shell.slint:631
 msgid "Récent"
 msgstr "Récent"
 
-#: crates/halcyon-app/ui/shell.slint:628
+#: crates/halcyon-app/ui/shell.slint:632
 msgid "Effacer"
 msgstr "Effacer"
 
-#: crates/halcyon-app/ui/shell.slint:631
+#: crates/halcyon-app/ui/shell.slint:635
 msgid "Les analyses, téléchargements, synchronisations, sauvegardes, notifications et erreurs apparaîtront ici."
 msgstr "Les analyses, téléchargements, synchronisations, sauvegardes, notifications et erreurs apparaîtront ici."
 
-#: crates/halcyon-app/ui/state.slint:82 crates/halcyon-app/src/controller.rs:736
+#: crates/halcyon-app/ui/state.slint:82 crates/halcyon-app/src/controller.rs:734
 msgid "Toutes les collections"
 msgstr "Toutes les collections"
 
-#: crates/halcyon-app/ui/state.slint:84 crates/halcyon-app/src/controller.rs:713
+#: crates/halcyon-app/ui/state.slint:84 crates/halcyon-app/src/controller.rs:711
 msgid "Tous les genres"
 msgstr "Tous les genres"
 
@@ -386,225 +1074,95 @@ msgstr "Ajout récent"
 msgid "Confirmer"
 msgstr "Confirmer"
 
-#: crates/halcyon-app/src/controller.rs:362
+#: crates/halcyon-app/src/controller.rs:360
 msgid "Jamais analysé pendant cette session"
 msgstr "Jamais analysé pendant cette session"
 
-#: crates/halcyon-app/src/controller.rs:685
+#: crates/halcyon-app/src/controller.rs:683
 #, placeholders
 msgid "Filtre non reconnu : {join} (exemples : statut:terminé, temps:>10h, succès:manquants)"
 msgstr "Filtre non reconnu : {join} (exemples : statut:terminé, temps:>10h, succès:manquants)"
 
-#: crates/halcyon-app/src/controller.rs:807
+#: crates/halcyon-app/src/controller.rs:805
 #, placeholders
 msgid "{effective_playtime} de jeu"
 msgstr "{effective_playtime} de jeu"
 
-#: crates/halcyon-app/src/controller.rs:810
+#: crates/halcyon-app/src/controller.rs:808
 #, placeholders
 msgid "Joué : {t}"
 msgstr "Joué : {t}"
 
-#: crates/halcyon-app/src/controller.rs:813
+#: crates/halcyon-app/src/controller.rs:811
 #, placeholders
 msgid "{unlocked}/{n} succès"
 msgid_plural "{unlocked}/{n} succès"
 msgstr[0] "{unlocked}/{n} succès"
 msgstr[1] "{unlocked}/{n} succès"
 
-#: crates/halcyon-app/src/controller.rs:829
+#: crates/halcyon-app/src/controller.rs:827
 #, placeholders
 msgid "Émulateur : {name}"
 msgstr "Émulateur : {name}"
 
-#: crates/halcyon-app/src/controller.rs:830
+#: crates/halcyon-app/src/controller.rs:828
 msgid "Aucun émulateur détecté pour cette plateforme"
 msgstr "Aucun émulateur détecté pour cette plateforme"
 
-#: crates/halcyon-app/src/controller.rs:1116
+#: crates/halcyon-app/src/controller.rs:1114
 #, placeholders
 msgid "« {name} » est masqué (filtre « Masqués » pour le retrouver)"
 msgstr "« {name} » est masqué (filtre « Masqués » pour le retrouver)"
 
-#: crates/halcyon-app/src/controller.rs:1118
+#: crates/halcyon-app/src/controller.rs:1116
 #, placeholders
 msgid "« {name} » est de nouveau visible"
 msgstr "« {name} » est de nouveau visible"
 
-#: crates/halcyon-app/src/controller.rs:1127
+#: crates/halcyon-app/src/controller.rs:1125
 msgid "Aucun dossier associé"
 msgstr "Aucun dossier associé"
 
-#: crates/halcyon-app/src/controller.rs:1132
+#: crates/halcyon-app/src/controller.rs:1130
 #, placeholders
 msgid "Ce dossier n'existe pas : {e}"
 msgstr "Ce dossier n'existe pas : {e}"
 
-#: crates/halcyon-app/src/controller.rs:1175
+#: crates/halcyon-app/src/controller.rs:1173
 #, placeholders
 msgid "Exécutable introuvable : {exe}"
 msgstr "Exécutable introuvable : {exe}"
 
-#: crates/halcyon-app/src/controller.rs:1190
+#: crates/halcyon-app/src/controller.rs:1188
 msgid "Paramètres enregistrés"
 msgstr "Paramètres enregistrés"
 
-#: crates/halcyon-app/src/controller.rs:1221
+#: crates/halcyon-app/src/controller.rs:1219
 msgid "Métadonnées enregistrées"
 msgstr "Métadonnées enregistrées"
 
-#: crates/halcyon-app/src/controller.rs:1260
+#: crates/halcyon-app/src/controller.rs:1258
 msgid "Visuel mis à jour"
 msgstr "Visuel mis à jour"
 
-#: crates/halcyon-app/src/controller.rs:1276
+#: crates/halcyon-app/src/controller.rs:1274
 msgid "Jeu retiré de la bibliothèque"
 msgstr "Jeu retiré de la bibliothèque"
 
-#: crates/halcyon-app/src/controller.rs:1285
+#: crates/halcyon-app/src/controller.rs:1283
 #, placeholders
 msgid "Fichier introuvable : {exe_path}"
 msgstr "Fichier introuvable : {exe_path}"
 
-#: crates/halcyon-app/src/controller.rs:1299
+#: crates/halcyon-app/src/controller.rs:1297
 #, placeholders
 msgid "« {name} » a été ajouté"
 msgstr "« {name} » a été ajouté"
 
-#: crates/halcyon-app/src/controller.rs:1337
+#: crates/halcyon-app/src/controller.rs:1335
 #, placeholders
 msgid "Ajouté à la collection « {name} »"
 msgstr "Ajouté à la collection « {name} »"
-
-#: crates/halcyon-app/src/controller.rs:1368
-msgid "Préparation…"
-msgstr "Préparation…"
-
-#: crates/halcyon-app/src/controller.rs:1370
-msgid "Analyse des sources"
-msgstr "Analyse des sources"
-
-#: crates/halcyon-app/src/controller.rs:1477 crates/halcyon-app/src/controller.rs:1478
-#, placeholders
-msgid "Erreur de base de données : {e}"
-msgstr "Erreur de base de données : {e}"
-
-#: crates/halcyon-app/src/controller.rs:1502
-#, placeholders
-msgid "Terminée en {secs} s · {n} jeu"
-msgid_plural "Terminée en {secs} s · {n} jeux"
-msgstr[0] "Terminée en {secs} s · {n} jeu"
-msgstr[1] "Terminée en {secs} s · {n} jeux"
-
-#: crates/halcyon-app/src/controller.rs:1509
-#, placeholders
-msgid "{status} · {n} nouveau"
-msgid_plural "{status} · {n} nouveaux"
-msgstr[0] "{status} · {n} nouveau"
-msgstr[1] "{status} · {n} nouveaux"
-
-#: crates/halcyon-app/src/controller.rs:1524
-#, placeholders
-msgid "Analyse incomplète : {e}"
-msgstr "Analyse incomplète : {e}"
-
-#: crates/halcyon-app/src/controller.rs:1526
-#, placeholders
-msgid "{n} nouveau jeu ajouté"
-msgid_plural "{n} nouveaux jeux ajoutés"
-msgstr[0] "{n} nouveau jeu ajouté"
-msgstr[1] "{n} nouveaux jeux ajoutés"
-
-#: crates/halcyon-app/src/controller.rs:1645
-msgid "Visuels et fiches en ligne"
-msgstr "Visuels et fiches en ligne"
-
-#: crates/halcyon-app/src/controller.rs:1649
-#, placeholders
-msgid "Visuels à récupérer : {sgdb_jobs} · fiches : {plugin_jobs}"
-msgstr "Visuels à récupérer : {sgdb_jobs} · fiches : {plugin_jobs}"
-
-#: crates/halcyon-app/src/controller.rs:1815
-msgid "SteamGridDB a refusé la clé d'API : vérifiez-la dans Paramètres › Comptes"
-msgstr "SteamGridDB a refusé la clé d'API : vérifiez-la dans Paramètres › Comptes"
-
-#: crates/halcyon-app/src/controller.rs:1855
-#, placeholders
-msgid "{n} visuel récupéré · réseau indisponible, reprise plus tard"
-msgid_plural "{n} visuels récupérés · réseau indisponible, reprise plus tard"
-msgstr[0] "{n} visuel récupéré · réseau indisponible, reprise plus tard"
-msgstr[1] "{n} visuels récupérés · réseau indisponible, reprise plus tard"
-
-#: crates/halcyon-app/src/controller.rs:1857
-#, placeholders
-msgid "{n} visuel récupéré"
-msgid_plural "{n} visuels récupérés"
-msgstr[0] "{n} visuel récupéré"
-msgstr[1] "{n} visuels récupérés"
-
-#: crates/halcyon-app/src/controller.rs:1909
-#, placeholders
-msgid "Paramètres non enregistrés : {e}"
-msgstr "Paramètres non enregistrés : {e}"
-
-#: crates/halcyon-app/src/controller.rs:1932
-msgid "Epic Games (launcher Epic, Heroic ou Legendary)"
-msgstr "Epic Games (launcher Epic, Heroic ou Legendary)"
-
-#: crates/halcyon-app/src/controller.rs:1933
-msgid "GOG (Heroic ou GOG Galaxy)"
-msgstr "GOG (Heroic ou GOG Galaxy)"
-
-#: crates/halcyon-app/src/controller.rs:1980
-#, placeholders
-msgid "{thumbs} sur le disque · {u64} en mémoire"
-msgstr "{thumbs} sur le disque · {u64} en mémoire"
-
-#: crates/halcyon-app/src/controller.rs:2012
-#, placeholders
-msgid "Dossier introuvable : {p}"
-msgstr "Dossier introuvable : {p}"
-
-#: crates/halcyon-app/src/controller.rs:2030
-msgid "Source trouvée — lancez une analyse pour importer les jeux"
-msgstr "Source trouvée — lancez une analyse pour importer les jeux"
-
-#: crates/halcyon-app/src/controller.rs:2030
-msgid "Source toujours introuvable à cet emplacement"
-msgstr "Source toujours introuvable à cet emplacement"
-
-#: crates/halcyon-app/src/controller.rs:2049
-msgid "Ce dossier est déjà surveillé"
-msgstr "Ce dossier est déjà surveillé"
-
-#: crates/halcyon-app/src/controller.rs:2135
-msgid "Le SteamID64 est un nombre (17 chiffres)"
-msgstr "Le SteamID64 est un nombre (17 chiffres)"
-
-#: crates/halcyon-app/src/controller.rs:2149
-msgid "L'identifiant d'application Discord est un nombre"
-msgstr "L'identifiant d'application Discord est un nombre"
-
-#: crates/halcyon-app/src/controller.rs:2179
-#, placeholders
-msgid "{removed} libérés"
-msgstr "{removed} libérés"
-
-#: crates/halcyon-app/src/controller.rs:2245
-msgid "Hors ligne : actualités indisponibles."
-msgstr "Hors ligne : actualités indisponibles."
-
-#: crates/halcyon-app/src/controller.rs:2248
-msgid "Chargement des actualités…"
-msgstr "Chargement des actualités…"
-
-#: crates/halcyon-app/src/controller.rs:2257
-msgid "Aucune actualité publiée."
-msgstr "Aucune actualité publiée."
-
-#: crates/halcyon-app/src/controller.rs:2261
-msgid "Actualités indisponibles pour le moment."
-msgstr "Actualités indisponibles pour le moment."
 
 #: crates/halcyon-app/src/ctl_extras.rs:105
 #, placeholders
@@ -704,94 +1262,94 @@ msgstr "Comparés : mémoire, mémoire vidéo, espace disque et 64 bits. Le proc
 msgid "{os}, 64 bits"
 msgstr "{os}, 64 bits"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:44
+#: crates/halcyon-app/src/ctl_fortnite.rs:47
 msgid "Tous les modes"
 msgstr "Tous les modes"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:45
+#: crates/halcyon-app/src/ctl_fortnite.rs:48
 msgid "Solo"
 msgstr "Solo"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:46
+#: crates/halcyon-app/src/ctl_fortnite.rs:49
 msgid "Duo"
 msgstr "Duo"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:47
+#: crates/halcyon-app/src/ctl_fortnite.rs:50
 msgid "Trio"
 msgstr "Trio"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:48
+#: crates/halcyon-app/src/ctl_fortnite.rs:51
 msgid "Escouade"
 msgstr "Escouade"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:49
+#: crates/halcyon-app/src/ctl_fortnite.rs:52
 msgid "Modes temporaires"
 msgstr "Modes temporaires"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:60
+#: crates/halcyon-app/src/ctl_fortnite.rs:63
 msgid "victoires (top 1)"
 msgstr "victoires (top 1)"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:61
+#: crates/halcyon-app/src/ctl_fortnite.rs:64
 msgid "éliminations"
 msgstr "éliminations"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:62
+#: crates/halcyon-app/src/ctl_fortnite.rs:65
 msgid "parties"
 msgstr "parties"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:63
+#: crates/halcyon-app/src/ctl_fortnite.rs:66
 msgid "ratio éliminations / morts"
 msgstr "ratio éliminations / morts"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:64
+#: crates/halcyon-app/src/ctl_fortnite.rs:67
 msgid "de victoires"
 msgstr "de victoires"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:76
+#: crates/halcyon-app/src/ctl_fortnite.rs:79
 msgid "éliminations par partie"
 msgstr "éliminations par partie"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:82
+#: crates/halcyon-app/src/ctl_fortnite.rs:85
 msgid "fortnite-api.com refuse la clé d'API : vérifiez-la (Compte…). Une clé se crée gratuitement sur dash.fortnite-api.com."
 msgstr "fortnite-api.com refuse la clé d'API : vérifiez-la (Compte…). Une clé se crée gratuitement sur dash.fortnite-api.com."
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:83
+#: crates/halcyon-app/src/ctl_fortnite.rs:86
 msgid "Vos statistiques sont privées. Dans Fortnite : Paramètres › Compte et confidentialité › Statistiques de jeu publiques, puis Actualiser."
 msgstr "Vos statistiques sont privées. Dans Fortnite : Paramètres › Compte et confidentialité › Statistiques de jeu publiques, puis Actualiser."
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:84
+#: crates/halcyon-app/src/ctl_fortnite.rs:87
 msgid "Aucun compte de ce nom sur cette plateforme : vérifiez le pseudo Epic (Compte…)."
 msgstr "Aucun compte de ce nom sur cette plateforme : vérifiez le pseudo Epic (Compte…)."
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:85
+#: crates/halcyon-app/src/ctl_fortnite.rs:88
 msgid "Aucune statistique pour cette période."
 msgstr "Aucune statistique pour cette période."
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:86
+#: crates/halcyon-app/src/ctl_fortnite.rs:89
 msgid "fortnite-api.com limite les requêtes : réessayez dans une minute."
 msgstr "fortnite-api.com limite les requêtes : réessayez dans une minute."
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:87
+#: crates/halcyon-app/src/ctl_fortnite.rs:90
 #, placeholders
 msgid "Connexion à fortnite-api.com impossible : {e}"
 msgstr "Connexion à fortnite-api.com impossible : {e}"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:88
+#: crates/halcyon-app/src/ctl_fortnite.rs:91
 #, placeholders
 msgid "fortnite-api.com : {e}"
 msgstr "fortnite-api.com : {e}"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:149
+#: crates/halcyon-app/src/ctl_fortnite.rs:184
 msgid "Hors ligne : les statistiques Fortnite seront lues au retour de la connexion."
 msgstr "Hors ligne : les statistiques Fortnite seront lues au retour de la connexion."
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:206
+#: crates/halcyon-app/src/ctl_fortnite.rs:284
 #, placeholders
 msgid "passe de combat niveau {level} · lu le {date} · données fortnite-api.com"
 msgstr "passe de combat niveau {level} · lu le {date} · données fortnite-api.com"
 
-#: crates/halcyon-app/src/ctl_fortnite.rs:207
+#: crates/halcyon-app/src/ctl_fortnite.rs:285
 #, placeholders
 msgid "lu le {date} · données fortnite-api.com"
 msgstr "lu le {date} · données fortnite-api.com"
@@ -1426,132 +1984,136 @@ msgstr "{elapsed} s"
 msgid "Réglages du son rétablis"
 msgstr "Réglages du son rétablis"
 
-#: crates/halcyon-app/src/ctl_themes.rs:69
+#: crates/halcyon-app/src/ctl_themes.rs:70
+msgid "Berge (1.x)"
+msgstr "Berge (1.x)"
+
+#: crates/halcyon-app/src/ctl_themes.rs:83
 msgid "Alcyon (1.0 préversion)"
 msgstr "Alcyon (1.0 préversion)"
 
-#: crates/halcyon-app/src/ctl_themes.rs:92
+#: crates/halcyon-app/src/ctl_themes.rs:106
 msgid "Minuit"
 msgstr "Minuit"
 
-#: crates/halcyon-app/src/ctl_themes.rs:93
+#: crates/halcyon-app/src/ctl_themes.rs:107
 msgid "Braise"
 msgstr "Braise"
 
-#: crates/halcyon-app/src/ctl_themes.rs:94
+#: crates/halcyon-app/src/ctl_themes.rs:108
 msgid "Forêt"
 msgstr "Forêt"
 
-#: crates/halcyon-app/src/ctl_themes.rs:138
+#: crates/halcyon-app/src/ctl_themes.rs:152
 #, placeholders
 msgid "lecture impossible : {e}"
 msgstr "lecture impossible : {e}"
 
-#: crates/halcyon-app/src/ctl_themes.rs:144
+#: crates/halcyon-app/src/ctl_themes.rs:158
 #, placeholders
 msgid "thème invalide : {e}"
 msgstr "thème invalide : {e}"
 
-#: crates/halcyon-app/src/ctl_themes.rs:147
+#: crates/halcyon-app/src/ctl_themes.rs:161
 msgid "identifiant de thème invalide (lettres, chiffres, - et _)"
 msgstr "identifiant de thème invalide (lettres, chiffres, - et _)"
 
-#: crates/halcyon-app/src/ctl_themes.rs:150
+#: crates/halcyon-app/src/ctl_themes.rs:164
 msgid "nom de thème manquant"
 msgstr "nom de thème manquant"
 
-#: crates/halcyon-app/src/ctl_themes.rs:153
+#: crates/halcyon-app/src/ctl_themes.rs:167
 #, placeholders
 msgid "« {id} » est un thème intégré : choisissez un autre identifiant"
 msgstr "« {id} » est un thème intégré : choisissez un autre identifiant"
 
-#: crates/halcyon-app/src/ctl_themes.rs:163
+#: crates/halcyon-app/src/ctl_themes.rs:177
 #, placeholders
 msgid "couleur « {name} » invalide : {v}"
 msgstr "couleur « {name} » invalide : {v}"
 
-#: crates/halcyon-app/src/ctl_themes.rs:180
+#: crates/halcyon-app/src/ctl_themes.rs:194
 msgid "Console (Big Picture)"
 msgstr "Console (Big Picture)"
 
-#: crates/halcyon-app/src/ctl_themes.rs:204
+#: crates/halcyon-app/src/ctl_themes.rs:218
 msgid "importé"
 msgstr "importé"
 
-#: crates/halcyon-app/src/ctl_themes.rs:393
+#: crates/halcyon-app/src/ctl_themes.rs:417
 #, placeholders
 msgid "« {value} » n'est pas une couleur #RRGGBB"
 msgstr "« {value} » n'est pas une couleur #RRGGBB"
 
-#: crates/halcyon-app/src/ctl_themes.rs:422
+#: crates/halcyon-app/src/ctl_themes.rs:446
 msgid "Fond retiré"
 msgstr "Fond retiré"
 
-#: crates/halcyon-app/src/ctl_themes.rs:427
+#: crates/halcyon-app/src/ctl_themes.rs:451
 #, placeholders
 msgid "Image illisible : {e}"
 msgstr "Image illisible : {e}"
 
-#: crates/halcyon-app/src/ctl_themes.rs:442
+#: crates/halcyon-app/src/ctl_themes.rs:466
 msgid "Fond appliqué (copie conservée dans les données de Halcyon)"
 msgstr "Fond appliqué (copie conservée dans les données de Halcyon)"
 
-#: crates/halcyon-app/src/ctl_themes.rs:444
+#: crates/halcyon-app/src/ctl_themes.rs:468
 #, placeholders
 msgid "Copie de l'image impossible : {e}"
 msgstr "Copie de l'image impossible : {e}"
 
-#: crates/halcyon-app/src/ctl_themes.rs:503
+#: crates/halcyon-app/src/ctl_themes.rs:527
 #, placeholders
 msgid "Thème « {name} » mis à jour"
 msgstr "Thème « {name} » mis à jour"
 
-#: crates/halcyon-app/src/ctl_themes.rs:503
+#: crates/halcyon-app/src/ctl_themes.rs:527
 #, placeholders
 msgid "Thème « {name} » importé"
 msgstr "Thème « {name} » importé"
 
-#: crates/halcyon-app/src/ctl_themes.rs:508
+#: crates/halcyon-app/src/ctl_themes.rs:532
 #, placeholders
 msgid "Thème refusé : {e}"
 msgstr "Thème refusé : {e}"
 
-#: crates/halcyon-app/src/ctl_themes.rs:522
+#: crates/halcyon-app/src/ctl_themes.rs:546
 #, placeholders
 msgid "{name} (personnalisé)"
 msgstr "{name} (personnalisé)"
 
-#: crates/halcyon-app/src/ctl_themes.rs:549
+#: crates/halcyon-app/src/ctl_themes.rs:574
 #, placeholders
 msgid "Thème exporté : {dest}"
 msgstr "Thème exporté : {dest}"
 
-#: crates/halcyon-app/src/ctl_themes.rs:556
+#: crates/halcyon-app/src/ctl_themes.rs:581
 msgid "Rétablir l'apparence d'origine ?"
 msgstr "Rétablir l'apparence d'origine ?"
 
-#: crates/halcyon-app/src/ctl_themes.rs:557
+#: crates/halcyon-app/src/ctl_themes.rs:582
 msgid "Thème, accent, densité, animations, fond, barre latérale et accueil reprennent leurs valeurs par défaut. Les thèmes importés restent disponibles."
 msgstr "Thème, accent, densité, animations, fond, barre latérale et accueil reprennent leurs valeurs par défaut. Les thèmes importés restent disponibles."
 
-#: crates/halcyon-app/src/ctl_themes.rs:558
+#: crates/halcyon-app/src/ctl_themes.rs:583
 msgid "Rétablir"
 msgstr "Rétablir"
 
-#: crates/halcyon-app/src/ctl_themes.rs:561
+#: crates/halcyon-app/src/ctl_themes.rs:586
 msgid "Apparence d'origine rétablie"
 msgstr "Apparence d'origine rétablie"
 
-#: crates/halcyon-app/src/ctl_themes.rs:575
+#: crates/halcyon-app/src/ctl_themes.rs:600
 #, placeholders
 msgid "Profil d'interface « {name} » enregistré"
 msgstr "Profil d'interface « {name} » enregistré"
 
-#: crates/halcyon-app/src/ctl_themes.rs:577
+#: crates/halcyon-app/src/ctl_themes.rs:602
 msgid "Nom vide, ou 20 profils déjà enregistrés"
 msgstr "Nom vide, ou 20 profils déjà enregistrés"
 
-#: crates/halcyon-app/src/ctl_themes.rs:588
+#: crates/halcyon-app/src/ctl_themes.rs:613
 #, placeholders
 msgid "Profil « {name} » appliqué"
 msgstr "Profil « {name} » appliqué"

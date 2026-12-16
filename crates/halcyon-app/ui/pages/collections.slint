@@ -54,7 +54,7 @@ component CollIndexItem inherits Rectangle {
     accessible-checked: root.active;
     accessible-label: root.entry.name;
     accessible-action-default => { root.clicked(); }
-    if root.active: Rectangle { x: 0; y: 8px; width: Theme.perch; height: parent.height - 16px; background: Theme.accent; }
+    if root.active: Rectangle { x: 0; y: 8px; width: Theme.perch; height: parent.height - 16px; border-radius: 1.5px; background: Theme.plumage; }
     HorizontalLayout {
         padding-left: 12px;
         padding-right: 8px;
@@ -88,7 +88,7 @@ component CollGameRow inherits Rectangle {
     height: 56px;
     background: root.grabbed ? Theme.accent.with-alpha(0.18) : root.selected ? Theme.surface-active : ta.has-hover ? Theme.surface : transparent;
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
-    if root.selected: Rectangle { x: 0; width: Theme.perch; background: Theme.accent; }
+    if root.selected: Rectangle { x: 0; width: Theme.perch; border-radius: 1.5px; background: Theme.plumage; }
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => { CollUi.game-index = root.index; }
@@ -530,7 +530,7 @@ export component CollectionPicker inherits Modal {
                         height: 40px;
                         border-radius: Theme.radius;
                         background: i == CollUi.picker-index ? Theme.surface-active : pta.has-hover ? Theme.surface-hover : transparent;
-                        if i == CollUi.picker-index: Rectangle { x: 0; width: Theme.perch; background: Theme.accent; }
+                        if i == CollUi.picker-index: Rectangle { x: 0; width: Theme.perch; border-radius: 1.5px; background: Theme.plumage; }
                         HorizontalLayout {
                             padding-left: 14px;
                             padding-right: 12px;

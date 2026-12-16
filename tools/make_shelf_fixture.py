@@ -21,7 +21,7 @@ sys.argv = [sys.argv[0], target, str(count)]
 import make_demo_fixture as demo  # noqa: E402  (lit sys.argv à l'import)
 
 # La police Inter a été remplacée par Archivo (1.0) : visuels générés avec Archivo.
-demo.FONT = HERE.parent / "crates/halcyon-app/ui/fonts/Archivo-Bold.ttf"
+demo.FONT = HERE.parent / "crates/halcyon-app/ui/fonts/Mattone-Regular.ttf"
 
 SERIES = [
     "Resident Evil 2", "Resident Evil 3", "Resident Evil 4", "Resident Evil Village",

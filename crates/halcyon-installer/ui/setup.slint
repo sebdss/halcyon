@@ -2,11 +2,11 @@
 // Toutes les valeurs affichées (vérifications, progression, fichiers) viennent du moteur
 // d'installation en Rust : rien n'est simulé.
 
-import "../../halcyon-app/ui/fonts/Archivo-Regular.ttf";
-import "../../halcyon-app/ui/fonts/Archivo-Medium.ttf";
-import "../../halcyon-app/ui/fonts/Archivo-SemiBold.ttf";
-import "../../halcyon-app/ui/fonts/ArchivoExpanded-Bold.ttf";
-import "../../halcyon-app/ui/fonts/Archivo-Bold.ttf";
+import "../../halcyon-app/ui/fonts/Ronzino-Regular.otf";
+import "../../halcyon-app/ui/fonts/Ronzino-Medium.otf";
+import "../../halcyon-app/ui/fonts/Ronzino-Bold.otf";
+import "../../halcyon-app/ui/fonts/Mattone-Regular.ttf";
+import "../../halcyon-app/ui/fonts/NectoMono-Regular.otf";
 import { Theme, Icons } from "../../halcyon-app/ui/theme.slint";
 import { PrimaryButton, SecondaryButton, Toggle, TextField, ProgressBar, Icon, Badge, Dropdown } from "../../halcyon-app/ui/components.slint";
 
@@ -227,8 +227,8 @@ export component SetupWindow inherits Window {
     min-width: 860px;
     min-height: 600px;
     no-frame: true;
-    background: #07090d;
-    default-font-family: "Archivo";
+    background: Theme.sidebar;
+    default-font-family: "Ronzino";
 
     property <int> rail: Setup.screen <= 1 ? 0 : Setup.screen == 2 ? 1 : Setup.screen == 3 ? 2 : Setup.screen == 4 ? 3 : Setup.screen == 5 ? 4 : 5;
     property <bool> uninstall-flow: Setup.screen == 7 || Setup.screen == 8;
@@ -274,7 +274,7 @@ export component SetupWindow inherits Window {
         y: 44px;
         width: 240px;
         height: parent.height - 44px;
-        background: #0a0d13cc;
+        background: Theme.bg.with-alpha(0.8);
         Rectangle { x: parent.width - 1px; width: 1px; background: Theme.border; }
         VerticalLayout {
             padding: 28px;

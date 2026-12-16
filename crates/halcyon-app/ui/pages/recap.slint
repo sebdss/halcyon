@@ -15,10 +15,10 @@ component StoryCard inherits Rectangle {
     in property <bool> shown;
     clip: true;
     opacity: root.shown ? 1 : 0;
-    animate opacity { duration: Theme.motion < 2 ? 320ms : 0ms; easing: ease-out; }
+    animate opacity { duration: Theme.motion < 2 ? 320ms : 0ms; easing: Theme.ease-enter; }
     VerticalLayout {
         y: root.shown ? 0 : 24px;
-        animate y { duration: Theme.motion < 2 ? 420ms : 0ms; easing: ease-out; }
+        animate y { duration: Theme.motion < 2 ? 420ms : 0ms; easing: Theme.ease-enter; }
         padding: root.width * 0.09;
         padding-top: root.height * 0.1;
         spacing: root.height * 0.022;

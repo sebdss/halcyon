@@ -103,18 +103,18 @@ component NavItem inherits Rectangle {
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
 
+    // Entrée en pilule : l'active est baignée de plumage, avec un halo discret.
     bg := Rectangle {
-        x: 8px;
-        width: parent.width - 8px;
+        x: 10px;
+        width: parent.width - 20px;
         border-radius: Theme.radius;
-        background: root.active ? Theme.bg : ta.has-hover ? Theme.surface : transparent;
-        animate background { duration: Theme.fast; }
+        background: root.active ? @linear-gradient(90deg, Theme.accent.with-alpha(0.22) 0%, Theme.accent.with-alpha(0.06) 100%) : ta.has-hover ? Theme.surface : transparent;
+        border-width: root.active ? 1px : 0px;
+        border-color: Theme.accent.with-alpha(0.18);
     }
-    // L'entrée active rejoint la page sans arrondi à droite.
-    if root.active: Rectangle { x: parent.width - 8px; width: 8px; background: Theme.bg; }
     if fs.has-focus: Rectangle {
-        x: 6px;
-        width: parent.width - 10px;
+        x: 8px;
+        width: parent.width - 16px;
         y: -2px;
         height: parent.height + 4px;
         border-radius: Theme.radius + 1px;
@@ -123,15 +123,18 @@ component NavItem inherits Rectangle {
     }
     // La perche.
     Rectangle {
-        x: 8px;
+        x: 10px;
         y: (parent.height - self.height) / 2;
         width: Theme.perch;
-        height: root.active ? 18px : 0px;
-        background: Theme.accent;
-        animate height { duration: Theme.normal; easing: ease-out; }
+        height: root.active ? 20px : 0px;
+        border-radius: 1.5px;
+        background: Theme.plumage;
+        drop-shadow-color: Theme.effects ? Theme.glow : transparent;
+        drop-shadow-blur: 8px;
+        animate height { duration: Theme.normal; easing: Theme.ease-pop; }
     }
     ico := Icon {
-        x: root.collapsed ? (parent.width + 8px - self.width) / 2 : 24px;
+        x: root.collapsed ? (parent.width - self.width) / 2 : 26px;
         y: (parent.height - self.height) / 2;
         source: root.icon;
         size: root.quiet ? 16px : 18px;
@@ -144,7 +147,7 @@ component NavItem inherits Rectangle {
         text: root.text;
         color: root.active || ta.has-hover || fs.has-focus ? Theme.text : root.quiet ? Theme.text-dim : Theme.text-muted;
         font-size: root.quiet ? Theme.t-small : Theme.t-body;
-        font-weight: root.active ? 650 : 500;
+        font-weight: root.active ? 700 : 500;
         vertical-alignment: center;
         overflow: elide;
     }
@@ -155,16 +158,16 @@ component NavItem inherits Rectangle {
         height: parent.height;
         text: root.badge;
         color: root.warm-badge ? Theme.warm : Theme.accent;
-        font-family: Theme.display;
+        font-family: Theme.mono;
         font-size: Theme.t-caption;
-        font-weight: 700;
         vertical-alignment: center;
     }
     if root.badge != "" && root.collapsed: Rectangle {
         x: ico.x + ico.width - 2px;
         y: ico.y - 4px;
-        width: 7px;
-        height: 7px;
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
         background: root.warm-badge ? Theme.warm : Theme.accent;
     }
     if root.collapsed && (ta.has-hover || fs.has-focus): Rectangle {
@@ -172,7 +175,7 @@ component NavItem inherits Rectangle {
         y: (parent.height - self.height) / 2;
         width: tip.preferred-width + 16px;
         height: 26px;
-        border-radius: Theme.radius-sm;
+        border-radius: 13px;
         background: Theme.text;
         tip := Text { text: root.text; color: Theme.bg; font-size: Theme.t-caption; font-weight: 500; }
     }
@@ -235,6 +238,9 @@ export component Sidebar inherits Rectangle {
     /// Vrai : icônes seules (réglage « Libellés du menu » désactivé, fenêtre étroite).
     in property <bool> collapsed;
     background: Theme.sidebar;
+    // Lueur du plumage en haut de la colonne et fil de séparation avec la page.
+    Rectangle { height: 220px; y: 0; background: @linear-gradient(180deg, Theme.accent.with-alpha(0.08) 0%, transparent 100%); }
+    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.border; }
     // Mémorise l'onglet ouvert dans chaque espace à onglets.
     property <Page> page: Nav.page;
     changed page => {
@@ -255,21 +261,21 @@ export component Sidebar inherits Rectangle {
             height: 60px;
             WindowDragArea { }
             Image {
-                x: root.collapsed ? (parent.width - self.width) / 2 + 4px : 22px;
-                y: 8px;
+                x: root.collapsed ? (parent.width - self.width) / 2 : 22px;
+                y: 6px;
                 source: Icons.logo;
-                width: 28px;
-                height: 28px;
+                width: 32px;
+                height: 32px;
             }
             if !root.collapsed: Text {
-                x: 60px;
-                y: 8px;
-                height: 28px;
+                x: 64px;
+                y: 6px;
+                height: 32px;
                 text: "Halcyon";
                 color: Theme.text;
                 font-family: Theme.display;
-                font-size: 15px;
-                font-weight: 800;
+                font-size: 17px;
+                letter-spacing: 0.4px;
                 vertical-alignment: center;
             }
         }
@@ -316,7 +322,7 @@ component SpaceTab inherits Rectangle {
         text: root.text;
         color: root.active || ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
         font-size: Theme.t-body;
-        font-weight: root.active ? 650 : 500;
+        font-weight: root.active ? 700 : 500;
         vertical-alignment: center;
     }
     cn := Text {
@@ -326,18 +332,18 @@ component SpaceTab inherits Rectangle {
         height: root.height;
         text: root.count;
         color: root.warm ? Theme.warm : Theme.text-dim;
-        font-family: Theme.display;
+        font-family: Theme.mono;
         font-size: Theme.t-caption;
-        font-weight: 700;
         vertical-alignment: center;
     }
     Rectangle {
         x: 0;
-        y: root.height - 2px;
-        height: 2px;
+        y: root.height - 3px;
+        height: 3px;
+        border-radius: 1.5px;
         width: root.active ? root.width : 0px;
-        background: Theme.accent;
-        animate width { duration: Theme.normal; easing: ease-out; }
+        background: Theme.plumage;
+        animate width { duration: Theme.normal; easing: Theme.ease-enter; }
     }
     if fs.has-focus: Rectangle { x: -6px; width: root.width + 12px; y: 12px; height: root.height - 24px; border-radius: Theme.radius-sm; border-width: Theme.focus-width; border-color: Theme.focus; }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
@@ -365,7 +371,6 @@ export component SpaceBar inherits Rectangle {
             color: Theme.text;
             font-family: Theme.display;
             font-size: 20px;
-            font-weight: 800;
             vertical-alignment: center;
         }
         HorizontalLayout {
@@ -393,21 +398,21 @@ export component SpaceBar inherits Rectangle {
 component SearchPill inherits Rectangle {
     in property <bool> compact;
     in property <bool> on-image;
-    height: 34px;
+    height: 38px;
     accessible-role: button;
     accessible-label: @tr("Rechercher");
     accessible-action-default => { QuickUi.open = true; }
     forward-focus: fs;
     bg := Rectangle {
-        border-radius: Theme.radius;
-        background: root.on-image ? #000000a0 : ta.has-hover ? Theme.surface-hover : Theme.surface;
+        border-radius: root.height / 2;
+        background: root.on-image ? #04060a99 : ta.has-hover ? Theme.surface-hover : Theme.surface;
         border-width: fs.has-focus ? Theme.focus-width : 1px;
-        border-color: fs.has-focus ? Theme.focus : root.on-image ? #ffffff1f : Theme.border;
-        animate background { duration: Theme.fast; }
+        border-color: fs.has-focus ? Theme.focus : root.on-image ? #ffffff1f : ta.has-hover ? Theme.border-strong : Theme.border;
+        animate background, border-color { duration: Theme.normal; easing: Theme.ease-enter; }
     }
     HorizontalLayout {
-        padding-left: 11px;
-        padding-right: 6px;
+        padding-left: 14px;
+        padding-right: 8px;
         spacing: 10px;
         Icon { source: Icons.search; size: 16px; tint: Theme.text-muted; }
         if !root.compact: Text {
@@ -420,12 +425,11 @@ component SearchPill inherits Rectangle {
         }
         if !root.compact: Rectangle {
             width: kbd.preferred-width + 12px;
-            height: 22px;
-            y: 6px;
-            border-radius: Theme.radius-sm;
-            border-width: 1px;
-            border-color: Theme.border-strong;
-            kbd := Text { text: @tr("Ctrl K"); color: Theme.text-muted; font-size: Theme.t-overline; font-weight: 600; }
+            height: 24px;
+            y: 7px;
+            border-radius: 12px;
+            background: Theme.surface-active;
+            kbd := Text { text: @tr("Ctrl K"); color: Theme.text-muted; font-family: Theme.mono; font-size: Theme.t-overline; }
         }
     }
     ta := TouchArea { mouse-cursor: pointer; clicked => { QuickUi.open = true; } }
@@ -446,7 +450,7 @@ component StatusMark inherits HorizontalLayout {
     in property <string> text;
     in property <color> tint;
     spacing: 8px;
-    Rectangle { y: (parent.height - 7px) / 2; width: 7px; height: 7px; background: root.tint; }
+    Rectangle { y: (parent.height - 8px) / 2; width: 8px; height: 8px; border-radius: 4px; background: root.tint; drop-shadow-color: Theme.effects ? root.tint.with-alpha(0.6) : transparent; drop-shadow-blur: 6px; }
     Text { text: root.text; color: Theme.text; font-size: Theme.t-caption; font-weight: 600; vertical-alignment: center; overflow: elide; }
 }
 
@@ -462,7 +466,7 @@ export component TopBar inherits Rectangle {
         height: parent.height + 24px;
         source: Art.fade-top;
         image-fit: fill;
-        colorize: #000000a0;
+        colorize: #04060aa0;
     }
     // Barre de titre intégrée : les zones vides de la barre déplacent la fenêtre.
     WindowDragArea { }
@@ -488,7 +492,7 @@ export component TopBar inherits Rectangle {
         }
         Rectangle { width: 12px; }
         SearchPill {
-            y: 11px;
+            y: 9px;
             compact: root.narrow;
             on-image: root.transparent-bg;
             width: root.narrow ? 34px : min(460px, max(240px, root.width * 0.36));
