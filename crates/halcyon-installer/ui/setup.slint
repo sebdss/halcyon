@@ -227,7 +227,7 @@ export component SetupWindow inherits Window {
     min-height: 600px;
     no-frame: true;
     background: Theme.sidebar;
-    default-font-family: "Ronzino";
+    default-font-family: "Sofia Sans";
 
     property <int> rail: Setup.screen <= 1 ? 0 : Setup.screen == 2 ? 1 : Setup.screen == 3 ? 2 : Setup.screen == 4 ? 3 : Setup.screen == 5 ? 4 : 5;
     property <bool> uninstall-flow: Setup.screen == 7 || Setup.screen == 8;
