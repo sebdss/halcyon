@@ -1,0 +1,160 @@
+// Fiche d'un jeu : onglet Sauvegardes (découpé de pages/game.slint en 2.0).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Art } from "../../theme.slint";
+import { AchievementRow, ProfileRow, ModRow } from "../../types.slint";
+import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../../state.slint";
+import { SessionsUi } from "../../sessions_state.slint";
+import { FortniteUi } from "../../fortnite_state.slint";
+import {
+    GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
+} from "../../components.slint";
+import { Head, HeadRule, PathField } from "common.slint";
+
+export component SavesTab inherits VerticalLayout {
+    in-out property <string> new-path;
+    in-out property <string> note;
+    spacing: 16px;
+
+    HeadRule { }
+    HorizontalLayout {
+        SectionTitle { text: @tr("Sauvegardes"); horizontal-stretch: 1; }
+        if DetailUi.save-busy: Text { text: @tr("Analyse…"); color: Theme.text-dim; font-size: Theme.t-caption; vertical-alignment: center; }
+    }
+    Text {
+        text: @tr("Halcyon conserve des copies versionnées de vos sauvegardes, avant et après chaque session. Une restauration crée toujours d'abord une copie de l'état actuel.");
+        color: Theme.text-dim;
+        font-size: Theme.t-small;
+        wrap: word-wrap;
+    }
+
+    if DetailUi.save-state > 0: Notice {
+        warning: DetailUi.save-state >= 3;
+        text: DetailUi.save-state-text;
+    }
+    if DetailUi.save-state == 0: Notice { text: DetailUi.save-state-text; }
+    if DetailUi.save-state == 3 || DetailUi.save-state == 4: HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        PrimaryButton { text: @tr("Restaurer la version de l'autre PC"); icon: Icons.restore; has-icon: true; clicked => { DetailUi.save-restore-remote(DetailUi.game.id); } }
+        if DetailUi.save-state == 4: SecondaryButton { text: @tr("Garder la version de ce PC"); clicked => { DetailUi.save-keep-local(DetailUi.game.id); } }
+    }
+
+    Head { text: @tr("Emplacements"); }
+    for l[i] in DetailUi.save-locs: Rectangle {
+        height: 48px;
+        Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 6px;
+            spacing: 10px;
+            Icon { source: Icons.folder; size: 16px; tint: l.exists ? Theme.accent : Theme.warm; y: (parent.height - self.height) / 2; }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Text { text: l.path; color: Theme.text; font-size: Theme.t-caption; font-family: "monospace"; overflow: elide; }
+                if !l.exists: Text { text: @tr("Introuvable pour l'instant (le jeu n'a peut-être pas encore sauvegardé)"); color: Theme.warm; font-size: Theme.t-overline; }
+            }
+            IconButton { y: (parent.height - self.height) / 2; icon: Icons.folder; tooltip: @tr("Ouvrir"); clicked => { Actions.open-folder(l.path); } }
+            IconButton { y: (parent.height - self.height) / 2; icon: Icons.trash; active-tint: Theme.danger; tooltip: @tr("Retirer (les fichiers ne sont pas supprimés)"); clicked => { DetailUi.save-remove-location(DetailUi.game.id, i); } }
+        }
+    }
+    if DetailUi.save-cands.length > 0: Text { text: @tr("Emplacements détectés"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
+    for c[i] in DetailUi.save-cands: Rectangle {
+        height: 48px;
+        border-radius: Theme.radius;
+        border-width: 1px;
+        border-color: Theme.border;
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 8px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Text { text: c.reason + (c.confident ? "" : @tr(", correspondance approximative")); color: Theme.text; font-size: Theme.t-caption; font-weight: 600; overflow: elide; }
+                Text { text: c.path; color: Theme.text-dim; font-size: Theme.t-overline; font-family: "monospace"; overflow: elide; }
+            }
+            SecondaryButton { y: (parent.height - self.height) / 2; h: 32px; text: @tr("Associer"); clicked => { DetailUi.save-associate(DetailUi.game.id, i); } }
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        PathField { value <=> root.new-path; folder: true; placeholder: @tr("Ajouter un dossier ou fichier de sauvegarde"); }
+        SecondaryButton { text: @tr("Ajouter"); h: 36px; enabled: root.new-path != ""; clicked => { DetailUi.save-add-location(DetailUi.game.id, root.new-path); root.new-path = ""; } }
+    }
+    HorizontalLayout {
+        spacing: 22px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 10px;
+            Toggle { checked <=> DetailUi.save-auto-before; toggled(v) => { DetailUi.save-set-auto(DetailUi.game.id, v, DetailUi.save-auto-after); } }
+            Text { text: @tr("Avant chaque session"); color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Toggle { checked <=> DetailUi.save-auto-after; toggled(v) => { DetailUi.save-set-auto(DetailUi.game.id, DetailUi.save-auto-before, v); } }
+            Text { text: @tr("Après chaque session"); color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; }
+        }
+    }
+    Text { text: DetailUi.save-root; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+
+    if DetailUi.save-locs.length > 0: HorizontalLayout {
+        spacing: 8px;
+        TextField { text <=> root.note; placeholder: @tr("Note facultative (ex. avant le boss final)"); }
+        PrimaryButton {
+            text: @tr("Sauvegarder maintenant");
+            icon: Icons.save;
+            has-icon: true;
+            enabled: !DetailUi.save-busy;
+            clicked => { DetailUi.save-now(DetailUi.game.id, root.note); root.note = ""; }
+        }
+    }
+
+    if DetailUi.snapshots.length > 0: Head { text: @tr("Historique ({})", DetailUi.snapshots.length); }
+    for sn in DetailUi.snapshots: Rectangle {
+        height: 58px;
+        Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 8px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                spacing: 3px;
+                horizontal-stretch: 1;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: sn.date; color: Theme.text; font-size: Theme.t-small; font-weight: 700; }
+                    Badge { text: sn.reason; }
+                    if sn.other-machine: Badge { text: sn.machine; tint: Theme.warm; }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                Text {
+                    text: @tr("{n} fichier, {}" | "{n} fichiers, {}" % sn.files, sn.size) + (sn.note != "" ? ", " + sn.note : "") + (sn.other-machine ? "" : ", " + sn.machine);
+                    color: Theme.text-dim;
+                    font-size: Theme.t-caption;
+                    overflow: elide;
+                }
+            }
+            IconButton { y: (parent.height - self.height) / 2; icon: Icons.compare; tooltip: @tr("Comparer avec les fichiers actuels"); clicked => { DetailUi.save-compare(DetailUi.game.id, sn.id); } }
+            IconButton { y: (parent.height - self.height) / 2; icon: Icons.restore; tooltip: @tr("Restaurer"); clicked => { DetailUi.save-restore(DetailUi.game.id, sn.id); } }
+            IconButton { y: (parent.height - self.height) / 2; icon: Icons.trash; active-tint: Theme.danger; tooltip: @tr("Supprimer"); clicked => { DetailUi.save-delete(DetailUi.game.id, sn.id); } }
+        }
+    }
+    if DetailUi.save-diff-title != "": Panel {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 4px;
+            Text { text: DetailUi.save-diff-title; color: Theme.text; font-size: Theme.t-small; font-weight: 700; wrap: word-wrap; }
+            for line in DetailUi.save-diff: Text {
+                text: line;
+                color: Theme.text-muted;
+                font-size: Theme.t-caption;
+                font-family: "monospace";
+                overflow: elide;
+            }
+        }
+    }
+}

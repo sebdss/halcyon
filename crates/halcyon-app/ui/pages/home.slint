@@ -4,16 +4,18 @@
 // d'après la configuration enregistrée ; seuls les widgets affichés reçoivent des données.
 // Codes des widgets : voir `halcyon_storage::settings::widget`.
 //
-// Composition « Berge » : pas de cartes. Les étagères de jaquettes reposent sur la page ;
-// les widgets de données sont des colonnes ouvertes par un filet et un titre, comme les
-// rubriques d'un carnet. En mode édition seulement, chaque widget montre son cadre.
+// Composition « Irisation » (2.0) : la scène (un aplat de la couleur du jeu, son titre en très
+// grand, son illustration entière) occupe le haut de la fenêtre, bord à bord. La bande de
+// jaquettes, collée dessous, change le jeu à l'affiche, et toute l'interface change de couleur
+// avec lui. Plus bas, les widgets forment un tableau d'aplats serrés.
 
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { GameCard, WidgetSlot, KeyValue } from "../types.slint";
 import { Nav, Page, Actions, HomeUi, AppUi, LibraryUi, GameMenu, QuickUi } from "../state.slint";
+import { Stage } from "../stage.slint";
 import {
-    GameTile, PrimaryButton, PlayButton, SecondaryButton, TextButton, SectionTitle, Icon, IconButton, BarChart, MeterRow, BigStat,
+    GameTile, GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, SectionTitle, Icon, IconButton, BarChart, MeterRow, BigStat,
     Chip, Overline
 } from "../components.slint";
 
@@ -36,102 +38,128 @@ component Shelf inherits Rectangle {
     }
 }
 
-/// Fait d'une fiche : légende au-dessus, valeur composée dans la police d'affichage.
-component Fact inherits VerticalLayout {
-    in property <string> label;
-    in property <string> value;
-    spacing: 4px;
-    Text { text: root.label; color: Theme.text-dim; font-size: Theme.t-caption; }
-    Text { text: root.value == "" ? "—" : root.value; color: Theme.text; font-family: Theme.display; font-size: Theme.t-subheading; font-weight: 700; overflow: elide; }
+/// Actions du jeu à l'affiche, posées sur l'aplat de la scène.
+component StageActions inherits HorizontalLayout {
+    in property <bool> big: true;
+    spacing: 10px;
+    alignment: start;
+    PlayButton {
+        big: root.big;
+        text: HomeUi.hero.installed ? @tr("Jouer") : @tr("Non installé");
+        enabled: HomeUi.hero.installed;
+        clicked => { Actions.play(HomeUi.hero.id); }
+    }
+    SecondaryButton {
+        on-field: true;
+        text: @tr("Voir la fiche");
+        h: root.big ? 64px : Theme.control-height;
+        clicked => { Actions.open-game(HomeUi.hero.id); }
+    }
+    IconButton {
+        glass: true;
+        size: root.big ? 64px : Theme.control-height;
+        icon-size: root.big ? 22px : 18px;
+        icon: HomeUi.hero.favorite ? Icons.star-filled : Icons.star;
+        tint: Theme.on-field;
+        active-tint: Theme.on-field;
+        tooltip: HomeUi.hero.favorite ? @tr("Retirer des favoris") : @tr("Ajouter aux favoris");
+        clicked => { Actions.toggle-favorite(HomeUi.hero.id); }
+    }
 }
 
-/// Planche du jeu à reprendre : bannière, sinon jaquette recadrée, sinon planche générée.
-component HeroArt inherits Rectangle {
-    clip: true;
-    border-radius: Theme.radius-cover;
-    background: HomeUi.hero.color-a.mix(#101215, 0.55);
-    if HomeUi.hero.has-banner: Image { width: parent.width; height: parent.height; source: HomeUi.hero.banner; image-fit: cover; }
-    if !HomeUi.hero.has-banner && HomeUi.hero.has-cover: Image { width: parent.width; height: parent.height; source: HomeUi.hero.cover; image-fit: cover; }
-    if !HomeUi.hero.has-banner && !HomeUi.hero.has-cover: Rectangle {
-        y: 0;
-        height: 4px;
-        background: HomeUi.hero.color-b;
+/// Jeu de la bande : un clic (ou le focus) le met à l'affiche, un second ouvre sa fiche.
+component BandItem inherits Rectangle {
+    in property <GameCard> game;
+    property <bool> shown: root.game.id == HomeUi.hero.id;
+    accessible-role: button;
+    accessible-label: root.game.title;
+    accessible-action-default => { root.act(); }
+    forward-focus: fs;
+    function act() {
+        if (root.shown) { Actions.open-game(root.game.id); } else { HomeUi.select-hero(root.game.id); }
     }
-    if !HomeUi.hero.has-banner && !HomeUi.hero.has-cover: Text {
-        x: 28px;
-        y: 18px;
-        text: HomeUi.hero.initials;
-        color: #ffffff24;
-        font-family: Theme.display;
-        font-size: parent.height * 0.5;
-        font-weight: 800;
-    }
-    // Logo officiel du jeu, posé en bas à gauche de la planche.
-    if HomeUi.hero.has-logo: Image {
-        x: 24px;
-        y: parent.height - self.height - 22px;
-        width: min(parent.width * 0.42, 320px);
-        height: parent.height * 0.32;
-        source: HomeUi.hero.logo;
-        image-fit: contain;
-        horizontal-alignment: left;
-        vertical-alignment: bottom;
-    }
-    Rectangle { border-radius: Theme.radius-cover; border-width: 1px; border-color: #ffffff12; }
-}
-
-/// « Reprendre » : le dernier jeu installé lancé. En tête de page : texte à gauche, planche
-/// à droite ; en widget (`card`) ou dans une fenêtre étroite : planche au-dessus, texte dessous.
-component Hero inherits Rectangle {
-    in property <bool> card: false;
-    property <bool> stacked: root.card || root.width < 860px;
-    height: root.stacked ? root.width * 0.42 + text-col.preferred-height + 20px : 360px;
-
-    art := HeroArt {
-        x: root.stacked ? 0px : root.width * 0.42;
-        y: 0px;
-        width: root.stacked ? root.width : root.width * 0.58;
-        height: root.stacked ? root.width * 0.42 : root.height;
-    }
-    text-col := VerticalLayout {
+    // Repère du jeu à l'affiche : bloc plein accroché à la scène.
+    if root.shown: Rectangle { x: 0px; y: 0px; height: 8px; background: Theme.accent; }
+    GameCover {
         x: 0px;
-        y: root.stacked ? art.height + 20px : 0px;
-        width: root.stacked ? root.width : root.width * 0.42 - 40px;
-        height: root.stacked ? self.preferred-height : root.height;
-        spacing: 14px;
-        alignment: root.stacked ? LayoutAlignment.start : LayoutAlignment.end;
-
-        Text { text: HomeUi.hero-kicker; color: Theme.accent; font-size: Theme.t-small; font-weight: 600; }
-        Text {
-            text: HomeUi.hero.title;
-            color: Theme.text;
-            font-family: Theme.display;
-            font-size: root.card ? Theme.t-heading + 4px : Theme.t-title + 6px;
-            font-weight: 800;
-            wrap: word-wrap;
-        }
-        HorizontalLayout {
-            padding-top: 6px;
-            padding-bottom: 10px;
-            spacing: 28px;
-            alignment: start;
-            Fact { label: @tr("Temps de jeu"); value: HomeUi.hero.playtime; }
-            Fact { label: @tr("Dernière partie"); value: HomeUi.hero.last-played; }
-            if !root.card: Fact { label: @tr("Source"); value: HomeUi.hero.source; }
-        }
-        HorizontalLayout {
-            spacing: Theme.s3;
-            alignment: start;
-            PlayButton {
-                big: !root.card;
-                text: HomeUi.hero.installed ? @tr("Jouer") : @tr("Non installé");
-                enabled: HomeUi.hero.installed;
-                clicked => { Actions.play(HomeUi.hero.id); }
+        y: 20px;
+        width: root.width;
+        height: root.width * 1.5;
+        source: root.game.cover;
+        has-image: root.game.has-cover;
+        color-a: root.game.color-a;
+        color-b: root.game.color-b;
+        initials: root.game.initials;
+        title: root.game.title;
+        show-title: false;
+    }
+    if fs.has-focus || ta.has-hover: Rectangle {
+        x: -4px;
+        y: 16px;
+        width: parent.width + 8px;
+        height: root.width * 1.5 + 8px;
+        border-radius: Theme.radius-cover + 3px;
+        border-width: fs.has-focus ? 3px : 2px;
+        border-color: fs.has-focus ? Theme.focus : Theme.accent;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.act(); }
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.up) {
+                GameMenu.request(root.game.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
             }
-            SecondaryButton {
-                text: @tr("Voir la fiche");
-                h: root.card ? Theme.control-height : 48px;
-                clicked => { Actions.open-game(HomeUi.hero.id); }
+        }
+    }
+    fs := FocusScope {
+        focus-on-click: false;
+        focus-changed-event => { if (self.has-focus && !root.shown) { HomeUi.select-hero(root.game.id); } }
+        key-pressed(event) => {
+            if (event.text == Key.Return) { Actions.open-game(root.game.id); return accept; }
+            if (event.text == " ") { Actions.play(root.game.id); return accept; }
+            reject
+        }
+    }
+}
+
+/// Bande des derniers jeux, collée sous la scène : on y choisit le jeu à l'affiche.
+component Band inherits Rectangle {
+    property <length> tile: 124px;
+    property <length> gap: 14px;
+    property <int> fit: max(1, floor((root.width - 2 * Theme.page-padding - 150px + root.gap) / (root.tile + root.gap)));
+    property <int> count: min(root.fit, HomeUi.recent.length);
+    height: root.tile * 1.5 + 44px;
+    background: Theme.sidebar;
+    for g[i] in HomeUi.recent: BandItem {
+        visible: i < root.fit;
+        x: Theme.page-padding + i * (root.tile + root.gap);
+        width: root.tile;
+        height: root.height;
+        game: g;
+    }
+    all := Rectangle {
+        x: Theme.page-padding + root.count * (root.tile + root.gap);
+        y: 20px;
+        width: 136px;
+        height: root.tile * 1.5;
+        border-radius: Theme.radius-cover;
+        background: all-ta.has-hover ? Theme.surface-active : Theme.surface;
+        accessible-role: button;
+        accessible-label: @tr("Tout voir");
+        accessible-action-default => { Nav.go(Page.library); }
+        VerticalLayout {
+            padding: 16px;
+            alignment: end;
+            Text { text: HomeUi.stats.total; color: Theme.text; font-family: Theme.display; font-size: Theme.d-display; font-weight: 800; }
+            Text { text: @tr("Tout voir"); color: Theme.accent; font-size: Theme.t-small; font-weight: 700; }
+        }
+        if all-fs.has-focus: Rectangle { border-radius: Theme.radius-cover; border-width: 3px; border-color: Theme.focus; }
+        all-ta := TouchArea { mouse-cursor: pointer; clicked => { Nav.go(Page.library); } }
+        all-fs := FocusScope {
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (event.text == Key.Return || event.text == " ") { Nav.go(Page.library); return accept; }
+                reject
             }
         }
     }
@@ -144,13 +172,13 @@ component Welcome inherits Rectangle {
         width: min(660px, root.width - 2 * Theme.page-padding);
         alignment: center;
         spacing: 16px;
-        Image { source: Icons.logo; width: 56px; height: 56px; horizontal-alignment: left; }
+        Image { source: Icons.logo; width: 64px; height: 64px; horizontal-alignment: left; }
         Text {
             text: @tr("Bienvenue dans Halcyon");
             color: Theme.text;
             font-family: Theme.display;
-            font-size: Theme.t-title;
-            font-weight: 800;
+            font-size: Theme.d-display;
+            wrap: word-wrap;
         }
         Text {
             text: @tr("Toute votre ludothèque au même endroit. Halcyon détecte les jeux installés via Steam et Epic Games, et les jeux rangés dans vos propres dossiers.");
@@ -214,25 +242,26 @@ component WidgetFrame inherits Rectangle {
     in property <string> action;
     in property <bool> bare;
     callback action-clicked;
-    border-radius: Theme.radius;
-    border-width: HomeUi.editing ? 1px : 0px;
-    border-color: Theme.accent.with-alpha(0.5);
-    background: HomeUi.editing ? Theme.accent.with-alpha(0.04) : transparent;
-    if !root.bare && !HomeUi.editing: Rectangle { y: 0; height: 1px; background: Theme.border-strong; }
+    // Un widget de données est un aplat ; les étagères de jaquettes restent posées sur la page.
+    property <bool> card: !root.bare || HomeUi.editing;
+    border-radius: Theme.radius-lg;
+    border-width: HomeUi.editing ? 2px : 0px;
+    border-color: Theme.accent;
+    background: HomeUi.editing ? Theme.accent.with-alpha(0.05) : root.bare ? transparent : Theme.surface;
 
     VerticalLayout {
-        padding-left: HomeUi.editing ? Theme.s4 : 0px;
-        padding-right: HomeUi.editing ? Theme.s4 : 0px;
-        padding-bottom: HomeUi.editing ? Theme.s4 : 0px;
-        padding-top: HomeUi.editing ? Theme.s4 : root.bare ? 0px : 14px;
+        padding-left: root.card ? 22px : 0px;
+        padding-right: root.card ? 22px : 0px;
+        padding-bottom: root.card ? 20px : 0px;
+        padding-top: root.card ? 18px : 14px;
         spacing: Theme.s4;
         alignment: start;
         HorizontalLayout {
             spacing: Theme.s2;
-            height: 30px;
-            Text { text: root.slot.title; color: Theme.text; font-family: Theme.display; font-size: root.bare ? Theme.t-subheading + 2px : Theme.t-subheading; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+            height: 36px;
+            Text { text: root.slot.title; color: Theme.text; font-family: Theme.display; font-size: Theme.d-heading; font-weight: 800; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
             if !HomeUi.editing && root.action != "": TextButton {
-                y: 1px;
+                y: 5px;
                 text: root.action;
                 clicked => { root.action-clicked(); }
             }
@@ -275,7 +304,7 @@ export component HomePage inherits Rectangle {
     /// Largeur utile et gouttière : la largeur de chaque widget en découle (pas de
     /// dépendance au contenu, donc pas de boucle de mise en page).
     property <length> pad: Theme.page-padding;
-    property <length> gap: Theme.s6;
+    property <length> gap: 12px;
     property <length> inner: root.width - 2 * root.pad;
     property <length> colw: (root.inner - 2 * root.gap) / 3;
     property <bool> hero-on-top: HomeUi.hero-first && HomeUi.has-hero && !HomeUi.minimal && !HomeUi.editing;
@@ -286,14 +315,24 @@ export component HomePage inherits Rectangle {
         content-height: content.preferred-height;
         content := VerticalLayout {
             width: root.width;
-            spacing: Theme.s7 - 8px;
-            padding-top: Theme.s6;
+            spacing: root.gap;
+            padding-top: root.hero-on-top ? 0px : Theme.s6;
             padding-bottom: 48px;
 
-            if root.hero-on-top: HorizontalLayout {
-                padding-left: root.pad;
-                padding-right: root.pad;
-                Hero { }
+            // La scène et sa bande : bord à bord, sans marge entre elles.
+            if root.hero-on-top: VerticalLayout {
+                padding-bottom: Theme.s5;
+                Stage {
+                    game: HomeUi.hero;
+                    lead: HomeUi.hero-kicker;
+                    note: HomeUi.hero-meta;
+                    running: sv.content-y > -self.height;
+                    stacked: root.width < 900px;
+                    art-height: clamp(root.height - 260px, 90px, 320px);
+                    stage-height: clamp(root.height - 250px, 400px, 760px);
+                    StageActions { }
+                }
+                if HomeUi.recent.length > 0: Band { }
             }
 
             // Mode minimaliste : recherche immédiate et lancement en un clic.
@@ -367,9 +406,10 @@ export component HomePage inherits Rectangle {
                 }
             }
 
-            // Le bandeau en tête est déjà affiché en pleine largeur (hors édition).
+            // La scène en tête est déjà affichée (hors édition), et sa bande montre les jeux
+            // récents : leur étagère ne se répète pas.
             for row[ri] in HomeUi.widget-rows: HorizontalLayout {
-                visible: !(ri == 0 && HomeUi.hero-first && HomeUi.has-hero && !HomeUi.editing);
+                visible: !(ri == 0 && HomeUi.hero-first && HomeUi.has-hero && !HomeUi.editing) && !(root.hero-on-top && row.slots.length == 1 && row.slots[0].kind == 1);
                 height: self.visible ? self.preferred-height : 0px;
                 padding-left: root.pad;
                 padding-right: root.pad;
@@ -383,7 +423,13 @@ export component HomePage inherits Rectangle {
 
                     // « Continuer à jouer » ailleurs qu'en tête de page.
                     if s.kind == 0: VerticalLayout {
-                        if HomeUi.has-hero && !HomeUi.editing: Hero { card: s.span < 3; }
+                        if HomeUi.has-hero && !HomeUi.editing: Stage {
+                            stacked: true;
+                            game: HomeUi.hero;
+                            lead: HomeUi.hero-kicker;
+                            note: HomeUi.hero-meta;
+                            StageActions { big: false; }
+                        }
                         if HomeUi.editing: WidgetFrame {
                             slot: s;
                             first: is-first;
@@ -464,7 +510,7 @@ export component HomePage inherits Rectangle {
                         for a in HomeUi.recent-achievements: Rectangle {
                             height: 48px;
                             border-radius: Theme.radius-sm;
-                            background: a-ta.has-hover ? Theme.surface : transparent;
+                            background: a-ta.has-hover ? Theme.surface-hover : transparent;
                             a-ta := TouchArea {
                                 mouse-cursor: pointer;
                                 clicked => { Actions.open-game(a.game-id); }
@@ -521,7 +567,7 @@ export component HomePage inherits Rectangle {
                             VerticalLayout {
                                 spacing: 4px;
                                 alignment: start;
-                                Text { text: HomeUi.last-session-duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title + 6px; font-weight: 800; }
+                                Text { text: HomeUi.last-session-duration; color: Theme.text; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
                                 Text { text: HomeUi.last-session-game; color: Theme.text; font-size: Theme.t-small; font-weight: 600; overflow: elide; }
                                 Text { text: HomeUi.last-session-when; color: Theme.text-dim; font-size: Theme.t-caption; overflow: elide; }
                             }

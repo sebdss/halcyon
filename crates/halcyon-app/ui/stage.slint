@@ -1,0 +1,126 @@
+// La scène : le jeu en grand, en tête de l'accueil et de la fiche.
+//
+// Deux plans nets, comme une affiche : à gauche un aplat de la couleur du jeu, qui porte le
+// titre et les actions ; à droite l'illustration entière, sans voile ni fondu. Le texte n'est
+// jamais posé sur l'image : sa lisibilité ne dépend pas de la bannière.
+
+import { Theme, Icons } from "theme.slint";
+import { GameDetail } from "types.slint";
+import { GameCover } from "components.slint";
+
+/// Illustration : bannière (ou suite d'images en fondu), sinon jaquette entière sur l'aplat.
+export component StageArt inherits Rectangle {
+    in property <GameDetail> game;
+    /// Bannière puis captures (au moins deux images) : fondu et lent travelling.
+    in property <[image]> slides;
+    /// Fausse quand la scène est sortie de l'écran : plus d'animation.
+    in property <bool> running: true;
+    property <bool> slideshow: root.slides.length >= 2;
+    property <duration> slide-time: 8s;
+    clip: true;
+    background: Theme.surface;
+    if root.game.has-banner && !root.slideshow: Image {
+        width: parent.width;
+        height: parent.height;
+        source: root.game.banner;
+        image-fit: cover;
+    }
+    if root.slideshow: Rectangle {
+        property <int> n: root.slides.length;
+        property <float> phase: root.running ? animation-tick() / root.slide-time : 0;
+        property <int> cur: mod(floor(self.phase), self.n);
+        property <int> prev: mod(self.cur - 1 + self.n, self.n);
+        property <float> p: Theme.motion == 0 ? self.phase - floor(self.phase) : 0;
+        for img[i] in root.slides: Image {
+            property <float> t: i == parent.cur ? parent.p : 1;
+            property <float> zoom: Theme.motion == 0 ? 1.04 + 0.08 * self.t : 1;
+            visible: i == parent.cur || i == parent.prev;
+            width: parent.width * self.zoom;
+            height: parent.height * self.zoom;
+            x: -(self.width - parent.width) * (mod(i, 2) == 0 ? self.t : 1 - self.t);
+            y: -(self.height - parent.height) / 2;
+            source: img;
+            image-fit: cover;
+            opacity: i == parent.cur ? 1 : 0;
+            animate opacity { duration: Theme.motion < 2 ? 1400ms : 0ms; easing: Theme.ease-move; }
+        }
+    }
+    if !root.game.has-banner && !root.slideshow: GameCover {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        height: parent.height * 0.82;
+        width: self.height / 1.5;
+        source: root.game.cover;
+        has-image: root.game.has-cover;
+        color-a: root.game.color-a;
+        color-b: root.game.color-b;
+        initials: root.game.initials;
+        title: root.game.title;
+    }
+}
+
+/// Scène complète. Les actions (Jouer…) sont fournies par la page.
+export component Stage inherits Rectangle {
+    in property <GameDetail> game;
+    in property <[image]> slides;
+    in property <bool> running: true;
+    /// Ligne au-dessus du titre : provenance, « Reprendre »…
+    in property <string> lead;
+    /// Ligne sous le titre : studio, temps de jeu, dernière partie.
+    in property <string> note;
+    /// Empilée (fenêtre étroite, widget) : illustration au-dessus, aplat dessous.
+    in property <bool> stacked;
+    in property <length> stage-height: 520px;
+    /// Hauteur de l'illustration quand la scène est empilée.
+    in property <length> art-height: min(root.width * 0.4, 320px);
+    property <length> field-w: root.stacked ? root.width : clamp(root.width * 0.42, 430px, 860px);
+    property <length> pad: root.stacked ? 24px : Theme.page-padding;
+    // Titre à la taille de la place : au plus deux lignes, selon sa longueur, la largeur de
+    // l'aplat et la hauteur qui reste au-dessus des actions. Il rapetisse, il n'est pas coupé.
+    property <int> n: max(1, root.game.title.character-count);
+    property <length> room: root.field-w - 2 * root.pad;
+    property <length> title-size: max(26px, min(root.stacked ? Theme.d-display : Theme.d-hero * 1.15,
+        root.room / 4.2, root.room * 4.1 / root.n, root.stacked ? 1000px : (root.stage-height - 210px) / (root.n > 14 ? 2 : 1.2)));
+    height: root.stacked ? root.art-height + col.preferred-height + 44px : root.stage-height;
+
+    StageArt {
+        x: root.stacked ? 0px : root.field-w;
+        y: 0px;
+        width: root.stacked ? root.width : root.width - root.field-w;
+        height: root.stacked ? root.art-height : root.height;
+        game: root.game;
+        slides: root.slides;
+        running: root.running;
+    }
+    Rectangle {
+        x: 0px;
+        y: root.stacked ? root.height - self.height : 0px;
+        width: root.field-w;
+        height: root.stacked ? col.preferred-height + 44px : root.height;
+        background: Theme.field;
+        clip: true;
+        col := VerticalLayout {
+            x: root.pad;
+            width: parent.width - 2 * root.pad;
+            y: root.stacked ? 22px : 0px;
+            height: root.stacked ? self.preferred-height : root.height;
+            padding-top: root.stacked ? 0px : 34px;
+            padding-bottom: root.stacked ? 0px : 34px;
+            spacing: 0px;
+            Text { text: root.lead; color: Theme.on-field-muted; font-size: Theme.t-body; font-weight: 700; overflow: elide; }
+            if !root.stacked: Rectangle { vertical-stretch: 1; }
+            Text {
+                text: root.game.title;
+                color: Theme.on-field;
+                font-family: Theme.display;
+                font-size: root.title-size;
+                font-weight: 800;
+                wrap: word-wrap;
+                accessible-role: text;
+            }
+            if root.note != "": Text { text: root.note; color: Theme.on-field-muted; font-size: Theme.t-subheading; wrap: word-wrap; }
+            Rectangle { height: 26px; }
+            @children
+        }
+    }
+}

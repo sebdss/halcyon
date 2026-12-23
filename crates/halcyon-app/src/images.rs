@@ -10,7 +10,7 @@ use halcyon_core::util::stable_hash;
 use halcyon_core::GameId;
 use image::imageops::FilterType;
 use image::{DynamicImage, GenericImageView, ImageReader};
-use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
+use slint::{Color, Image, Rgba8Pixel, SharedPixelBuffer};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -92,6 +92,8 @@ struct Inner {
     map: HashMap<ImageKey, Entry>,
     pending: HashSet<ImageKey>,
     failed: HashSet<ImageKey>,
+    /// Dominante de chaque jaquette déjà vue (jamais évincée : 8 octets par jeu).
+    colors: HashMap<GameId, (Color, Color)>,
     bytes: usize,
     tick: u64,
 }
@@ -167,6 +169,9 @@ impl ImageCache {
         match result {
             Ok(buffer) => {
                 let bytes = (buffer.width() * buffer.height() * 4) as usize;
+                if key.kind == Kind::Cover {
+                    inner.colors.insert(key.game, dominant_colors(buffer.as_bytes()));
+                }
                 inner.tick += 1;
                 let tick = inner.tick;
                 let image = Image::from_rgba8(buffer);
@@ -182,9 +187,15 @@ impl ImageCache {
         }
     }
 
+    /// Couleurs du jeu, tirées de sa jaquette ; `None` tant qu'elle n'a pas été décodée.
+    pub fn colors(&self, game: GameId) -> Option<(Color, Color)> {
+        self.inner.borrow().colors.get(&game).copied()
+    }
+
     /// Oublie les visuels d'un jeu (fichier remplacé, téléchargé…).
     pub fn invalidate(&self, game: GameId) {
         let mut inner = self.inner.borrow_mut();
+        inner.colors.remove(&game);
         for kind in [Kind::Cover, Kind::Banner, Kind::Logo, Kind::Icon, Kind::Shot, Kind::Slide, Kind::Ambient, Kind::CoverLarge, Kind::Spine] {
             let key = ImageKey { game, kind };
             if let Some(e) = inner.map.remove(&key) {
@@ -256,6 +267,51 @@ fn to_buffer(img: DynamicImage) -> SharedPixelBuffer<Rgba8Pixel> {
     SharedPixelBuffer::clone_from_slice(rgba.as_raw(), rgba.width(), rgba.height())
 }
 
+/// Dominante d'une image RGBA : la teinte la plus présente, pondérée par sa vivacité (un ciel
+/// gris ne l'emporte pas sur un logo rouge), et le même ton assombri. Une image sans couleur
+/// donne un gris : l'interface reste alors neutre.
+fn dominant_colors(rgba: &[u8]) -> (Color, Color) {
+    const BINS: usize = 24;
+    let mut bins = [[0f32; 4]; BINS];
+    let (mut grey, mut count) = (0f32, 0f32);
+    // Un pixel sur sept : assez pour une dominante, environ 0,1 ms par jaquette.
+    for px in rgba.chunks_exact(4).step_by(7) {
+        let [r, g, b] = [f32::from(px[0]) / 255.0, f32::from(px[1]) / 255.0, f32::from(px[2]) / 255.0];
+        let (max, min) = (r.max(g).max(b), r.min(g).min(b));
+        let chroma = max - min;
+        grey += max;
+        count += 1.0;
+        if chroma < 0.08 {
+            continue;
+        }
+        let hue = if max == r {
+            ((g - b) / chroma).rem_euclid(6.0)
+        } else if max == g {
+            (b - r) / chroma + 2.0
+        } else {
+            (r - g) / chroma + 4.0
+        };
+        let bin = &mut bins[((hue / 6.0 * BINS as f32) as usize).min(BINS - 1)];
+        let w = chroma * chroma;
+        bin[0] += r * w;
+        bin[1] += g * w;
+        bin[2] += b * w;
+        bin[3] += w;
+    }
+    let to = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let pair = |r: f32, g: f32, b: f32| (Color::from_rgb_u8(to(r), to(g), to(b)), Color::from_rgb_u8(to(r * 0.45), to(g * 0.45), to(b * 0.45)));
+    // Deux tranches voisines comptent ensemble : une teinte à cheval n'est pas pénalisée.
+    let score = |i: usize| bins[i][3] + bins[(i + 1) % BINS][3];
+    let best = (0..BINS).max_by(|&a, &b| score(a).total_cmp(&score(b))).unwrap_or(0);
+    let weight = score(best);
+    if count == 0.0 || weight / count < 0.002 {
+        let v = if count == 0.0 { 0.4 } else { grey / count };
+        return pair(v, v, v);
+    }
+    let sum = |c: usize| (bins[best][c] + bins[(best + 1) % BINS][c]) / weight;
+    pair(sum(0), sum(1), sum(2))
+}
+
 /// Taille totale d'un dossier (miniatures), en octets.
 pub fn dir_size(dir: &Path) -> u64 {
     std::fs::read_dir(dir)
@@ -286,5 +342,20 @@ mod tests {
         let banner = load(&src, Kind::Banner, &thumbs).unwrap();
         assert_eq!(banner.width(), 1200, "pas d'agrandissement");
         assert!(load(&tmp.path().join("absent.jpg"), Kind::Cover, &thumbs).is_err());
+    }
+
+    #[test]
+    fn dominant_color_follows_the_vivid_hue_and_stays_grey_without_colour() {
+        // Trois quarts de gris, un quart de rouge vif : le rouge donne la teinte.
+        let mut px = vec![];
+        for i in 0..4000 {
+            px.extend_from_slice(if i % 4 == 0 { &[210, 30, 40, 255] } else { &[120, 122, 121, 255] });
+        }
+        let (a, b) = dominant_colors(&px);
+        assert!(a.red() > 180 && a.green() < 70 && a.blue() < 80, "{a:?}");
+        assert!(b.red() < a.red(), "second ton plus sombre");
+        let (g, _) = dominant_colors(&[90, 90, 90, 255].repeat(500));
+        assert!(g.red() == g.green() && g.green() == g.blue(), "{g:?}");
+        let _ = dominant_colors(&[]);
     }
 }

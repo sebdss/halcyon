@@ -2,7 +2,7 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { EmulatorRow, PlatformRow, PlatformChoice } from "../types.slint";
 import { EmuUi, AppUi, Actions } from "../state.slint";
-import { Panel, PrimaryButton, SecondaryButton, IconButton, SectionTitle, Icon, Badge, TextField, Toggle, Dropdown, ListItem, Rubric } from "../components.slint";
+import { Panel, PrimaryButton, SecondaryButton, IconButton, SectionTitle, Icon, Badge, TextField, Toggle, Dropdown, ListItem, Rubric, RubricHead } from "../components.slint";
 
 component EmulatorCard inherits ListItem {
     active: root.emu.detected;
@@ -139,7 +139,7 @@ component EmulatorForm inherits Panel {
         padding: 20px;
         spacing: 12px;
         HorizontalLayout {
-            Text { text: EmuUi.form-id == "" ? @tr("Ajouter un émulateur") : @tr("Modifier l'émulateur"); color: Theme.text; font-family: Theme.display; font-size: Theme.t-heading; font-weight: 700; horizontal-stretch: 1; }
+            Text { text: EmuUi.form-id == "" ? @tr("Ajouter un émulateur") : @tr("Modifier l'émulateur"); color: Theme.text; font-family: Theme.display; font-size: Theme.d-heading; font-weight: 800; horizontal-stretch: 1; }
             IconButton { icon: Icons.close; icon-size: 16px; tooltip: @tr("Fermer"); clicked => { EmuUi.form-open = false; } }
         }
         Text { text: @tr("Nom"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
@@ -278,7 +278,7 @@ export component EmulatorsPage inherits Rectangle {
 
             if EmuUi.form-open: EmulatorForm { }
 
-            Rubric { title: @tr("Bibliothèques de ROM"); }
+            RubricHead { title: @tr("Bibliothèques de ROM"); }
             Panel {
                 HorizontalLayout {
                     padding: 18px;
@@ -312,7 +312,7 @@ export component EmulatorsPage inherits Rectangle {
             }
             for p in EmuUi.platforms: PlatformCard { platform: p; }
 
-            Rubric { title: @tr("Émulateurs"); }
+            RubricHead { title: @tr("Émulateurs"); }
             for e in EmuUi.emulators: EmulatorCard { emu: e; }
         }
     }

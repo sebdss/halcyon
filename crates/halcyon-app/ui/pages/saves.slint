@@ -31,7 +31,7 @@ component FolderField inherits HorizontalLayout {
 component SaveRow inherits Rectangle {
     in property <SaveGameRow> game;
     height: Theme.row-height + 6px;
-    background: ta.has-hover ? Theme.surface : transparent;
+    background: ta.has-hover ? Theme.surface-hover : transparent;
     ta := TouchArea { mouse-cursor: pointer; clicked => { Actions.open-game(root.game.id); } }
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
     // Perche orange : la version la plus récente a été faite sur un autre PC.
@@ -68,7 +68,7 @@ component SaveRow inherits Rectangle {
         VerticalLayout {
             alignment: center;
             spacing: 3px;
-            Text { text: root.game.size; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; horizontal-alignment: right; }
+            Text { text: root.game.size; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; horizontal-alignment: right; }
             Text { text: @tr("{n} sauvegarde" | "{n} sauvegardes" % root.game.count); color: Theme.text-dim; font-size: Theme.t-caption; horizontal-alignment: right; }
         }
         Icon { y: (parent.height - self.height) / 2; source: Icons.chevron-right; size: 16px; tint: ta.has-hover ? Theme.text : Theme.text-dim; }
@@ -82,7 +82,7 @@ export component SavesPage inherits Rectangle {
             width: root.width;
             padding: Theme.page-padding;
             padding-top: 32px;
-            spacing: 36px;
+            spacing: 12px;
             alignment: start;
 
             PageHeader {
@@ -101,7 +101,7 @@ export component SavesPage inherits Rectangle {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     spacing: 8px;
-                    Text { text: SavesUi.games.length; color: Theme.text; font-family: Theme.display; font-size: Theme.t-display + 4px; font-weight: 800; }
+                    Text { text: SavesUi.games.length; color: Theme.text; font-family: Theme.display; font-size: Theme.d-display; font-weight: 800; }
                     Text { text: SavesUi.summary != "" ? SavesUi.summary : @tr("Jeux suivis"); color: Theme.text-muted; font-size: Theme.t-small; wrap: word-wrap; }
                 }
                 VerticalLayout {
@@ -137,7 +137,7 @@ export component SavesPage inherits Rectangle {
                 alignment: start;
                 VerticalLayout {
                     width: min(880px, root.width - 2 * Theme.page-padding);
-                    spacing: 36px;
+                    spacing: 12px;
 
                     Rubric {
                         title: @tr("Dépôt principal");

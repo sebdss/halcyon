@@ -112,7 +112,7 @@ impl Controller {
     /// Étagères depuis la bibliothèque en mémoire : Récents, Favoris, chaque collection
     /// (dans l'ordre choisi), Tous. Les étagères vides sont omises.
     pub(crate) fn rebuild_shelves(&self) {
-        let theme_accent = Color::from_rgb_u8(0x3d, 0x9b, 0xe9);
+        let theme_accent = Color::from_rgb_u8(0x0f, 0x86, 0xa8);
         let theme_warm = Color::from_rgb_u8(0xc2, 0x5a, 0x1c);
         let neutral = Color::from_rgb_u8(0x5c, 0x6b, 0x7a);
         let mut shelves: Vec<ShelfDef> = Vec::new();

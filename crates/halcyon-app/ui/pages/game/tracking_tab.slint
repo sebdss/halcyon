@@ -1,0 +1,249 @@
+// Fiche d'un jeu : onglet Statistiques (suivi, Fortnite) (découpé de pages/game.slint en 2.0).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Art } from "../../theme.slint";
+import { AchievementRow, ProfileRow, ModRow } from "../../types.slint";
+import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../../state.slint";
+import { SessionsUi } from "../../sessions_state.slint";
+import { FortniteUi } from "../../fortnite_state.slint";
+import {
+    GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
+} from "../../components.slint";
+import { Head, HeadRule } from "common.slint";
+
+export component StatusChips inherits HorizontalLayout {
+    spacing: 8px;
+    alignment: start;
+    for label[i] in [@tr("Aucun statut"), @tr("À jouer"), @tr("En cours"), @tr("Terminé"), @tr("Abandonné")]: Chip {
+        text: label;
+        checked: DetailUi.game.status == i;
+        toggled => { DetailUi.set-status(DetailUi.game.id, i); }
+    }
+}
+
+/// Statistiques Fortnite du compte (1.5.1), par fortnite-api.com.
+export component FortniteStats inherits VerticalLayout {
+    in-out property <string> fn-name: FortniteUi.name;
+    in-out property <string> fn-key: FortniteUi.key;
+    in-out property <int> fn-account: FortniteUi.account-idx;
+    property <bool> editing: !FortniteUi.configured;
+    spacing: 16px;
+    alignment: start;
+
+    HeadRule { }
+    HorizontalLayout {
+        spacing: 12px;
+        SectionTitle { text: @tr("Statistiques Fortnite"); vertical-alignment: center; horizontal-stretch: 1; }
+        if FortniteUi.configured && !root.editing: TextButton { text: @tr("Compte…"); clicked => { root.editing = true; } }
+        if FortniteUi.configured && !root.editing: SecondaryButton {
+            h: 32px;
+            text: FortniteUi.loading ? @tr("Actualisation…") : @tr("Actualiser");
+            icon: Icons.refresh;
+            has-icon: true;
+            enabled: !FortniteUi.loading;
+            clicked => { FortniteUi.refresh(true); }
+        }
+    }
+
+    if root.editing: VerticalLayout {
+        spacing: 10px;
+        Text {
+            text: @tr("Epic ne publie pas les statistiques des joueurs : Halcyon les demande au service communautaire fortnite-api.com, avec votre pseudo Epic et votre clé gratuite (dash.fortnite-api.com, connexion par Discord). Dans Fortnite, activez aussi Paramètres › Compte et confidentialité › Statistiques de jeu publiques.");
+            color: Theme.text-dim;
+            font-size: Theme.t-caption;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            TextField { text <=> root.fn-name; placeholder: @tr("Pseudo Epic"); horizontal-stretch: 1; }
+            Segmented { items: ["Epic", "PlayStation", "Xbox"]; selected <=> root.fn-account; }
+        }
+        TextField { text <=> root.fn-key; placeholder: @tr("Clé d'API fortnite-api.com"); mono: true; }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            PrimaryButton {
+                text: @tr("Enregistrer");
+                enabled: root.fn-name != "" && root.fn-key != "";
+                clicked => {
+                    FortniteUi.save-config(root.fn-name, root.fn-key, root.fn-account);
+                    root.editing = false;
+                }
+            }
+            if FortniteUi.configured: SecondaryButton { text: @tr("Annuler"); clicked => { root.editing = false; } }
+        }
+    }
+
+    if !root.editing && FortniteUi.loading && !FortniteUi.has-data: Text { text: @tr("Lecture des statistiques…"); color: Theme.text-dim; font-size: Theme.t-small; }
+    if !root.editing && FortniteUi.message != "": Notice { text: FortniteUi.message; warning: true; }
+    if !root.editing && FortniteUi.has-data: VerticalLayout {
+        spacing: 18px;
+        HorizontalLayout {
+            spacing: 12px;
+            Segmented { items: FortniteUi.modes; selected <=> FortniteUi.mode-idx; activated => { FortniteUi.mode-changed(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Segmented { items: [@tr("Depuis toujours"), @tr("Saison")]; selected <=> FortniteUi.window-idx; activated => { FortniteUi.refresh(false); } }
+        }
+        HorizontalLayout {
+            spacing: 36px;
+            alignment: start;
+            for t in FortniteUi.tiles: VerticalLayout {
+                spacing: 4px;
+                Text { text: t.value; color: Theme.text; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
+                Text { text: t.label; color: Theme.text-dim; font-size: Theme.t-caption; }
+            }
+        }
+        if FortniteUi.places.length > 0: HorizontalLayout {
+            spacing: 28px;
+            alignment: start;
+            for t in FortniteUi.places: HorizontalLayout {
+                spacing: 6px;
+                Text { text: t.label; color: Theme.text-dim; font-size: Theme.t-small; }
+                Text { text: t.value; color: Theme.text; font-size: Theme.t-small; font-weight: 700; }
+            }
+        }
+        Text { text: FortniteUi.account + " · " + FortniteUi.info; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+    }
+}
+
+export component TrackingTab inherits VerticalLayout {
+    in-out property <string> notes: DetailUi.game.notes;
+    in-out property <string> manual;
+    spacing: 18px;
+    alignment: start;
+
+    if FortniteUi.visible: FortniteStats { }
+
+    Head { text: @tr("Statut"); }
+    StatusChips { }
+
+    Head { text: @tr("Temps de jeu"); }
+    VerticalLayout {
+            spacing: 12px;
+            // Chiffre-titre et provenance.
+            VerticalLayout {
+                spacing: 4px;
+                Text { text: DetailUi.game.playtime; color: Theme.text; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
+                if DetailUi.game.playtime-origin != "": Text { text: DetailUi.game.playtime-origin; color: DetailUi.game.has-manual ? Theme.warm : Theme.text-muted; font-size: Theme.t-small; }
+            }
+            // Relevé borné à une colonne de lecture.
+            HorizontalLayout {
+                VerticalLayout {
+                    max-width: 560px;
+                    horizontal-stretch: 1;
+                    spacing: 10px;
+                    InfoRow { label: @tr("Rapporté par la plateforme"); value: DetailUi.game.playtime-platform; }
+                    InfoRow { label: @tr("Suivi par Halcyon"); value: DetailUi.game.playtime-local; }
+                    InfoRow { label: @tr("Session moyenne"); value: DetailUi.game.avg-session; }
+                    InfoRow { label: @tr("Première session suivie"); value: DetailUi.game.first-session; }
+                    InfoRow { label: @tr("Correction manuelle"); value: DetailUi.game.has-manual ? DetailUi.game.playtime-manual : @tr("Aucune"); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            Rectangle { height: 1px; background: Theme.border; }
+            HorizontalLayout {
+                spacing: 8px;
+                TextField { text <=> root.manual; placeholder: @tr("Temps réel, ex. 12h30 ou 45m"); mono: true; }
+                SecondaryButton {
+                    text: @tr("Corriger");
+                    h: 36px;
+                    enabled: root.manual != "";
+                    clicked => { DetailUi.set-manual-playtime(DetailUi.game.id, root.manual); root.manual = ""; }
+                }
+                if DetailUi.game.has-manual: SecondaryButton {
+                    text: @tr("Revenir au temps calculé");
+                    h: 36px;
+                    clicked => { DetailUi.set-manual-playtime(DetailUi.game.id, ""); }
+                }
+            }
+            Text {
+                text: @tr("La correction remplace le temps affiché partout (bibliothèque, statistiques). Les données de la plateforme et du suivi local sont conservées.");
+                color: Theme.text-dim;
+                font-size: Theme.t-caption;
+                wrap: word-wrap;
+            }
+    }
+
+    Head { text: @tr("Notes"); }
+    TextArea { text <=> root.notes; height: 120px; }
+    HorizontalLayout {
+        alignment: start;
+        SecondaryButton {
+            text: @tr("Enregistrer les notes");
+            icon: Icons.check;
+            has-icon: true;
+            enabled: root.notes != DetailUi.game.notes;
+            clicked => { DetailUi.save-notes(DetailUi.game.id, root.notes); }
+        }
+    }
+
+    Head { text: @tr("Version"); }
+    VerticalLayout {
+            spacing: 10px;
+            HorizontalLayout {
+                VerticalLayout {
+                    max-width: 560px;
+                    horizontal-stretch: 1;
+                    spacing: 10px;
+                    InfoRow { label: @tr("Version installée"); value: DetailUi.game.version != "" ? DetailUi.game.version : @tr("Non fournie par la plateforme"); }
+                    InfoRow { label: @tr("État"); value: DetailUi.game.update-state; }
+                }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            if DetailUi.game.update-pending && DetailUi.game.update-progress > 0: Rectangle {
+                height: 6px;
+                border-radius: 3px;
+                background: Theme.surface-active;
+                Rectangle { x: 0; width: parent.width * DetailUi.game.update-progress; border-radius: 3px; background: Theme.accent; }
+            }
+            for v in DetailUi.versions: HorizontalLayout {
+                Text { text: v.version; color: Theme.text-muted; font-size: Theme.t-caption; font-family: "monospace"; horizontal-stretch: 1; }
+                Text { text: v.date; color: Theme.text-dim; font-size: Theme.t-caption; }
+            }
+    }
+    if DetailUi.prereqs.length > 0: VerticalLayout {
+            padding-top: 8px;
+            spacing: 10px;
+            HorizontalLayout {
+                Text { text: @tr("Prérequis fournis avec le jeu"); color: Theme.text; font-size: Theme.t-body; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; }
+                SecondaryButton { text: @tr("Ouvrir le dossier"); h: 34px; clicked => { Actions.open-folder(DetailUi.prereq-dir); } }
+            }
+            Text { text: DetailUi.prereq-note; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                for p in DetailUi.prereqs: Badge { text: p; }
+            }
+    }
+
+    Head { text: @tr("Sessions suivies"); }
+    if DetailUi.sessions.length == 0: Text {
+        text: @tr("Aucune session suivie par Halcyon pour ce jeu.");
+        color: Theme.text-dim;
+        font-size: Theme.t-small;
+    }
+    VerticalLayout {
+        spacing: 0px;
+        for r in DetailUi.sessions: Rectangle {
+            height: 38px;
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+            HorizontalLayout {
+                Text { text: r.date; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; }
+                Text { text: r.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; }
+            }
+        }
+    }
+    // Bilan, mesures et notes de chaque partie : page Sessions filtrée sur ce jeu (1.5).
+    if DetailUi.sessions.length > 0: HorizontalLayout {
+        alignment: start;
+        TextButton {
+            text: @tr("Bilans, performances et notes de ces sessions");
+            clicked => {
+                SessionsUi.search = DetailUi.game.title;
+                SessionsUi.period = 3;
+                Nav.go(Page.sessions);
+            }
+        }
+    }
+}

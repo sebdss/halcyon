@@ -1,0 +1,213 @@
+// Fiche d'un jeu : onglets Aperçu et Captures (découpé de pages/game.slint en 2.0).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Art } from "../../theme.slint";
+import { AchievementRow, ProfileRow, ModRow } from "../../types.slint";
+import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../../state.slint";
+import { SessionsUi } from "../../sessions_state.slint";
+import { FortniteUi } from "../../fortnite_state.slint";
+import {
+    GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric, RubricHead
+} from "../../components.slint";
+import { Head } from "common.slint";
+
+export component Overview inherits VerticalLayout {
+    in-out property <string> new-collection;
+    spacing: 14px;
+    RubricHead { title: @tr("À propos"); }
+    Text {
+        text: DetailUi.game.description != "" ? DetailUi.game.description : @tr("Aucune description disponible pour ce jeu.");
+        color: DetailUi.game.description != "" ? Theme.text.mix(Theme.text-muted, 0.4) : Theme.text-dim;
+        font-size: Theme.t-body;
+        wrap: word-wrap;
+    }
+    if DetailUi.game.genres != "": Text {
+        text: @tr("Genres : {}", DetailUi.game.genres);
+        color: Theme.text-muted;
+        font-size: Theme.t-small;
+    }
+
+    if DetailUi.screenshots.length > 0: Rectangle { height: 14px; }
+    if DetailUi.screenshots.length > 0: RubricHead { title: @tr("Captures d'écran"); }
+    if DetailUi.screenshots.length > 0: Rectangle {
+        height: 150px;
+        property <length> w: 240px;
+        for shot[i] in DetailUi.screenshots: Rectangle {
+            x: i * (parent.w + 12px);
+            width: parent.w;
+            height: 135px;
+            visible: (i + 1) * (parent.w + 12px) <= parent.width + 12px;
+            border-radius: Theme.radius-sm;
+            clip: true;
+            background: Theme.surface;
+            Image {
+                width: parent.width;
+                height: parent.height;
+                source: shot;
+                image-fit: cover;
+            }
+        }
+    }
+
+    if DetailUi.req-rows.length > 0 || DetailUi.req-status != "": Rectangle { height: 14px; }
+    if DetailUi.req-rows.length > 0 || DetailUi.req-status != "": RubricHead { title: @tr("Configuration requise"); }
+    if DetailUi.req-status != "": Text { text: DetailUi.req-status; color: Theme.text-dim; font-size: Theme.t-small; }
+    if DetailUi.req-rows.length > 0: HorizontalLayout {
+        spacing: 10px;
+        Rectangle {
+            width: 10px;
+            height: 10px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 5px;
+            background: DetailUi.req-level == 1 ? Theme.danger : DetailUi.req-level == 2 ? Theme.warm : DetailUi.req-level == 3 ? Theme.success : Theme.text-dim;
+        }
+        Text { text: DetailUi.req-verdict; color: Theme.text; font-size: Theme.t-body; font-weight: 600; wrap: word-wrap; horizontal-stretch: 1; }
+    }
+    if DetailUi.req-rows.length > 0: VerticalLayout {
+        spacing: 0;
+        HorizontalLayout {
+            spacing: 16px;
+            padding-bottom: 6px;
+            Rectangle { width: 120px; }
+            Text { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; text: @tr("Minimale"); color: Theme.text-dim; font-size: Theme.t-overline; font-weight: 600; }
+            Text { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; text: @tr("Recommandée"); color: Theme.text-dim; font-size: Theme.t-overline; font-weight: 600; }
+            Text { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; text: @tr("Ce PC"); color: Theme.text-dim; font-size: Theme.t-overline; font-weight: 600; }
+        }
+        for r in DetailUi.req-rows: Rectangle {
+            height: req-line.preferred-height;
+            Rectangle { y: 0; height: 1px; background: Theme.border; }
+            req-line := HorizontalLayout {
+                spacing: 16px;
+                padding-top: 9px;
+                padding-bottom: 9px;
+                Text { width: 120px; text: r.label; color: Theme.text-muted; font-size: Theme.t-small; font-weight: 600; wrap: word-wrap; }
+                Text { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; text: r.minimum != "" ? r.minimum : "—"; color: Theme.text; font-size: Theme.t-small; wrap: word-wrap; }
+                Text { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; text: r.recommended != "" ? r.recommended : "—"; color: Theme.text; font-size: Theme.t-small; wrap: word-wrap; }
+                HorizontalLayout {
+                    horizontal-stretch: 1; preferred-width: 0px; min-width: 0px;
+                    spacing: 8px;
+                    if r.level > 0: Rectangle {
+                        width: 8px;
+                        height: 8px;
+                        y: 6px;
+                        border-radius: 4px;
+                        background: r.level == 1 ? Theme.danger : r.level == 2 ? Theme.warm : Theme.success;
+                    }
+                    Text { horizontal-stretch: 1; text: r.yours != "" ? r.yours : "—"; color: r.level == 1 ? Theme.danger : Theme.text; font-size: Theme.t-small; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+    if DetailUi.req-note != "": Text { text: DetailUi.req-note; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+
+    if DetailUi.news.length > 0 || DetailUi.news-status != "": Rectangle { height: 14px; }
+    if DetailUi.news.length > 0 || DetailUi.news-status != "": RubricHead { title: @tr("Actualités"); }
+    if DetailUi.news-status != "": Text { text: DetailUi.news-status; color: Theme.text-dim; font-size: Theme.t-small; }
+    for n in DetailUi.news: Rectangle {
+        height: news-col.preferred-height;
+        border-radius: Theme.radius-sm;
+        background: news-touch.has-hover ? Theme.surface-hover : transparent;
+        Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+        news-touch := TouchArea { mouse-cursor: pointer; clicked => { Actions.open-url(n.url); } }
+        news-col := VerticalLayout {
+            padding-top: 12px;
+            padding-bottom: 14px;
+            padding-left: 2px;
+            spacing: 4px;
+            Text { text: n.title; color: news-touch.has-hover ? Theme.accent : Theme.text; font-size: Theme.t-body; font-weight: 600; wrap: word-wrap; }
+            Text { text: n.meta; color: Theme.text-dim; font-size: Theme.t-overline; }
+            if n.excerpt != "": Text { text: n.excerpt; color: Theme.text-muted; font-size: Theme.t-caption; wrap: word-wrap; }
+        }
+    }
+
+    Rectangle { height: 14px; }
+    RubricHead { title: @tr("Collections"); }
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        for c in DetailUi.collections: Chip {
+            text: c.name;
+            checked: c.member;
+            toggled => { DetailUi.toggle-collection(DetailUi.game.id, c.id); }
+        }
+        if DetailUi.collections.length == 0: Text {
+            text: @tr("Aucune collection pour l'instant.");
+            color: Theme.text-dim;
+            font-size: Theme.t-small;
+            vertical-alignment: center;
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        TextField {
+            width: 280px;
+            text <=> root.new-collection;
+            placeholder: @tr("Nouvelle collection (ex. Coop, À finir)");
+            accepted(t) => {
+                DetailUi.create-collection(DetailUi.game.id, t);
+                root.new-collection = "";
+            }
+        }
+        SecondaryButton {
+            text: @tr("Créer et ajouter");
+            icon: Icons.plus;
+            has-icon: true;
+            enabled: root.new-collection != "";
+            clicked => {
+                DetailUi.create-collection(DetailUi.game.id, root.new-collection);
+                root.new-collection = "";
+            }
+        }
+        Rectangle { horizontal-stretch: 1; }
+    }
+}
+
+/// Captures : visuels du jeu (métadonnées) et captures locales (Steam, F12).
+export component CapturesTab inherits VerticalLayout {
+    spacing: 16px;
+    property <int> per-row: max(1, floor((self.width + 12px) / (300px + 12px)));
+    property <length> tw: (self.width - (self.per-row - 1) * 12px) / self.per-row;
+    if DetailUi.captures.length > 0: Head { text: @tr("Vos captures ({})", DetailUi.captures.length); }
+    if DetailUi.captures.length > 0: Rectangle {
+        height: ceil(DetailUi.captures.length / root.per-row) * (root.tw * 9 / 16 + 12px);
+        for c[i] in DetailUi.captures: Rectangle {
+            x: mod(i, root.per-row) * (root.tw + 12px);
+            y: floor(i / root.per-row) * (root.tw * 9 / 16 + 12px);
+            width: root.tw;
+            height: root.tw * 9 / 16;
+            border-radius: Theme.radius-cover;
+            clip: true;
+            background: Theme.surface;
+            Image { width: parent.width; height: parent.height; source: c.image; image-fit: cover; }
+            Rectangle {
+                y: parent.height - 26px;
+                height: 26px;
+                background: Theme.scrim;
+                opacity: lc-ta.has-hover ? 1 : 0;
+                Text { x: 10px; text: c.date; color: #fff; font-size: Theme.t-caption; vertical-alignment: center; }
+            }
+            lc-ta := TouchArea { mouse-cursor: pointer; clicked => { DetailUi.open-capture(i); } }
+        }
+    }
+    if DetailUi.screenshots.length > 0: Head { text: @tr("Visuels officiels"); }
+    if DetailUi.screenshots.length > 0: Rectangle {
+        height: ceil(DetailUi.screenshots.length / root.per-row) * (root.tw * 9 / 16 + 12px);
+        for shot[i] in DetailUi.screenshots: Rectangle {
+            x: mod(i, root.per-row) * (root.tw + 12px);
+            y: floor(i / root.per-row) * (root.tw * 9 / 16 + 12px);
+            width: root.tw;
+            height: root.tw * 9 / 16;
+            border-radius: Theme.radius-sm;
+            clip: true;
+            background: Theme.surface;
+            Image { width: parent.width; height: parent.height; source: shot; image-fit: cover; }
+        }
+    }
+    Text {
+        text: @tr("Les vidéos ne sont pas lues dans Halcyon. Les captures Steam sont lues dans le dossier de votre compte local, sans modification.");
+        color: Theme.text-dim;
+        font-size: Theme.t-caption;
+        wrap: word-wrap;
+    }
+}

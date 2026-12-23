@@ -30,7 +30,7 @@ entièrement utilisable hors ligne.
 | Domaine | Contenu |
 |---|---|
 | **Sources** | Steam (toutes bibliothèques, temps de jeu local, jeux possédés non installés via l'API Web), Epic (launcher Epic sous Windows, Heroic/Legendary sous Windows et Linux), dossiers de jeux (exécutables Windows et Linux natifs), ajout manuel (`.exe`, `.bat`, `.lnk`, `.url`, `.sh`, AppImage) |
-| **Interface (0.4)** | Design system « Nocturne », barre latérale repliable, précédent / suivant, centre de commandes, modes standard / minimaliste / cinéma, mode Performance (manuel ou automatique en jeu), mouvement complet / réduit / aucun, texte de 90 à 130 % |
+| **Interface (0.4)** | Design system « Irisation » (2.0) : couleur du jeu affiché, navigation en haut, précédent / suivant, centre de commandes, modes standard / minimaliste / cinéma, mode Performance (manuel ou automatique en jeu), mouvement complet / réduit / aucun, texte de 90 à 130 % |
 | **Accueil** | Tableau de bord de 14 widgets à déplacer, redimensionner ou masquer (un widget masqué ne calcule rien) |
 | **Bibliothèque** | 5 vues (grille, liste, carrousel, immersive, compacte), jaquettes S/M/L, sélection clavier/manette conservée, menu contextuel commun, recherche instantanée (`Ctrl+F`), filtres plateforme / état / collection / genre, 4 tris, favoris, jeux masqués ; **collections** de toutes sources (sélection multiple, création guidée par la recherche, séries détectées, couleur, logo, bannière, ordre manuel) |
 | **Fiche jeu** | Bandeau cinématographique, chiffres réels (temps, dernière session, succès), onglets Aperçu, Succès, Statistiques, Captures (Steam F12), Sauvegardes, Mods, Paramètres de lancement ; métadonnées et visuels modifiables (jamais écrasés par une synchronisation) |
@@ -45,7 +45,7 @@ entièrement utilisable hors ligne.
 | **Mises à jour des jeux** | État et progression des téléchargements Steam, versions Heroic/Legendary ; téléchargement laissé aux plateformes |
 | **Sauvegardes** | Détection des emplacements, copies manuelles et automatiques (avant/après session) dédupliquées, comparaison, restauration atomique précédée d'une copie de sécurité, dépôt partagé (NAS, autre disque) avec détection des conflits entre PC |
 | **Mods** | Adaptateurs générique, BepInEx et paks Unreal ; import, ordre, conflits, profils ; déploiement avec copie des originaux et retrait complet ; versions Nexus Mods (clé personnelle) |
-| **Personnalisation** | 5 thèmes, import/export de thèmes, couleur d'accent, densité, mouvement, taille du texte, fond (animé en option), barre latérale et widgets de l'accueil réorganisables |
+| **Personnalisation** | 5 thèmes, import/export de thèmes, couleur d'accent, densité, mouvement, taille du texte, fond (animé en option), menu et widgets de l'accueil réorganisables |
 | **Manettes** | Toute l'interface et le mode console à la manette (Xbox, PlayStation, Nintendo, Valve…), disposition standard |
 | **Que jouer ?** | Suggestions locales justifiées (temps disponible, à reprendre, presque terminés, à découvrir) |
 | **Bureau** | Zone de notification, démarrage avec la session, instance unique, raccourcis personnalisables, raccourci global, recherche universelle (`Ctrl+K` : jeux, pages, réglages, collections, commandes), mode compact au premier plan, fenêtre compagnon de session (sans injection), raccourcis de jeux sur le Bureau, associations de fichiers |
@@ -134,4 +134,4 @@ HALCYON_DATA_DIR=/tmp/halcyon-demo/data cargo run -p halcyon-app
 ## Licences
 
 Code : MIT. Interface : [Slint](https://slint.dev) (licence royalty-free pour applications desktop).
-Police : Archivo (SIL Open Font License, `crates/halcyon-app/ui/fonts/LICENSE-Archivo.txt`).
+Polices : Sofia Sans et Sofia Sans Extra Condensed de Lettersoup (SIL Open Font License, `crates/halcyon-app/ui/fonts/OFL-SofiaSans.txt`). Icônes : Phosphor (MIT, `crates/halcyon-app/ui/icons/LICENSE-Phosphor.txt`).

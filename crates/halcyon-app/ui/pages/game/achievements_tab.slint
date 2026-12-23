@@ -1,0 +1,240 @@
+// Fiche d'un jeu : onglet Succès (découpé de pages/game.slint en 2.0).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Art } from "../../theme.slint";
+import { AchievementRow, ProfileRow, ModRow } from "../../types.slint";
+import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../../state.slint";
+import { SessionsUi } from "../../sessions_state.slint";
+import { FortniteUi } from "../../fortnite_state.slint";
+import {
+    GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
+} from "../../components.slint";
+
+export component AchievementItem inherits Rectangle {
+    in property <AchievementRow> item;
+    in property <bool> reveal;
+    in property <bool> show-game;
+    height: 68px;
+    border-radius: Theme.radius-sm;
+    background: ta.has-hover ? Theme.surface-hover : transparent;
+    ta := TouchArea { }
+    property <bool> masked: root.item.hidden && !root.item.unlocked && !root.reveal;
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+    // Débloqué : perche orange (le succès est un moment vivant).
+    if root.item.unlocked: Rectangle { x: 0; y: 14px; width: Theme.perch; height: parent.height - 28px; background: Theme.warm; }
+
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 14px;
+        Rectangle {
+            width: 44px;
+            height: 44px;
+            border-radius: Theme.radius-sm;
+            clip: true;
+            background: Theme.surface-active;
+            opacity: root.item.unlocked ? 1 : 0.45;
+            if root.item.has-icon && !root.masked: Image {
+                width: parent.width;
+                height: parent.height;
+                source: root.item.icon;
+                image-fit: cover;
+            }
+            if !root.item.has-icon || root.masked: Icon {
+                source: root.masked ? Icons.eye-off : Icons.trophy;
+                size: 22px;
+                tint: root.item.unlocked ? Theme.warm : Theme.text-dim;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                spacing: 8px;
+                Text {
+                    text: root.masked ? @tr("Succès caché") : root.item.name;
+                    color: root.item.unlocked ? Theme.text : Theme.text-muted;
+                    font-size: Theme.t-body;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+                if root.item.hardcore: Badge { text: @tr("Hardcore"); tint: Theme.warm; solid: true; }
+                if root.item.custom: Badge { text: @tr("Personnalisé, non vérifié"); }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            Text {
+                text: root.show-game ? root.item.game + (root.masked ? "" : " : " + root.item.description)
+                    : root.masked ? @tr("Débloquez-le pour découvrir sa description.") : root.item.description;
+                color: Theme.text-dim;
+                font-size: Theme.t-caption;
+                overflow: elide;
+            }
+            if root.item.has-progress: Rectangle {
+                height: 3px;
+                background: Theme.surface-active;
+                Rectangle {
+                    x: 0;
+                    width: parent.width * root.item.progress;
+                    background: Theme.accent;
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            width: 170px;
+            Text {
+                text: root.item.unlocked ? root.item.date : @tr("Verrouillé");
+                color: root.item.unlocked ? Theme.text : Theme.text-dim;
+                font-size: Theme.t-caption;
+                font-weight: 600;
+                horizontal-alignment: right;
+            }
+            Text {
+                text: root.item.has-rarity ? root.item.rarity : root.item.points;
+                color: root.item.has-rarity && root.item.rarity-pct < 10 ? Theme.warm : Theme.text-dim;
+                font-size: Theme.t-caption;
+                horizontal-alignment: right;
+            }
+        }
+        if root.item.custom: VerticalLayout {
+            alignment: center;
+            spacing: 4px;
+            IconButton {
+                size: 32px;
+                icon-size: 16px;
+                icon: root.item.unlocked ? Icons.close : Icons.check;
+                tooltip: root.item.unlocked ? @tr("Marquer comme verrouillé") : @tr("Marquer comme débloqué");
+                clicked => { DetailUi.toggle-custom-achievement(root.item.id); }
+            }
+        }
+        if root.item.custom: VerticalLayout {
+            alignment: center;
+            IconButton {
+                size: 32px;
+                icon-size: 16px;
+                icon: Icons.trash;
+                active-tint: Theme.danger;
+                tooltip: @tr("Supprimer");
+                clicked => { DetailUi.delete-custom-achievement(root.item.id); }
+            }
+        }
+    }
+}
+
+export component AchievementsTab inherits VerticalLayout {
+    in-out property <string> new-name;
+    in-out property <string> new-desc;
+    spacing: 14px;
+
+    Rectangle {
+        height: ach-head.preferred-height;
+        ach-head := HorizontalLayout {
+            padding-bottom: 8px;
+            spacing: 18px;
+            if DetailUi.ach-percent >= 0: Text {
+                text: @tr("{} %", round(DetailUi.ach-percent * 100));
+                color: DetailUi.ach-percent >= 1 ? Theme.warm : Theme.text;
+                font-family: Theme.display;
+                font-size: Theme.d-title;
+                font-weight: 800;
+                vertical-alignment: center;
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 8px;
+                horizontal-stretch: 1;
+                Text {
+                    text: DetailUi.ach-summary;
+                    color: Theme.text;
+                    font-size: Theme.t-subheading;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+                if DetailUi.ach-percent >= 0: Rectangle {
+                    height: 4px;
+                    background: Theme.surface-active;
+                    Rectangle {
+                        x: 0;
+                        width: parent.width * DetailUi.ach-percent;
+                        background: DetailUi.ach-percent >= 1 ? Theme.warm : Theme.accent;
+                    }
+                }
+                Text {
+                    text: DetailUi.ach-status;
+                    color: Theme.text-dim;
+                    font-size: Theme.t-caption;
+                    wrap: word-wrap;
+                }
+            }
+            if DetailUi.ach-mode == "steam" || DetailUi.ach-mode == "retroachievements": VerticalLayout {
+                alignment: center;
+                SecondaryButton {
+                    text: DetailUi.ach-syncing ? @tr("Synchronisation…") : @tr("Synchroniser");
+                    icon: Icons.refresh;
+                    has-icon: true;
+                    enabled: !DetailUi.ach-syncing;
+                    clicked => { DetailUi.sync-achievements(DetailUi.game.id); }
+                }
+            }
+            if DetailUi.ach-mode == "unconfigured": VerticalLayout {
+                alignment: center;
+                SecondaryButton {
+                    text: @tr("Configurer les comptes");
+                    clicked => { Nav.go(Page.settings); }
+                }
+            }
+        }
+    }
+
+    if DetailUi.achievements.length > 0: HorizontalLayout {
+        alignment: start;
+        Chip {
+            text: @tr("Révéler les succès cachés");
+            checked: DetailUi.show-hidden-ach;
+            toggled => { DetailUi.show-hidden-ach = !DetailUi.show-hidden-ach; }
+        }
+    }
+
+    for a in DetailUi.achievements: AchievementItem {
+        item: a;
+        reveal: DetailUi.show-hidden-ach;
+    }
+
+    if DetailUi.ach-mode == "custom": Panel {
+        VerticalLayout {
+            padding: 20px;
+            spacing: 12px;
+            Text {
+                text: @tr("Créer un succès personnalisé");
+                color: Theme.text;
+                font-size: Theme.t-body;
+                font-weight: 700;
+            }
+            Text {
+                text: @tr("Ce jeu ne dispose d'aucun système de succès reconnu. Vos succès personnalisés sont marqués comme tels et ne sont jamais présentés comme vérifiés par une plateforme.");
+                color: Theme.text-dim;
+                font-size: Theme.t-caption;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                TextField { text <=> root.new-name; placeholder: @tr("Nom (ex. Terminer en difficulté maximale)"); }
+                TextField { text <=> root.new-desc; placeholder: @tr("Description (facultatif)"); }
+                PrimaryButton {
+                    text: @tr("Ajouter");
+                    icon: Icons.plus;
+                    has-icon: true;
+                    h: 36px;
+                    enabled: root.new-name != "";
+                    clicked => {
+                        DetailUi.add-custom-achievement(DetailUi.game.id, root.new-name, root.new-desc);
+                        root.new-name = "";
+                        root.new-desc = "";
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,195 @@
+// Fiche d'un jeu : onglet Mods (découpé de pages/game.slint en 2.0).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Art } from "../../theme.slint";
+import { AchievementRow, ProfileRow, ModRow } from "../../types.slint";
+import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../../state.slint";
+import { SessionsUi } from "../../sessions_state.slint";
+import { FortniteUi } from "../../fortnite_state.slint";
+import {
+    GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
+} from "../../components.slint";
+import { Field, Head, PathField } from "common.slint";
+
+export component ModsTab inherits VerticalLayout {
+    in-out property <string> import-path;
+    in-out property <string> import-name;
+    in-out property <string> new-profile;
+    in-out property <string> editing-id;
+    in-out property <string> edit-version;
+    in-out property <string> edit-nexus;
+    spacing: 16px;
+
+    Head { text: @tr("Mods"); }
+    Notice {
+        warning: true;
+        text: @tr("Les mods modifient les fichiers du jeu : évitez-les dans les jeux en ligne protégés par un anti-triche. Halcyon met de côté chaque fichier remplacé et peut tout retirer.");
+    }
+    if DetailUi.workshop.length > 0: VerticalLayout {
+        spacing: 8px;
+        Text {
+            text: @tr("Steam Workshop : {n} objet installé" | "Steam Workshop : {n} objets installés" % DetailUi.workshop.length);
+            color: Theme.text;
+            font-size: Theme.t-body;
+            font-weight: 600;
+        }
+        Text {
+            text: @tr("Gérés par Steam : abonnez-vous ou désabonnez-vous dans le Workshop, Steam les installe et les met à jour.");
+            color: Theme.text-dim;
+            font-size: Theme.t-caption;
+            wrap: word-wrap;
+        }
+        for w in DetailUi.workshop: Rectangle {
+            height: 46px;
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 6px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    Text { text: w.title; color: Theme.text; font-size: Theme.t-small; overflow: elide; }
+                    Text { text: w.detail; color: Theme.text-dim; font-size: Theme.t-caption; overflow: elide; }
+                }
+                TextButton {
+                    y: (parent.height - self.height) / 2;
+                    text: @tr("Page du Workshop");
+                    clicked => { Actions.open-url(w.url); }
+                }
+            }
+        }
+    }
+    if !DetailUi.mod-available: Text { text: @tr("Dossier d'installation introuvable : les mods sont indisponibles pour ce jeu."); color: Theme.text-dim; font-size: Theme.t-small; }
+
+    if DetailUi.mod-available: VerticalLayout {
+        spacing: 16px;
+        HorizontalLayout {
+            spacing: 14px;
+            alignment: start;
+            Field {
+                label: @tr("Méthode d'installation");
+                Dropdown {
+                    prefix: "";
+                    align-left: true;
+                    popup-width: 260px;
+                    options: [@tr("Copie dans le dossier du jeu"), @tr("BepInEx (Unity)"), @tr("Paquets Unreal (.pak)")];
+                    selected <=> DetailUi.mod-adapter;
+                    changed(i) => { DetailUi.mod-set-adapter(DetailUi.game.id, i, i == 1 ? "" : DetailUi.mod-target); }
+                }
+            }
+            if DetailUi.mod-adapter != 1: Field {
+                label: DetailUi.mod-adapter == 2 ? @tr("Dossier Content/Paks") : @tr("Sous-dossier cible (facultatif)");
+                HorizontalLayout {
+                    spacing: 8px;
+                    TextField { width: 260px; text <=> DetailUi.mod-target; mono: true; placeholder: DetailUi.mod-adapter == 2 ? @tr("MonJeu/Content/Paks") : @tr("ex. data"); }
+                    SecondaryButton { h: 36px; text: @tr("Appliquer"); clicked => { DetailUi.mod-set-adapter(DetailUi.game.id, DetailUi.mod-adapter, DetailUi.mod-target); } }
+                }
+            }
+        }
+        if DetailUi.mod-hint != "": Text { text: DetailUi.mod-hint; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
+
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Dropdown {
+                prefix: @tr("Profil :");
+                align-left: true;
+                popup-width: 240px;
+                options: DetailUi.mod-profile-labels;
+                selected <=> DetailUi.mod-profile;
+                changed(i) => { DetailUi.mod-select-profile(DetailUi.game.id, i); }
+            }
+            TextField { width: 220px; text <=> root.new-profile; placeholder: @tr("Nouveau profil (ex. Vanilla+)"); }
+            SecondaryButton { h: 34px; text: @tr("Créer"); enabled: root.new-profile != ""; clicked => { DetailUi.mod-new-profile(DetailUi.game.id, root.new-profile); root.new-profile = ""; } }
+            SecondaryButton { h: 34px; text: @tr("Supprimer le profil"); clicked => { DetailUi.mod-delete-profile(DetailUi.game.id); } }
+        }
+
+        Text { text: DetailUi.mods.length == 0 ? @tr("Aucun mod dans la bibliothèque de ce jeu : importez une archive .zip ou un dossier.") : @tr("Ordre de chargement : en cas de conflit, le mod le plus bas l'emporte."); color: Theme.text-dim; font-size: Theme.t-caption; }
+        for m[i] in DetailUi.mods: VerticalLayout {
+            spacing: 6px;
+            Rectangle {
+                height: 54px;
+                Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+                // Perche orange : conflit avec un autre mod activé.
+                if m.conflicts > 0 && m.enabled: Rectangle { x: 0; y: 12px; width: Theme.perch; height: parent.height - 24px; background: Theme.warm; }
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 6px;
+                    spacing: 10px;
+                    Toggle { y: (parent.height - self.height) / 2; checked: m.enabled; toggled => { DetailUi.mod-toggle(DetailUi.game.id, m.id); } }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        horizontal-stretch: 1;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text { text: (i + 1) + ". " + m.name; color: Theme.text; font-size: Theme.t-small; font-weight: 700; overflow: elide; }
+                            if m.version != "": Badge { text: "v" + m.version; }
+                            if m.latest != "": Badge { text: @tr("v{} disponible", m.latest); tint: Theme.accent; solid: true; }
+                            if m.deployed: Badge { text: @tr("Installé"); tint: Theme.success; }
+                            if m.conflicts > 0 && m.enabled: Badge { text: @tr("{n} conflit" | "{n} conflits" % m.conflicts); tint: Theme.warm; }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                        Text { text: @tr("{n} fichier, {}" | "{n} fichiers, {}" % m.files, m.size) + (m.nexus-id != "" ? @tr(", Nexus {}", m.nexus-id) : ""); color: Theme.text-dim; font-size: Theme.t-overline; }
+                    }
+                    IconButton { y: (parent.height - self.height) / 2; size: 32px; icon: Icons.chevron-down; tooltip: @tr("Descendre"); clicked => { DetailUi.mod-move(DetailUi.game.id, m.id, 1); } }
+                    IconButton { y: (parent.height - self.height) / 2; size: 32px; icon: Icons.chevron-up; tooltip: @tr("Monter"); clicked => { DetailUi.mod-move(DetailUi.game.id, m.id, -1); } }
+                    IconButton {
+                        y: (parent.height - self.height) / 2;
+                        size: 32px;
+                        icon: Icons.edit;
+                        tooltip: @tr("Version et identifiant Nexus");
+                        clicked => {
+                            root.editing-id = root.editing-id == m.id ? "" : m.id;
+                            root.edit-version = m.version;
+                            root.edit-nexus = m.nexus-id;
+                        }
+                    }
+                    IconButton { y: (parent.height - self.height) / 2; size: 32px; icon: Icons.trash; active-tint: Theme.danger; tooltip: @tr("Supprimer de la bibliothèque"); clicked => { DetailUi.mod-delete(DetailUi.game.id, m.id); } }
+                }
+            }
+            if root.editing-id == m.id: HorizontalLayout {
+                spacing: 8px;
+                padding-left: 12px;
+                TextField { width: 160px; text <=> root.edit-version; placeholder: @tr("Version"); }
+                TextField { width: 200px; text <=> root.edit-nexus; placeholder: @tr("ID Nexus Mods"); mono: true; }
+                SecondaryButton { h: 36px; text: @tr("Enregistrer"); clicked => { DetailUi.mod-save-info(DetailUi.game.id, m.id, root.edit-version, root.edit-nexus); root.editing-id = ""; } }
+                Rectangle { horizontal-stretch: 1; }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            PathField { value <=> root.import-path; placeholder: @tr("Archive .zip ou dossier du mod"); }
+            TextField { width: 200px; text <=> root.import-name; placeholder: @tr("Nom (facultatif)"); }
+            SecondaryButton { h: 36px; text: @tr("Importer"); icon: Icons.plus; has-icon: true; enabled: root.import-path != ""; clicked => { DetailUi.mod-import(DetailUi.game.id, root.import-path, root.import-name); root.import-path = ""; root.import-name = ""; } }
+        }
+
+        Panel {
+            VerticalLayout {
+                padding: 18px;
+                spacing: 12px;
+                Text { text: DetailUi.mod-status; color: Theme.text-muted; font-size: Theme.t-small; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+                    PrimaryButton { text: @tr("Appliquer le profil au jeu"); icon: Icons.check; has-icon: true; clicked => { DetailUi.mod-deploy(DetailUi.game.id); } }
+                    SecondaryButton { text: @tr("Retirer tous les mods"); clicked => { DetailUi.mod-undeploy(DetailUi.game.id); } }
+                }
+            }
+        }
+
+        if DetailUi.mod-conflicts.length > 0: Text { text: @tr("Conflits"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
+        for c in DetailUi.mod-conflicts: Text { text: "• " + c; color: Theme.warm; font-size: Theme.t-caption; wrap: word-wrap; }
+        if DetailUi.mod-external.length > 0: Text { text: @tr("Fichiers de mods présents mais non installés par Halcyon (laissés tels quels)"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
+        for e in DetailUi.mod-external: Text { text: e; color: Theme.text-dim; font-size: Theme.t-caption; font-family: "monospace"; }
+
+        HorizontalLayout {
+            spacing: 8px;
+            TextField { width: 280px; text <=> DetailUi.mod-nexus-domain; placeholder: @tr("Jeu sur Nexus (ex. stardewvalley)"); mono: true; }
+            SecondaryButton { h: 36px; text: @tr("Vérifier les versions sur Nexus Mods"); icon: Icons.refresh; has-icon: true; clicked => { DetailUi.mod-check(DetailUi.game.id, DetailUi.mod-nexus-domain); } }
+            Rectangle { horizontal-stretch: 1; }
+        }
+    }
+}

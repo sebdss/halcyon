@@ -1,14 +1,14 @@
 // Statistiques : temps de jeu, sessions, sources, succès et jeux terminés.
 //
-// Composition « Berge » : le temps total est le chiffre-titre ; les autres chiffres forment
-// une ligne de relevé ; les graphiques et listes sont des rubriques ouvertes par un filet.
+// Composition « Irisation » : le temps total est à l'affiche sur un aplat ; les autres chiffres
+// forment une rangée de cases ; graphiques et listes suivent, en rubriques.
 // Chaque chiffre indique sa provenance.
 
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { Actions, StatsUi } from "../state.slint";
 import { BarItem } from "../types.slint";
-import { SectionTitle, BigStat, BarChart, MeterRow, Notice, GameCover, SecondaryButton, Rubric, Segmented } from "../components.slint";
+import { Panel, SectionTitle, BigStat, BarChart, MeterRow, Notice, GameCover, SecondaryButton, Rubric, Segmented } from "../components.slint";
 
 component ChartRubric inherits Rubric {
     in property <bool> empty;
@@ -16,11 +16,13 @@ component ChartRubric inherits Rubric {
     in property <[BarItem]> items;
     in property <color> bar-color: Theme.accent;
     horizontal-stretch: 1;
+    min-width: 0px;
+    preferred-width: 0px;
     Rectangle {
         height: 150px;
         BarChart { width: parent.width; height: parent.height; items: root.items; bar-color: root.bar-color; }
         if root.empty: Rectangle {
-            background: Theme.bg;
+            background: Theme.surface;
             Text { x: 0; text: root.empty-text; color: Theme.text-dim; font-size: Theme.t-small; wrap: word-wrap; vertical-alignment: center; }
         }
     }
@@ -42,7 +44,7 @@ component HeatMap inherits VerticalLayout {
             width: root.cell;
             height: root.cell;
             border-radius: 2px;
-            background: c.level <= 0 ? Theme.surface : Theme.accent.with-alpha(0.3 + 0.7 * c.level);
+            background: c.level <= 0 ? Theme.surface-active : Theme.accent.with-alpha(0.3 + 0.7 * c.level);
             border-width: cta.has-hover ? 1px : 0px;
             border-color: Theme.text;
             cta := TouchArea {
@@ -63,37 +65,54 @@ export component StatsPage inherits Rectangle {
         content := VerticalLayout {
             width: root.width;
             padding: Theme.page-padding;
-            padding-top: 32px;
-            spacing: 36px;
+            padding-top: 24px;
+            spacing: 12px;
             alignment: start;
 
-            // Chiffre-titre, provenance, exports.
-            HorizontalLayout {
-                spacing: 28px;
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    spacing: 8px;
-                    Text { text: StatsUi.total; color: Theme.text; font-family: Theme.display; font-size: Theme.t-display + 4px; font-weight: 800; }
-                    Text { text: @tr("Temps de jeu total retenu. {}", StatsUi.total-detail); color: Theme.text-muted; font-size: Theme.t-small; wrap: word-wrap; }
-                }
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 8px;
-                    SecondaryButton { text: @tr("Temps par jeu (CSV)"); icon: Icons.upload; has-icon: true; clicked => { StatsUi.export("csv-games"); } }
-                    SecondaryButton { text: @tr("Sessions (CSV)"); icon: Icons.upload; has-icon: true; clicked => { StatsUi.export("csv-sessions"); } }
-                    SecondaryButton { text: @tr("Tout (JSON)"); icon: Icons.upload; has-icon: true; clicked => { StatsUi.export("json"); } }
+            // Le temps total, à l'affiche : aplat de la teinte, provenance, exports.
+            Rectangle {
+                background: Theme.field;
+                border-radius: Theme.radius-lg;
+                HorizontalLayout {
+                    padding: 28px;
+                    spacing: 28px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 0px;
+                        alignment: end;
+                        Text { text: StatsUi.total; color: Theme.on-field; font-family: Theme.display; font-size: Theme.d-hero * 1.3; font-weight: 800; }
+                        Text { text: @tr("Temps de jeu total retenu. {}", StatsUi.total-detail); color: Theme.on-field-muted; font-size: Theme.t-small; wrap: word-wrap; }
+                    }
+                    VerticalLayout {
+                        alignment: end;
+                        spacing: 8px;
+                        SecondaryButton { on-field: true; text: @tr("Temps par jeu (CSV)"); icon: Icons.upload; has-icon: true; clicked => { StatsUi.export("csv-games"); } }
+                        SecondaryButton { on-field: true; text: @tr("Sessions (CSV)"); icon: Icons.upload; has-icon: true; clicked => { StatsUi.export("csv-sessions"); } }
+                        SecondaryButton { on-field: true; text: @tr("Tout (JSON)"); icon: Icons.upload; has-icon: true; clicked => { StatsUi.export("json"); } }
+                    }
                 }
             }
 
+            // Relevé : six cases égales, collées au chiffre-titre.
             HorizontalLayout {
-                spacing: 44px;
-                alignment: start;
-                BigStat { value: StatsUi.games-played; label: @tr("jeux lancés au moins une fois"); }
-                BigStat { value: StatsUi.sessions; label: @tr("sessions suivies"); }
-                BigStat { value: StatsUi.avg-session; label: @tr("durée moyenne d'une session"); }
-                BigStat { value: StatsUi.week-total; label: @tr("joué cette semaine"); }
-                BigStat { value: @tr("{} j", StatsUi.streak); label: @tr("série de jours joués"); }
-                BigStat { value: StatsUi.completed; label: @tr("jeux terminés"); }
+                spacing: 12px;
+                for f in [
+                    { value: "" + StatsUi.games-played, label: @tr("jeux lancés au moins une fois") },
+                    { value: "" + StatsUi.sessions, label: @tr("sessions suivies") },
+                    { value: StatsUi.avg-session, label: @tr("durée moyenne d'une session") },
+                    { value: StatsUi.week-total, label: @tr("joué cette semaine") },
+                    { value: @tr("{} j", StatsUi.streak), label: @tr("série de jours joués") },
+                    { value: "" + StatsUi.completed, label: @tr("jeux terminés") },
+                ]: Panel {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    preferred-width: 0px;
+                    VerticalLayout {
+                        padding: 16px;
+                        alignment: start;
+                        BigStat { value: f.value; label: f.label; }
+                    }
+                }
             }
 
             if !StatsUi.has-local: Notice {
@@ -101,7 +120,7 @@ export component StatsPage inherits Rectangle {
             }
 
             if StatsUi.has-local: HorizontalLayout {
-                spacing: Theme.s6;
+                spacing: 12px;
                 Rubric {
                     horizontal-stretch: 3;
                     title: @tr("Activité quotidienne");
@@ -133,7 +152,7 @@ export component StatsPage inherits Rectangle {
                         HorizontalLayout {
                             spacing: 12px;
                             Text { text: r.label; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
-                            Text { text: r.current; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; width: 90px; horizontal-alignment: right; overflow: elide; }
+                            Text { text: r.current; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; width: 90px; horizontal-alignment: right; overflow: elide; }
                             Text { text: r.previous; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; width: 90px; horizontal-alignment: right; overflow: elide; }
                             Text {
                                 text: r.change;
@@ -149,7 +168,7 @@ export component StatsPage inherits Rectangle {
             }
 
             HorizontalLayout {
-                spacing: Theme.s6;
+                spacing: 12px;
                 ChartRubric {
                     title: @tr("Par semaine");
                     note: @tr("suivi local, 12 semaines");
@@ -175,7 +194,7 @@ export component StatsPage inherits Rectangle {
             }
 
             HorizontalLayout {
-                spacing: Theme.s6;
+                spacing: 12px;
                 Rubric {
                     horizontal-stretch: 3;
                     title: @tr("Jeux les plus joués");
@@ -183,13 +202,13 @@ export component StatsPage inherits Rectangle {
                     for t[i] in StatsUi.top: Rectangle {
                         height: 54px;
                         border-radius: Theme.radius-sm;
-                        background: ta.has-hover ? Theme.surface : transparent;
+                        background: ta.has-hover ? Theme.surface-active : transparent;
                         ta := TouchArea { mouse-cursor: pointer; clicked => { Actions.open-game(t.id); } }
                         HorizontalLayout {
                             padding: 4px;
                             spacing: 14px;
                             // Rang, composé dans la police d'affichage.
-                            Text { width: 22px; text: i + 1; color: Theme.text-dim; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; }
+                            Text { width: 22px; text: i + 1; color: Theme.text-dim; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; }
                             GameCover {
                                 width: 30px;
                                 height: 45px;
@@ -219,7 +238,7 @@ export component StatsPage inherits Rectangle {
             }
 
             HorizontalLayout {
-                spacing: Theme.s6;
+                spacing: 12px;
                 ChartRubric {
                     title: @tr("Succès débloqués");
                     note: @tr("données des plateformes, 12 mois");
@@ -240,7 +259,7 @@ export component StatsPage inherits Rectangle {
                 for r in StatsUi.recent: Rectangle {
                     height: 38px;
                     border-radius: Theme.radius-sm;
-                    background: rta.has-hover ? Theme.surface : transparent;
+                    background: rta.has-hover ? Theme.surface-active : transparent;
                     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
                     rta := TouchArea { mouse-cursor: pointer; clicked => { Actions.open-game(r.game-id); } }
                     HorizontalLayout {
@@ -249,7 +268,7 @@ export component StatsPage inherits Rectangle {
                         spacing: 12px;
                         Text { text: r.game; color: Theme.text; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
                         Text { text: r.date; color: Theme.text-dim; font-size: Theme.t-caption; vertical-alignment: center; width: 200px; }
-                        Text { text: r.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-caption; font-weight: 600; vertical-alignment: center; width: 90px; horizontal-alignment: right; }
+                        Text { text: r.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; width: 90px; horizontal-alignment: right; }
                     }
                 }
             }

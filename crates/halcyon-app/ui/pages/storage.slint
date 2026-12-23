@@ -13,7 +13,7 @@ component StorageGameRow inherits Rectangle {
     in property <bool> uninstall;
     height: 58px;
     border-radius: Theme.radius-sm;
-    background: ta.has-hover ? Theme.surface : transparent;
+    background: ta.has-hover ? Theme.surface-hover : transparent;
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => {
@@ -46,7 +46,7 @@ component StorageGameRow inherits Rectangle {
             Text { text: root.game.title; color: Theme.text; font-size: Theme.t-small; font-weight: 600; overflow: elide; }
             Text { text: root.game.detail; color: Theme.text-muted; font-size: Theme.t-caption; overflow: elide; }
         }
-        Text { text: root.game.size; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; }
+        Text { text: root.game.size; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; }
         if root.uninstall && root.game.id >= 0: SecondaryButton {
             y: (parent.height - self.height) / 2;
             h: 32px;
@@ -63,7 +63,7 @@ export component StoragePage inherits Rectangle {
             width: root.width;
             padding: Theme.page-padding;
             padding-top: 32px;
-            spacing: 36px;
+            spacing: 12px;
             alignment: start;
 
             PageHeader {

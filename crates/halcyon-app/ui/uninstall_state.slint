@@ -101,8 +101,8 @@ export component UninstallDialog inherits Rectangle {
                     text: UninstallUi.phase == 0 ? @tr("Désinstaller « {} » ?", UninstallUi.title) : UninstallUi.title;
                     color: Theme.text;
                     font-family: Theme.display;
-                    font-size: (Theme.t-subheading + 2px) * root.k;
-                    font-weight: 700;
+                    font-size: (Theme.d-sub) * root.k;
+                    font-weight: 800;
                     wrap: word-wrap;
                     horizontal-stretch: 1;
                 }
@@ -113,7 +113,7 @@ export component UninstallDialog inherits Rectangle {
                 if UninstallUi.size != "": HorizontalLayout {
                     spacing: 10px * root.k;
                     Text { width: 120px * root.k; text: @tr("Taille"); color: Theme.text-dim; font-size: Theme.t-small * root.k; }
-                    Text { text: UninstallUi.size; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small * root.k; font-weight: 600; }
+                    Text { text: UninstallUi.size; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small * root.k; font-weight: 800; }
                 }
                 if UninstallUi.path != "": HorizontalLayout {
                     spacing: 10px * root.k;

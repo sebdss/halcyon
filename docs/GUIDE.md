@@ -53,23 +53,27 @@ Halcyon analyse automatiquement :
 Les jeux disparus d'une source sont marqués « Non installé » — jamais supprimés : favoris,
 temps de jeu et personnalisations sont conservés.
 
-## 2 bis. Se repérer dans l'interface (0.4)
+## 2 bis. Se repérer dans l'interface
 
 - **Menu (1.5, « Gaming Hub »)** : sept espaces — **Accueil**, **Bibliothèque** (jeux, fiches,
-  collections ; Minecraft Java Edition dans *Espaces*, en bas de la colonne des filtres),
+  collections ; Minecraft Java Edition par l'icône en cube de la rangée de filtres),
   **Sessions** (Historique, Journal, Que jouer ?), **Statistiques** (Vue d'ensemble, Récap,
   Succès), **Performances**, **Téléchargements** (Téléchargements, Mises à jour, Stockage,
   Sauvegardes, Émulateurs) et **Paramètres** (Paramètres, Apparence). Les espaces à onglets
   rouvrent le dernier onglet consulté. `Ctrl+1` … `Ctrl+7` suivent le menu ; `Ctrl+8`
-  Minecraft, `Ctrl+9` Succès. En bas du menu : **Console** (mode Big Picture) et **Analyser**.
-  *Apparence › Menu : icônes seules* masque les libellés.
+  Minecraft, `Ctrl+9` Succès. Depuis la 2.0, le menu est en haut de la
+  fenêtre ; à droite, des icônes ouvrent la **Console** (mode Big Picture) et lancent
+  **Analyser**. Fenêtre étroite ou réglage dans *Apparence* : icônes seules.
 - **Barre supérieure** : précédent / suivant (aussi `Alt+←` / `Alt+→`, touche Retour du
   clavier multimédia), recherche universelle (`Ctrl+K`), indicateurs *En jeu*, *Performance*, *Hors ligne*,
   mode Performance, bascule de mode d'affichage, **centre de commandes** (cloche).
 - **Centre de commandes** : tâches en cours (analyse, succès, visuels en ligne, session de jeu,
   mise à jour, export) avec leur progression, notifications et erreurs récentes ; chaque
   entrée peut ouvrir la page, la fiche ou le dossier concerné.
-- **Accueil** : widgets. Le bouton crayon (en haut à droite) permet de déplacer (‹ ›), de
+- **Couleur (2.0)** : l'interface prend la couleur du jeu affiché. Pour une couleur fixe :
+  *Paramètres › Apparence*, accent ou thème.
+- **Accueil** : le jeu à l'affiche, puis la bande des derniers jeux (un clic met le jeu à
+  l'affiche, un second ouvre sa fiche, Espace le lance), puis les widgets. Le bouton crayon (en haut à droite) permet de déplacer (‹ ›), de
   changer la largeur (1/3, 2/3, pleine) et de masquer chaque widget ; les widgets masqués
   apparaissent en haut pour les rajouter. *Réinitialiser* revient à la disposition d'origine.
 - **Modes** : *standard*, *minimaliste* (accueil réduit à la recherche, aux derniers jeux et aux
@@ -670,7 +674,7 @@ Thèmes intégrés (Halcyon, Minuit, Braise, Forêt, Graphite) ou importés (`.h
 - la densité, confortable ou compacte ;
 - le **mouvement** : complet, réduit (fondus courts, sans glissement) ou aucun ;
 - la **taille du texte** : 90 %, 100 %, 115 % ou 130 % ;
-- le **mode d'affichage** (standard, minimaliste, cinéma), la barre latérale repliée, le mode
+- le **mode d'affichage** (standard, minimaliste, cinéma), le menu en icônes seules, le mode
   Performance et son activation automatique pendant les parties ;
 - une image de fond avec son intensité et un fond animé facultatif ;
 - les entrées affichées (onglets d'Activité et d'Outils, bouton Console) ;

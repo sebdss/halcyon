@@ -8,7 +8,7 @@ import { ListView, ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { Actions } from "../state.slint";
 import { SessionsUi } from "../sessions_state.slint";
-import { Segmented, TextField, TextArea, PrimaryButton, SecondaryButton, Rubric, Notice, GameCover, ListItem } from "../components.slint";
+import { Segmented, TextField, TextArea, PrimaryButton, SecondaryButton, Rubric, Notice, GameCover, ListItem, EmptyState } from "../components.slint";
 
 component SessionLine inherits ListItem {
     in property <string> game;
@@ -18,7 +18,7 @@ component SessionLine inherits ListItem {
     in property <bool> has-notes;
     callback clicked;
     height: 52px;
-    background: ta.has-hover && !root.active ? Theme.surface : transparent;
+    background: ta.has-hover && !root.active ? Theme.surface-hover : transparent;
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
     HorizontalLayout {
         padding-left: 14px;
@@ -33,7 +33,7 @@ component SessionLine inherits ListItem {
         }
         if root.has-notes: Text { text: @tr("note"); color: Theme.text-dim; font-size: Theme.t-caption; vertical-alignment: center; }
         if root.measured: Text { text: @tr("mesurée"); color: Theme.accent; font-size: Theme.t-caption; vertical-alignment: center; }
-        Text { text: root.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; min-width: 70px; horizontal-alignment: right; }
+        Text { text: root.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; min-width: 70px; horizontal-alignment: right; }
     }
 }
 
@@ -62,7 +62,7 @@ component Detail inherits VerticalLayout {
         VerticalLayout {
             alignment: center;
             spacing: 6px;
-            Text { text: SessionsUi.sel-duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-display; font-weight: 800; }
+            Text { text: SessionsUi.sel-duration; color: Theme.text; font-family: Theme.display; font-size: Theme.d-display; font-weight: 800; }
             Text { text: SessionsUi.sel-game; color: Theme.text; font-size: Theme.t-body; font-weight: 600; overflow: elide; }
             Text { text: SessionsUi.sel-date; color: Theme.text-muted; font-size: Theme.t-small; }
             HorizontalLayout {
@@ -90,7 +90,7 @@ component Detail inherits VerticalLayout {
                     font-size: Theme.t-caption;
                     vertical-alignment: center;
                 }
-                Text { text: f.value; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; min-width: 80px; horizontal-alignment: right; }
+                Text { text: f.value; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; min-width: 80px; horizontal-alignment: right; }
             }
         }
         }
@@ -113,7 +113,7 @@ component Detail inherits VerticalLayout {
 export component SessionsPage inherits Rectangle {
     VerticalLayout {
         padding: Theme.page-padding;
-        padding-top: 32px;
+        padding-top: 24px;
         spacing: 22px;
 
         HorizontalLayout {
@@ -123,7 +123,7 @@ export component SessionsPage inherits Rectangle {
                 spacing: 6px;
                 // Le titre « Sessions » est dans la barre de l'espace : ici le chiffre du filtre.
                 alignment: center;
-                Text { text: SessionsUi.summary; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title; font-weight: 700; }
+                Text { text: SessionsUi.items.length == 0 ? @tr("Aucune session") : SessionsUi.summary; color: Theme.text; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
             }
             VerticalLayout {
                 alignment: center;
@@ -136,7 +136,7 @@ export component SessionsPage inherits Rectangle {
             VerticalLayout {
                 alignment: center;
                 TextField {
-                    width: 220px;
+                    width: root.width < 900px ? 150px : 220px;
                     placeholder: @tr("Filtrer par jeu");
                     has-icon: true;
                     icon: Icons.search;
@@ -146,8 +146,15 @@ export component SessionsPage inherits Rectangle {
             }
         }
 
-        if SessionsUi.empty: Notice {
-            text: @tr("Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé.");
+        // Vide : l'état vide occupe la place restante (l'en-tête reste en haut).
+        if SessionsUi.empty: VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            EmptyState {
+                icon: Icons.clock;
+                title: @tr("Aucune session suivie pour l'instant.");
+                text: @tr("Aucune session suivie pour l'instant. Chaque partie lancée depuis Halcyon (y compris les jeux Steam et Epic, détectés pendant leur exécution) apparaîtra ici, avec ses mesures si l'historique des performances est activé.");
+            }
         }
 
         if !SessionsUi.empty: HorizontalLayout {

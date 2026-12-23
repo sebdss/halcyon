@@ -17,7 +17,7 @@ export component AchievementsPage inherits Rectangle {
             width: root.width;
             padding: Theme.page-padding;
             padding-top: 32px;
-            spacing: 36px;
+            spacing: 12px;
             alignment: start;
 
             // Chiffre-titre et actions.
@@ -27,7 +27,7 @@ export component AchievementsPage inherits Rectangle {
                     text: @tr("{} %", round(AchUi.percent * 1000) / 10);
                     color: AchUi.percent >= 1 ? Theme.warm : Theme.text;
                     font-family: Theme.display;
-                    font-size: Theme.t-display + 12px;
+                    font-size: Theme.d-display;
                     font-weight: 800;
                     vertical-alignment: center;
                 }
@@ -76,7 +76,7 @@ export component AchievementsPage inherits Rectangle {
             }
 
             HorizontalLayout {
-                spacing: Theme.s6;
+                spacing: 12px;
                 Rubric {
                     horizontal-stretch: 1;
                     title: @tr("Par plateforme");
@@ -89,7 +89,7 @@ export component AchievementsPage inherits Rectangle {
                         spacing: 6px;
                         HorizontalLayout {
                             Text { text: p.name; color: Theme.text; font-size: Theme.t-small; font-weight: 600; horizontal-stretch: 1; }
-                            Text { text: p.unlocked + " / " + p.total; color: Theme.text-muted; font-family: Theme.display; font-size: Theme.t-caption; font-weight: 600; }
+                            Text { text: p.unlocked + " / " + p.total; color: Theme.text-muted; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; }
                         }
                         Rectangle {
                             height: 4px;

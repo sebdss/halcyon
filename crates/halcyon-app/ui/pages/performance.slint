@@ -42,8 +42,8 @@ component ThresholdRow inherits HorizontalLayout {
         text: root.value == 0 ? @tr("coupée") : root.value + " " + root.unit;
         color: root.enabled ? Theme.text : Theme.text-dim;
         font-family: Theme.display;
-        font-size: Theme.t-small;
-        font-weight: 700;
+        font-size: Theme.d-small;
+        font-weight: 800;
         horizontal-alignment: center;
         vertical-alignment: center;
     }
@@ -78,14 +78,18 @@ component MeasureCard inherits Rectangle {
     in property <string> title;
     in property <string> value;
     in property <string> caption;
+    // Largeurs égales quel que soit le contenu : les deux rangées s'alignent.
     horizontal-stretch: 1;
-    // Instrument : filet de tête, nom, valeur en grand.
-    Rectangle { y: 0; height: 2px; background: Theme.text; }
+    min-width: 0px;
+    preferred-width: 0px;
+    background: Theme.surface;
+    border-radius: Theme.radius-lg;
     VerticalLayout {
-        padding-top: 16px;
-        spacing: 10px;
+        padding: 20px;
+        spacing: 8px;
+        alignment: start;
         Text { text: root.title; color: Theme.text-muted; font-size: Theme.t-small; font-weight: 600; }
-        Text { text: root.value; color: Theme.text; font-family: Theme.display; font-size: Theme.t-display; font-weight: 800; }
+        Text { text: root.value; color: Theme.text; font-family: Theme.display; font-size: Theme.d-display; font-weight: 800; }
         if root.caption != "": Text { text: root.caption; color: Theme.text-dim; font-size: Theme.t-caption; overflow: elide; }
         @children
     }
@@ -97,8 +101,8 @@ export component PerformancePage inherits Rectangle {
         content := VerticalLayout {
             width: root.width;
             padding: Theme.page-padding;
-            padding-top: 28px;
-            spacing: 28px;
+            padding-top: 24px;
+            spacing: 12px;
             alignment: start;
 
             PageHeader {
@@ -118,7 +122,7 @@ export component PerformancePage inherits Rectangle {
             }
 
             if PerfUi.mon-enabled: HorizontalLayout {
-                spacing: Theme.s6;
+                spacing: 12px;
                 MeasureCard {
                     title: @tr("Processeur");
                     value: PerfUi.cpu-text;
@@ -161,7 +165,7 @@ export component PerformancePage inherits Rectangle {
             }
 
             if PerfUi.sensors-on && PerfUi.mon-enabled: HorizontalLayout {
-                spacing: Theme.s6;
+                spacing: 12px;
                 MeasureCard {
                     title: @tr("Températures");
                     value: PerfUi.cpu-temp;
@@ -209,7 +213,7 @@ export component PerformancePage inherits Rectangle {
                     VerticalLayout {
                         horizontal-stretch: 1;
                         spacing: 3px;
-                        Text { text: r.title; color: Theme.text; font-size: Theme.t-body; font-weight: 650; wrap: word-wrap; }
+                        Text { text: r.title; color: Theme.text; font-size: Theme.t-body; font-weight: 700; wrap: word-wrap; }
                         Text { text: r.detail; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
                     }
                     if r.action == "perf-mode": PrimaryButton { y: 2px; h: 34px; text: @tr("Activer"); icon: Icons.bolt; has-icon: true; clicked => { PerfUi.reco-action(r.action); } }
@@ -217,7 +221,7 @@ export component PerformancePage inherits Rectangle {
             }
 
             if PerfUi.mon-enabled: HorizontalLayout {
-                spacing: 18px;
+                spacing: 12px;
                 alignment: stretch;
                 Rectangle {
                     horizontal-stretch: 3;
@@ -278,7 +282,7 @@ export component PerformancePage inherits Rectangle {
             for s in PerfUi.sessions: Rectangle {
                 height: 54px;
                 border-radius: Theme.radius;
-                background: touch.has-hover ? Theme.surface : transparent;
+                background: touch.has-hover ? Theme.surface-hover : transparent;
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
                 touch := TouchArea { mouse-cursor: pointer; clicked => { Nav.go(Page.sessions); } }
                 HorizontalLayout {
@@ -288,7 +292,7 @@ export component PerformancePage inherits Rectangle {
                     VerticalLayout {
                         alignment: center;
                         horizontal-stretch: 2;
-                        Text { text: s.game; color: Theme.text; font-size: Theme.t-small; font-weight: 650; overflow: elide; }
+                        Text { text: s.game; color: Theme.text; font-size: Theme.t-small; font-weight: 700; overflow: elide; }
                         Text { text: s.date + ", " + s.duration; color: Theme.text-dim; font-size: Theme.t-overline; overflow: elide; }
                     }
                     if s.fps != "": VerticalLayout {

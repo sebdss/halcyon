@@ -1,0 +1,124 @@
+// Éléments communs de la fiche d'un jeu (découpé de pages/game.slint en 2.0).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Art } from "../../theme.slint";
+import { AchievementRow, ProfileRow, ModRow } from "../../types.slint";
+import { Nav, Page, Actions, DetailUi, AppUi, SystemUi, GameMenu } from "../../state.slint";
+import { SessionsUi } from "../../sessions_state.slint";
+import { FortniteUi } from "../../fortnite_state.slint";
+import {
+    GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
+} from "../../components.slint";
+
+/// Tête de rubrique des onglets : le titre seul, assez grand pour séparer les sujets.
+export component Head inherits VerticalLayout {
+    in property <string> text;
+    padding-top: 10px;
+    SectionTitle { text: root.text; overflow: elide; }
+}
+
+/// Espace au-dessus d'une ligne de titre qui porte aussi des actions.
+export component HeadRule inherits Rectangle {
+    height: 6px;
+}
+
+/// Onglet de la fiche : grand mot, compteur, trait épais sous l'onglet ouvert.
+export component Tab inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    in property <string> badge;
+    callback clicked;
+    height: 56px;
+    width: lbl.preferred-width + (root.badge != "" ? 7px + cnt.preferred-width : 0px);
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: fs;
+    lbl := Text {
+        x: 0px;
+        text: root.text;
+        color: root.selected ? Theme.text : ta.has-hover || fs.has-focus ? Theme.text-muted : Theme.text-dim;
+        font-family: Theme.display;
+        font-size: Theme.d-heading;
+        font-weight: 800;
+        vertical-alignment: center;
+    }
+    cnt := Text {
+        visible: root.badge != "";
+        x: lbl.x + lbl.preferred-width + 7px;
+        y: 12px;
+        text: root.badge;
+        color: Theme.text-dim;
+        font-size: Theme.t-caption;
+        font-weight: 700;
+    }
+    if root.selected: Rectangle { x: 0px; y: parent.height - 5px; width: lbl.preferred-width; height: 5px; background: Theme.accent; }
+    if fs.has-focus: Rectangle { x: -8px; width: root.width + 16px; border-radius: Theme.radius-sm; border-width: Theme.focus-width; border-color: Theme.focus; }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    fs := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") { root.clicked(); return accept; }
+            reject
+        }
+    }
+}
+
+export component Field inherits VerticalLayout {
+    in property <string> label;
+    in property <string> hint;
+    spacing: 6px;
+    Text {
+        text: root.label;
+        color: Theme.text-muted;
+        font-size: Theme.t-caption;
+        font-weight: 600;
+    }
+    @children
+    if root.hint != "": Text {
+        text: root.hint;
+        color: Theme.text-dim;
+        font-size: Theme.t-caption;
+        wrap: word-wrap;
+    }
+}
+
+export component PathField inherits HorizontalLayout {
+    in-out property <string> value;
+    in property <string> placeholder;
+    in property <bool> folder;
+    in property <bool> image;
+    spacing: 8px;
+    TextField { text <=> root.value; mono: true; placeholder: root.placeholder; }
+    if AppUi.can-browse: SecondaryButton {
+        text: @tr("Parcourir…");
+        h: 36px;
+        clicked => {
+            let p = root.image ? DetailUi.browse-image() : root.folder ? AppUi.browse-folder() : AppUi.browse-file();
+            if (p != "") { root.value = p; }
+        }
+    }
+}
+
+/// Repère sous la scène : légende, puis valeur en grand.
+export component HeroStat inherits VerticalLayout {
+    in property <string> label;
+    in property <string> value;
+    in property <color> tint: Theme.text;
+    spacing: 0px;
+    horizontal-stretch: 0;
+    Text { text: root.label; color: Theme.text-dim; font-size: Theme.t-caption; }
+    Text { text: root.value; color: root.tint; font-family: Theme.display; font-size: Theme.d-heading; font-weight: 800; overflow: elide; }
+}
+
+/// Groupe de la fiche technique (colonne de droite) : petit titre et lignes.
+export component FactGroup inherits VerticalLayout {
+    in property <string> title;
+    spacing: 10px;
+    Overline { text: root.title; }
+    @children
+}

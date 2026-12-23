@@ -1,5 +1,55 @@
 # Journal des modifications
 
+## 2.0.0 — Irisation : une nouvelle identité
+
+Halcyon change de visage. Le système de design « Berge » (1.x) laisse la place à
+**« Irisation »** : comme le plumage du martin-pêcheur, l'interface n'a pas de couleur à elle,
+**elle prend celle du jeu affiché**. Aucune fonction n'est retirée et vos données ne sont pas
+touchées (base inchangée, retour à la 1.5 possible).
+
+- **La couleur suit le jeu** : fond, barres, boutons et graphiques se teintent de la dominante de
+  la jaquette, sur l'accueil, la fiche, le carrousel, la vue immersive et le mode console. Les
+  textes gardent le même contraste quelle que soit la couleur.
+- **Navigation en haut**, en toutes lettres, sur toute la largeur : la colonne latérale
+  disparaît et les pages gagnent sa place. Console, analyse et modes d'affichage sont dans la
+  barre.
+- **Accueil** : le jeu à l'affiche occupe le haut de la fenêtre (son titre en très grand sur un
+  aplat, son illustration entière à côté). La bande de jaquettes dessous **change le jeu à
+  l'affiche** d'un clic.
+- **Bibliothèque** : les jaquettes prennent toute la largeur (14 visibles au lieu de 10 dans une
+  fenêtre de 1440 × 900). Sources en grands mots, filtres sur une seule rangée, les mêmes dans
+  toutes les vues.
+- **Fiche d'un jeu** : même scène que l'accueil, repères (temps, dernière session, taille, état)
+  juste dessous.
+- **Statistiques, Performances et les autres pages** : blocs pleins alignés, grands chiffres.
+- **Mode console** : même scène, plus aucun texte posé sur l'illustration.
+- **Police** Sofia Sans (SIL OFL), très étroite pour les titres ; icônes Phosphor (MIT).
+- *Apparence* : accent **Automatique** (celui du jeu) ou choisi ; thèmes **« Berge (1.x) »** et
+  « Plongée (indigo) » pour garder des couleurs fixes.
+
+### Corrigé
+
+- **Temps de jeu Fortnite compté plusieurs fois** (1.5.3) : avec plusieurs entrées Fortnite
+  (launcher Epic, Heroic, ajout manuel), le total des Statistiques, le classement des jeux les
+  plus joués et le temps de jeu de l'accueil additionnaient le temps du compte autant de fois.
+  Fortnite n'est plus compté qu'une fois ; chaque fiche garde le temps du compte.
+- **Échap** ferme aussi *Ajouter un jeu* et *Collections intelligentes* quand un champ de saisie a
+  le clavier.
+- **Fenêtre étroite** : les plateformes ajoutées par l'utilisateur ne disparaissent plus des
+  filtres de la bibliothèque.
+- **Couleur d'un jeu** : elle était tirée de son nom ; elle vient maintenant de sa jaquette.
+- **Accents** : « Martin-pêcheur » et « Bleu » étaient la même couleur.
+
+### Technique
+
+- `controller.rs` découpé (analyse des sources, paramètres, actualités dans `ctl_scan.rs`,
+  `ctl_settings.rs`, `ctl_news.rs`) ; la fiche d'un jeu découpée en un fichier Slint par onglet
+  (`ui/pages/game/`).
+- Palette dérivée en OKLCH de `Theme.tint` (`theme.slint`) ; les thèmes importés restent valides
+  et fixent leurs couleurs (`base-*`). Scène partagée : `ui/stage.slint`.
+- Dominante des jaquettes : `images::dominant_colors`, au décodage, sans dépendance nouvelle.
+- Documentation : `docs/DESIGN-SYSTEM.md` (Irisation), `docs/AUDIT-2.0.md`.
+
 ## 1.5.3 — Correctif du temps de jeu Fortnite
 
 - Le temps de jeu du compte Fortnite s'applique à **chaque** entrée Fortnite de la bibliothèque
