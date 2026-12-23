@@ -44,7 +44,7 @@ component StoryCard inherits Rectangle {
             color: #ffffff;
             font-family: Theme.display;
             font-size: root.width * 0.07;
-            font-weight: 700;
+            font-weight: 800;
             wrap: word-wrap;
         }
         if root.page.text != "": Text {
@@ -127,7 +127,7 @@ export component StoryOverlay inherits Rectangle {
             padding-right: 14px;
             spacing: 4px;
             for p[i] in RecapUi.pages: Rectangle {
-                border-radius: 1.5px;
+                border-radius: 0px;
                 background: i <= RecapUi.story-index ? #ffffff : #ffffff40;
             }
         }
@@ -138,7 +138,7 @@ export component StoryOverlay inherits Rectangle {
             color: #ffffff99;
             font-family: Theme.display;
             font-size: parent.width * 0.04;
-            font-weight: 700;
+            font-weight: 800;
         }
         // Moitié gauche : précédente ; moitié droite : suivante.
         if !RecapUi.exporting: HorizontalLayout {
@@ -172,7 +172,7 @@ export component RecapPage inherits Rectangle {
             width: root.width;
             padding: Theme.page-padding;
             padding-top: 32px;
-            spacing: 36px;
+            spacing: 12px;
             alignment: start;
 
             HorizontalLayout {
@@ -211,10 +211,10 @@ export component RecapPage inherits Rectangle {
             }
 
             if RecapUi.has-data: VerticalLayout {
-                spacing: 36px;
+                spacing: 12px;
                 VerticalLayout {
                     spacing: 8px;
-                    Text { text: RecapUi.total; color: Theme.text; font-family: Theme.display; font-size: Theme.t-display + 4px; font-weight: 800; }
+                    Text { text: RecapUi.total; color: Theme.text; font-family: Theme.display; font-size: Theme.d-display; font-weight: 800; }
                     Text { text: RecapUi.compare; color: Theme.text-muted; font-size: Theme.t-small; wrap: word-wrap; }
                 }
                 HorizontalLayout {
@@ -227,19 +227,19 @@ export component RecapPage inherits Rectangle {
                     BigStat { value: RecapUi.unlocks; label: @tr("succès débloqués"); }
                 }
                 HorizontalLayout {
-                    spacing: Theme.s6;
+                    spacing: 12px;
                     Rubric {
                         horizontal-stretch: 3;
                         title: @tr("Jeux les plus joués");
                         for t[i] in RecapUi.top: Rectangle {
                             height: 54px;
                             border-radius: Theme.radius-sm;
-                            background: ta.has-hover ? Theme.surface : transparent;
+                            background: ta.has-hover ? Theme.surface-hover : transparent;
                             ta := TouchArea { mouse-cursor: pointer; clicked => { Actions.open-game(t.id); } }
                             HorizontalLayout {
                                 padding: 4px;
                                 spacing: 14px;
-                                Text { width: 22px; text: i + 1; color: Theme.text-dim; font-family: Theme.display; font-size: Theme.t-small; font-weight: 700; vertical-alignment: center; }
+                                Text { width: 22px; text: i + 1; color: Theme.text-dim; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; }
                                 GameCover {
                                     width: 30px;
                                     height: 45px;
@@ -274,7 +274,7 @@ export component RecapPage inherits Rectangle {
                 }
                 Rubric {
                     title: @tr("Profil de joueur");
-                    Text { text: RecapUi.profile-title; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title - 6px; font-weight: 700; }
+                    Text { text: RecapUi.profile-title; color: Theme.text; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
                     Text { text: RecapUi.profile-text; color: Theme.text-muted; font-size: Theme.t-small; wrap: word-wrap; }
                 }
                 Text {

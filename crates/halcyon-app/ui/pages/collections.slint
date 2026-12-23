@@ -49,12 +49,12 @@ component CollIndexItem inherits Rectangle {
     callback clicked;
     height: 34px;
     border-radius: Theme.radius-sm;
-    background: ta.has-hover ? Theme.surface : transparent;
+    background: ta.has-hover ? Theme.surface-hover : transparent;
     accessible-role: radio-button;
     accessible-checked: root.active;
     accessible-label: root.entry.name;
     accessible-action-default => { root.clicked(); }
-    if root.active: Rectangle { x: 0; y: 8px; width: Theme.perch; height: parent.height - 16px; border-radius: 1.5px; background: Theme.plumage; }
+    if root.active: Rectangle { x: 0; y: 8px; width: Theme.perch; height: parent.height - 16px; border-radius: 0px; background: Theme.accent; }
     HorizontalLayout {
         padding-left: 12px;
         padding-right: 8px;
@@ -72,7 +72,7 @@ component CollIndexItem inherits Rectangle {
             overflow: elide;
             horizontal-stretch: 1;
         }
-        Text { text: root.entry.count; color: Theme.text-dim; font-family: Theme.display; font-size: Theme.t-caption; vertical-alignment: center; }
+        Text { text: root.entry.count; color: Theme.text-dim; font-family: Theme.display; font-size: Theme.d-small; vertical-alignment: center; }
     }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
@@ -86,9 +86,9 @@ component CollGameRow inherits Rectangle {
     in property <bool> grabbed;
     in property <bool> editable;
     height: 56px;
-    background: root.grabbed ? Theme.accent.with-alpha(0.18) : root.selected ? Theme.surface-active : ta.has-hover ? Theme.surface : transparent;
+    background: root.grabbed ? Theme.accent.with-alpha(0.18) : root.selected ? Theme.surface-active : ta.has-hover ? Theme.surface-hover : transparent;
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
-    if root.selected: Rectangle { x: 0; width: Theme.perch; border-radius: 1.5px; background: Theme.plumage; }
+    if root.selected: Rectangle { x: 0; width: Theme.perch; border-radius: 0px; background: Theme.accent; }
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => { CollUi.game-index = root.index; }
@@ -103,8 +103,8 @@ component CollGameRow inherits Rectangle {
             text: root.index + 1;
             color: root.selected ? Theme.text : Theme.text-dim;
             font-family: Theme.display;
-            font-size: Theme.t-small;
-            font-weight: 700;
+            font-size: Theme.d-small;
+            font-weight: 800;
             vertical-alignment: center;
         }
         GameCover {
@@ -227,7 +227,7 @@ export component CollectionsPage inherits Rectangle {
                             text: @tr("Collections");
                             color: Theme.text;
                             font-family: Theme.display;
-                            font-size: Theme.t-heading;
+                            font-size: Theme.d-heading;
                             font-weight: 800;
                         }
                     }
@@ -433,8 +433,8 @@ export component CollectionsPage inherits Rectangle {
                     text: @tr("{n} jeu" | "{n} jeux" % CollUi.games.length);
                     color: Theme.text;
                     font-family: Theme.display;
-                    font-size: Theme.t-subheading;
-                    font-weight: 700;
+                    font-size: Theme.d-sub;
+                    font-weight: 800;
                     vertical-alignment: center;
                 }
                 Text {
@@ -517,7 +517,7 @@ export component CollectionPicker inherits Modal {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     spacing: 2px;
-                    Text { text: @tr("Ajouter à une collection"); color: Theme.text; font-family: Theme.display; font-size: Theme.t-heading; font-weight: 700; }
+                    Text { text: @tr("Ajouter à une collection"); color: Theme.text; font-family: Theme.display; font-size: Theme.d-heading; font-weight: 800; }
                     Text { text: CollUi.picker-title; color: Theme.text-dim; font-size: Theme.t-caption; overflow: elide; }
                 }
                 IconButton { icon: Icons.close; tooltip: @tr("Fermer"); clicked => { CollUi.picker-open = false; } }
@@ -530,7 +530,7 @@ export component CollectionPicker inherits Modal {
                         height: 40px;
                         border-radius: Theme.radius;
                         background: i == CollUi.picker-index ? Theme.surface-active : pta.has-hover ? Theme.surface-hover : transparent;
-                        if i == CollUi.picker-index: Rectangle { x: 0; width: Theme.perch; border-radius: 1.5px; background: Theme.plumage; }
+                        if i == CollUi.picker-index: Rectangle { x: 0; width: Theme.perch; border-radius: 0px; background: Theme.accent; }
                         HorizontalLayout {
                             padding-left: 14px;
                             padding-right: 12px;
@@ -540,7 +540,7 @@ export component CollectionPicker inherits Modal {
                                 Rectangle { y: (parent.height - 10px) / 2; height: 10px; border-radius: 2px; background: c.color; }
                             }
                             Text { text: c.name; color: Theme.text; font-size: Theme.t-body; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
-                            Text { text: c.count; color: Theme.text-dim; font-family: Theme.display; font-size: Theme.t-caption; vertical-alignment: center; }
+                            Text { text: c.count; color: Theme.text-dim; font-family: Theme.display; font-size: Theme.d-small; vertical-alignment: center; }
                         }
                         pta := TouchArea { mouse-cursor: pointer; clicked => { CollUi.picker-add(c.id); } }
                     }
@@ -586,7 +586,7 @@ export component CreateCollectionDialog inherits Modal {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     spacing: 2px;
-                    Text { text: @tr("Nouvelle collection"); color: Theme.text; font-family: Theme.display; font-size: Theme.t-heading; font-weight: 700; }
+                    Text { text: @tr("Nouvelle collection"); color: Theme.text; font-family: Theme.display; font-size: Theme.d-heading; font-weight: 800; }
                     Text {
                         text: @tr("Tapez un nom ou une série : les jeux correspondants sont cochés. Décochez ceux à exclure, puis validez.");
                         color: Theme.text-dim;

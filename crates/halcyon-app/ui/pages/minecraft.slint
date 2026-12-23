@@ -5,7 +5,7 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { McProfileRow, McVersionRow, McModRow, McProjectRow } from "../types.slint";
 import { McUi, AppUi } from "../state.slint";
-import { Panel, PrimaryButton, PlayButton, SecondaryButton, IconButton, SectionTitle, Icon, Badge, TextField, Toggle, Dropdown, Tabs, ProgressBar, Notice, EmptyState, Segmented, Rubric, ListItem } from "../components.slint";
+import { Panel, PrimaryButton, PlayButton, SecondaryButton, IconButton, SectionTitle, Icon, Badge, TextField, Toggle, Dropdown, Tabs, ProgressBar, Notice, EmptyState, Segmented, Rubric, RubricHead, ListItem } from "../components.slint";
 
 /// Bloc d'herbe dessiné au pixel (6 × 6) : l'emblème de la page, net à toute échelle.
 component GrassBlock inherits Rectangle {
@@ -155,8 +155,8 @@ component PlayTab inherits VerticalLayout {
                         text: McUi.profiles.length > 0 ? McUi.profiles[McUi.selected-profile].name : @tr("Aucune installation");
                         color: Theme.text;
                         font-family: Theme.display;
-                        font-size: Theme.t-title - 4px;
-                        font-weight: 700;
+                        font-size: Theme.d-title;
+                        font-weight: 800;
                         overflow: elide;
                     }
                     Text {
@@ -187,7 +187,7 @@ component PlayTab inherits VerticalLayout {
         }
     }
 
-    Rubric { title: @tr("Compte"); }
+    RubricHead { title: @tr("Compte"); }
     Panel {
         VerticalLayout {
             padding: 18px;
@@ -261,7 +261,7 @@ component PlayTab inherits VerticalLayout {
         }
     }
 
-    Rubric { title: @tr("Installations"); }
+    RubricHead { title: @tr("Installations"); }
     if McUi.profiles.length == 0: EmptyState {
         icon: Icons.cube;
         title: @tr("Aucune installation");
@@ -313,7 +313,7 @@ component VersionsTab inherits VerticalLayout {
     for v in McUi.versions: Rectangle {
         height: 48px;
         border-radius: Theme.radius;
-        background: vta.has-hover ? Theme.surface : transparent;
+        background: vta.has-hover ? Theme.surface-hover : transparent;
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
         vta := TouchArea { }
         HorizontalLayout {
@@ -361,7 +361,7 @@ component ModsTab inherits VerticalLayout {
             if McUi.updates > 0: PrimaryButton { text: @tr("Mettre à jour {n} mod" | "Mettre à jour {n} mods" % McUi.updates); icon: Icons.refresh; has-icon: true; h: 36px; enabled: !McUi.busy; clicked => { McUi.update-mods(); } }
             SecondaryButton { text: @tr("Dossier des mods"); icon: Icons.folder; has-icon: true; h: 36px; clicked => { McUi.open-folder("mods"); } }
         }
-        Rubric { title: @tr("Mods installés"); note: @tr("{n} mod" | "{n} mods" % McUi.mods.length); }
+        RubricHead { title: @tr("Mods installés"); note: @tr("{n} mod" | "{n} mods" % McUi.mods.length); }
         if McUi.mods.length == 0: Hint { text: @tr("Aucun mod dans cette installation."); }
         for m in McUi.mods: ListItem {
             height: 50px;
@@ -383,7 +383,7 @@ component ModsTab inherits VerticalLayout {
                 IconButton { y: (parent.height - self.height) / 2; icon: Icons.trash; icon-size: 15px; active-tint: Theme.danger; tooltip: @tr("Supprimer"); enabled: !McUi.busy; clicked => { McUi.mod-remove(m.file); } }
             }
         }
-        Rubric { title: @tr("Ajouter des mods"); }
+        RubricHead { title: @tr("Ajouter des mods"); }
         HorizontalLayout {
             spacing: 10px;
             SourcePicker { }
@@ -559,8 +559,8 @@ export component MinecraftPage inherits Rectangle {
             alignment: start;
             HorizontalLayout {
                 spacing: 14px;
-                Text { text: "Minecraft"; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title; font-weight: 800; }
-                Text { text: @tr("Java Edition"); color: Theme.text-dim; font-family: Theme.display; font-size: Theme.t-title; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: "Minecraft"; color: Theme.text; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
+                Text { text: @tr("Java Edition"); color: Theme.text-dim; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
                 if McUi.playing: Text { text: @tr("En jeu"); color: Theme.warm; font-size: Theme.t-small; font-weight: 600; vertical-alignment: center; }
             }
             VerticalLayout {

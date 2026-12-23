@@ -90,7 +90,7 @@ export component FortniteStats inherits VerticalLayout {
             alignment: start;
             for t in FortniteUi.tiles: VerticalLayout {
                 spacing: 4px;
-                Text { text: t.value; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title + 6px; font-weight: 800; }
+                Text { text: t.value; color: Theme.text; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
                 Text { text: t.label; color: Theme.text-dim; font-size: Theme.t-caption; }
             }
         }
@@ -124,7 +124,7 @@ export component TrackingTab inherits VerticalLayout {
             // Chiffre-titre et provenance.
             VerticalLayout {
                 spacing: 4px;
-                Text { text: DetailUi.game.playtime; color: Theme.text; font-family: Theme.display; font-size: Theme.t-title + 6px; font-weight: 800; }
+                Text { text: DetailUi.game.playtime; color: Theme.text; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
                 if DetailUi.game.playtime-origin != "": Text { text: DetailUi.game.playtime-origin; color: DetailUi.game.has-manual ? Theme.warm : Theme.text-muted; font-size: Theme.t-small; }
             }
             // Relevé borné à une colonne de lecture.
@@ -206,7 +206,7 @@ export component TrackingTab inherits VerticalLayout {
             padding-top: 8px;
             spacing: 10px;
             HorizontalLayout {
-                Text { text: @tr("Prérequis fournis avec le jeu"); color: Theme.text; font-size: Theme.t-body; font-weight: 650; horizontal-stretch: 1; vertical-alignment: center; }
+                Text { text: @tr("Prérequis fournis avec le jeu"); color: Theme.text; font-size: Theme.t-body; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; }
                 SecondaryButton { text: @tr("Ouvrir le dossier"); h: 34px; clicked => { Actions.open-folder(DetailUi.prereq-dir); } }
             }
             Text { text: DetailUi.prereq-note; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
@@ -230,7 +230,7 @@ export component TrackingTab inherits VerticalLayout {
             Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
             HorizontalLayout {
                 Text { text: r.date; color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; }
-                Text { text: r.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.t-small; font-weight: 600; vertical-alignment: center; }
+                Text { text: r.duration; color: Theme.text; font-family: Theme.display; font-size: Theme.d-small; font-weight: 800; vertical-alignment: center; }
             }
         }
     }

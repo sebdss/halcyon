@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons } from "../theme.slint";
 import { Actions, UpdatesUi } from "../state.slint";
-import { Panel, SectionTitle, PageHeader, Notice, GameCover, SecondaryButton, Toggle, Badge, Rubric, SettingRow, ProgressBar } from "../components.slint";
+import { Panel, SectionTitle, PageHeader, Notice, GameCover, SecondaryButton, Toggle, Badge, Rubric, RubricHead, SettingRow, ProgressBar } from "../components.slint";
 
 export component UpdatesPage inherits Rectangle {
     ScrollView {
@@ -35,7 +35,7 @@ export component UpdatesPage inherits Rectangle {
                 }
             }
 
-            Rubric { title: @tr("En attente"); note: UpdatesUi.pending.length > 0 ? @tr("{n} jeu" | "{n} jeux" % UpdatesUi.pending.length) : ""; }
+            RubricHead { title: @tr("En attente"); note: UpdatesUi.pending.length > 0 ? @tr("{n} jeu" | "{n} jeux" % UpdatesUi.pending.length) : ""; }
             if UpdatesUi.pending.length == 0: Text {
                 text: @tr("Tous vos jeux sont à jour, d'après les informations fournies par les plateformes.");
                 color: Theme.text-dim;
@@ -44,7 +44,7 @@ export component UpdatesPage inherits Rectangle {
             for u in UpdatesUi.pending: Rectangle {
                 height: 84px;
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
-                if u.downloading: Rectangle { x: 0; y: 14px; width: Theme.perch; height: parent.height - 28px; border-radius: 1.5px; background: Theme.plumage; }
+                if u.downloading: Rectangle { x: 0; y: 14px; width: Theme.perch; height: parent.height - 28px; border-radius: 0px; background: Theme.accent; }
                 HorizontalLayout {
                     padding-top: 10px;
                     padding-bottom: 10px;
@@ -68,7 +68,7 @@ export component UpdatesPage inherits Rectangle {
                         horizontal-stretch: 1;
                         HorizontalLayout {
                             spacing: 8px;
-                            Text { text: u.title; color: Theme.text; font-size: Theme.t-body; font-weight: 650; overflow: elide; }
+                            Text { text: u.title; color: Theme.text; font-size: Theme.t-body; font-weight: 700; overflow: elide; }
                             Text { text: u.source; color: Theme.text-dim; font-size: Theme.t-caption; vertical-alignment: center; }
                             Text { text: u.state; color: u.downloading ? Theme.accent : Theme.warm; font-size: Theme.t-caption; font-weight: 600; vertical-alignment: center; }
                             Rectangle { horizontal-stretch: 1; }
@@ -93,7 +93,7 @@ export component UpdatesPage inherits Rectangle {
                 text: @tr("Steam : état et progression lus dans les manifestes du client. Heroic / Legendary : comparaison avec la dernière version connue du cache Legendary. Le launcher Epic Games n'indique pas localement les mises à jour en attente : seule la version installée est affichée. Jeux autonomes et émulés : aucune source de mise à jour.");
             }
 
-            Rubric { title: @tr("Historique des versions"); }
+            RubricHead { title: @tr("Historique des versions"); }
             if UpdatesUi.changes.length == 0: Text {
                 text: @tr("Aucun changement de version observé pour l'instant.");
                 color: Theme.text-dim;
@@ -102,7 +102,7 @@ export component UpdatesPage inherits Rectangle {
             for c in UpdatesUi.changes: Rectangle {
                 height: 40px;
                 border-radius: Theme.radius-sm;
-                background: cta.has-hover ? Theme.surface : transparent;
+                background: cta.has-hover ? Theme.surface-hover : transparent;
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
                 cta := TouchArea { mouse-cursor: pointer; clicked => { Actions.open-game(c.game-id); } }
                 HorizontalLayout {

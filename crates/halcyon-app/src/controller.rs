@@ -17,7 +17,7 @@ use crate::{
 use halcyon_core::achievements::Progress;
 use halcyon_core::util;
 use halcyon_core::{
-    Collection, Game, GameId, GameScanner, GameSource, LaunchSettingsUpdate, ManualGameInput, MetadataUpdate, SortKey, SourceFilter,
+    Collection, Game, GameId, GameSource, LaunchSettingsUpdate, ManualGameInput, MetadataUpdate, SortKey, SourceFilter,
 };
 use halcyon_integrations::emulators::{Detected, Registry};
 use halcyon_integrations::launcher::{self, LaunchOptions};
@@ -70,6 +70,8 @@ pub struct Controller {
     pub(crate) shelves: [Rc<VecModel<GameCard>>; 3],
     pub(crate) detail_id: Cell<Option<GameId>>,
     pub(crate) hero_id: Cell<Option<GameId>>,
+    /// Jeu mis à l'affiche depuis la bande de l'accueil (sinon : le dernier lancé).
+    pub(crate) hero_pick: Cell<Option<GameId>>,
     /// Captures Steam affichées par le widget de l'accueil.
     pub(crate) home_captures: RefCell<Vec<steam::Screenshot>>,
     /// Jeu sélectionné dans la bibliothèque (clavier, manette).
@@ -171,6 +173,7 @@ impl Controller {
             shelves: [Rc::new(VecModel::default()), Rc::new(VecModel::default()), Rc::new(VecModel::default())],
             detail_id: Cell::new(None),
             hero_id: Cell::new(None),
+            hero_pick: Cell::new(None),
             home_captures: RefCell::new(Vec::new()),
             lib_selected: Cell::new(None),
             detail_captures: RefCell::new((None, Vec::new())),

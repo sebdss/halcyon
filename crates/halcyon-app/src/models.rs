@@ -139,7 +139,7 @@ fn source_line(g: &Game) -> String {
 /// Carte d'un jeu (grille, listes, étagères de l'accueil).
 pub fn card_for(g: &Game, images: &ImageCache, now: i64) -> GameCard {
     let cover = images.get(ImageKey { game: g.id, kind: Kind::Cover }, g.artwork.cover.as_deref());
-    let (a, b) = placeholder_colors(&g.name);
+    let (a, b) = images.colors(g.id).unwrap_or_else(|| placeholder_colors(&g.name));
     GameCard {
         id: g.id as i32,
         title: g.name.as_str().into(),
@@ -188,7 +188,7 @@ pub fn detail_for(g: &Game, images: &ImageCache, tracking: Tracking, now: i64) -
     let cover = img(Kind::Cover, &g.artwork.cover);
     let banner = img(Kind::Banner, &g.artwork.banner);
     let logo = img(Kind::Logo, &g.artwork.logo);
-    let (a, b) = placeholder_colors(&g.name);
+    let (a, b) = images.colors(g.id).unwrap_or_else(|| placeholder_colors(&g.name));
     let launch_mode = match g.launch_target() {
         Some(halcyon_core::LaunchTarget::Uri(u)) if u.starts_with("heroic://") => tr!("Via Heroic Games Launcher").to_string(),
         Some(halcyon_core::LaunchTarget::Uri(_)) => tr!("Via le client {label}", label = g.source.label()),

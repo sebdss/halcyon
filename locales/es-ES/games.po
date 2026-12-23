@@ -13,76 +13,76 @@ msgstr ""
 "X-Halcyon-Decimal-Separator: ,\n"
 "X-Halcyon-Domain: games\n"
 
-#: crates/halcyon-app/ui/pages/game.slint:119
+#: crates/halcyon-app/ui/pages/game.slint:44
 msgid "Masqué"
 msgstr "Oculto"
 
-#: crates/halcyon-app/ui/pages/game.slint:179
+#: crates/halcyon-app/ui/pages/game.slint:51
 msgid "Installer via Steam"
 msgstr "Instalar mediante Steam"
 
-#: crates/halcyon-app/ui/pages/game.slint:185
-msgid "Profil"
-msgstr "Perfil"
-
-#: crates/halcyon-app/ui/pages/game.slint:208
+#: crates/halcyon-app/ui/pages/game.slint:57
 msgid "Aucun dossier connu"
 msgstr "Ninguna carpeta conocida"
 
-#: crates/halcyon-app/ui/pages/game.slint:216
+#: crates/halcyon-app/ui/pages/game.slint:58
 msgid "Plus d'actions"
 msgstr "Más acciones"
 
-#: crates/halcyon-app/ui/pages/game.slint:237
+#: crates/halcyon-app/ui/pages/game.slint:90 crates/halcyon-app/ui/pages/game.slint:184 crates/halcyon-app/ui/uninstall_state.slint:115
+msgid "Taille"
+msgstr "Tamaño"
+
+#: crates/halcyon-app/ui/pages/game.slint:95
+msgid "Profil"
+msgstr "Perfil"
+
+#: crates/halcyon-app/ui/pages/game.slint:110
 msgid "Aperçu"
 msgstr "Vista general"
 
-#: crates/halcyon-app/ui/pages/game.slint:264 crates/halcyon-app/ui/pages/game.slint:314
+#: crates/halcyon-app/ui/pages/game.slint:137 crates/halcyon-app/ui/pages/game.slint:183
 msgid "Lancement"
 msgstr "Inicio"
 
-#: crates/halcyon-app/ui/pages/game.slint:264
+#: crates/halcyon-app/ui/pages/game.slint:137
 msgid "Paramètres de lancement"
 msgstr "Ajustes de inicio"
 
-#: crates/halcyon-app/ui/pages/game.slint:303
+#: crates/halcyon-app/ui/pages/game.slint:172
 msgid "Suivi"
 msgstr "Seguimiento"
 
-#: crates/halcyon-app/ui/pages/game.slint:307
+#: crates/halcyon-app/ui/pages/game.slint:176
 msgid "Sessions (Halcyon)"
 msgstr "Sesiones (Halcyon)"
 
-#: crates/halcyon-app/ui/pages/game.slint:308 crates/halcyon-installer/src/main.rs:322
+#: crates/halcyon-app/ui/pages/game.slint:177 crates/halcyon-installer/src/main.rs:322
 msgid "Mise à jour"
 msgstr "Actualización"
 
-#: crates/halcyon-app/ui/pages/game.slint:311 crates/halcyon-installer/ui/setup.slint:28 crates/halcyon-installer/ui/setup.slint:198
+#: crates/halcyon-app/ui/pages/game.slint:180 crates/halcyon-installer/ui/setup.slint:27 crates/halcyon-installer/ui/setup.slint:197
 #: crates/halcyon-installer/src/main.rs:321
 msgid "Installation"
 msgstr "Instalación"
 
-#: crates/halcyon-app/ui/pages/game.slint:313
+#: crates/halcyon-app/ui/pages/game.slint:182
 msgid "Plateforme"
 msgstr "Plataforma"
 
-#: crates/halcyon-app/ui/pages/game.slint:315 crates/halcyon-app/ui/uninstall_state.slint:115
-msgid "Taille"
-msgstr "Tamaño"
-
-#: crates/halcyon-app/ui/pages/game.slint:317
+#: crates/halcyon-app/ui/pages/game.slint:186
 msgid "Emplacement inconnu"
 msgstr "Ubicación desconocida"
 
-#: crates/halcyon-app/ui/pages/game.slint:324
+#: crates/halcyon-app/ui/pages/game.slint:193
 msgid "Édition"
 msgstr "Edición"
 
-#: crates/halcyon-app/ui/pages/game.slint:327
+#: crates/halcyon-app/ui/pages/game.slint:196
 msgid "Sortie"
 msgstr "Lanzamiento"
 
-#: crates/halcyon-app/ui/pages/game.slint:332
+#: crates/halcyon-app/ui/pages/game.slint:201
 msgid "Créer un raccourci sur le Bureau"
 msgstr "Crear un acceso directo en el escritorio"
 
@@ -103,7 +103,7 @@ msgstr "Guardar las partidas antes"
 msgid "Désinstallation en cours…"
 msgstr "Desinstalando…"
 
-#: crates/halcyon-installer/ui/setup.slint:386 crates/halcyon-installer/ui/setup.slint:567 crates/halcyon-app/src/ctl_uninstall.rs:133
+#: crates/halcyon-installer/ui/setup.slint:385 crates/halcyon-installer/ui/setup.slint:566 crates/halcyon-app/src/ctl_uninstall.rs:133
 msgid "Désinstaller"
 msgstr "Desinstalar"
 
@@ -428,186 +428,186 @@ msgstr "No hay noticias publicadas."
 msgid "Actualités indisponibles pour le moment."
 msgstr "Noticias no disponibles por ahora."
 
-#: crates/halcyon-app/src/ctl_profiles.rs:127
+#: crates/halcyon-app/src/ctl_profiles.rs:129
 #, placeholders
 msgid "Installation de « {name} » demandée à Steam"
 msgstr "Instalación de «{name}» solicitada a Steam"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:128
+#: crates/halcyon-app/src/ctl_profiles.rs:130
 #, placeholders
 msgid "Steam n'a pas pu être appelé : {e}"
 msgstr "No se pudo llamar a Steam: {e}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:131 crates/halcyon-app/src/ctl_uninstall.rs:124
+#: crates/halcyon-app/src/ctl_profiles.rs:133 crates/halcyon-app/src/ctl_uninstall.rs:124
 #, placeholders
 msgid "« {name} » n'est pas installé"
 msgstr "«{name}» no está instalado"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:136
+#: crates/halcyon-app/src/ctl_profiles.rs:138
 #, placeholders
 msgid "« {name} » est déjà en cours"
 msgstr "«{name}» ya se está ejecutando"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:159
+#: crates/halcyon-app/src/ctl_profiles.rs:161
 #, placeholders
 msgid "Impossible de lancer « {name} » : aucun moyen de lancement configuré"
 msgstr "No se puede iniciar «{name}»: no hay ningún método de inicio configurado"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:173
+#: crates/halcyon-app/src/ctl_profiles.rs:175
 #, placeholders
 msgid "Préparation de « {name} »…"
 msgstr "Preparando «{name}»…"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:183
+#: crates/halcyon-app/src/ctl_profiles.rs:185
 #, placeholders
 msgid "Lancement annulé : {e}"
 msgstr "Inicio cancelado: {e}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:275
+#: crates/halcyon-app/src/ctl_profiles.rs:277
 #, placeholders
 msgid "Impossible de lancer « {name} » : {e}"
 msgstr "No se puede iniciar «{name}»: {e}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:276
+#: crates/halcyon-app/src/ctl_profiles.rs:278
 #, placeholders
 msgid "Échec du lancement de {name}"
 msgstr "Error al iniciar {name}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:286
+#: crates/halcyon-app/src/ctl_profiles.rs:288
 #, placeholders
 msgid "Profil « {n} »"
 msgstr "Perfil «{n}»"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:299
+#: crates/halcyon-app/src/ctl_profiles.rs:301
 #, placeholders
 msgid "En jeu : {name}"
 msgstr "Jugando: {name}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:300
+#: crates/halcyon-app/src/ctl_profiles.rs:302
 msgid "Session suivie par Halcyon"
 msgstr "Sesión registrada por Halcyon"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:302
+#: crates/halcyon-app/src/ctl_profiles.rs:304
 #, placeholders
 msgid "Lancement de « {name} » (profil « {n} »)"
 msgstr "Iniciando «{name}» (perfil «{n}»)"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:303
+#: crates/halcyon-app/src/ctl_profiles.rs:305
 #, placeholders
 msgid "Lancement de « {name} »"
 msgstr "Iniciando «{name}»"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:309
+#: crates/halcyon-app/src/ctl_profiles.rs:311
 #, placeholders
 msgid " · {n} réglage non appliqué"
 msgid_plural " · {n} réglages non appliqués"
 msgstr[0] " · {n} ajuste no aplicado"
 msgstr[1] " · {n} ajustes no aplicados"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:426
+#: crates/halcyon-app/src/ctl_profiles.rs:428
 #, placeholders
 msgid "Session de {secs}"
 msgstr "Sesión de {secs}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:426
+#: crates/halcyon-app/src/ctl_profiles.rs:428
 msgid "Session terminée (durée non mesurée)"
 msgstr "Sesión terminada (duración no medida)"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:482
+#: crates/halcyon-app/src/ctl_profiles.rs:484
 msgid "Profil de manette actif"
 msgstr "Perfil de mando activo"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:492
+#: crates/halcyon-app/src/ctl_profiles.rs:494
 msgid "émulateur (options transmises avant la ROM)"
 msgstr "emulador (opciones transmitidas antes de la ROM)"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:538
+#: crates/halcyon-app/src/ctl_profiles.rs:540
 #, placeholders
 msgid "Programme introuvable : {path}"
 msgstr "Programa no encontrado: {path}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:568
+#: crates/halcyon-app/src/ctl_profiles.rs:570
 msgid "Limite d'images : nombre entre 10 et 1000 attendu"
 msgstr "Límite de FPS: se espera un número entre 10 y 1000"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:614 crates/halcyon-app/src/ctl_profiles.rs:620
+#: crates/halcyon-app/src/ctl_profiles.rs:616 crates/halcyon-app/src/ctl_profiles.rs:622
 #, placeholders
 msgid "Profil « {name} » enregistré"
 msgstr "Perfil «{name}» guardado"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:630
+#: crates/halcyon-app/src/ctl_profiles.rs:632
 msgid "Supprimer le profil ?"
 msgstr "¿Eliminar el perfil?"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:631
+#: crates/halcyon-app/src/ctl_profiles.rs:633
 #, placeholders
 msgid "Le profil « {name} » sera supprimé. Le jeu et ses fichiers ne sont pas touchés."
 msgstr "Se eliminará el perfil «{name}». El juego y sus archivos no se tocan."
 
-#: crates/halcyon-app/src/ctl_profiles.rs:641
+#: crates/halcyon-app/src/ctl_profiles.rs:643
 #, placeholders
 msgid "Profil « {name} » supprimé"
 msgstr "Perfil «{name}» eliminado"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:653
+#: crates/halcyon-app/src/ctl_profiles.rs:655
 #, placeholders
 msgid "application des mods : {e}"
 msgstr "aplicación de los mods: {e}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:664
+#: crates/halcyon-app/src/ctl_profiles.rs:666
 #, placeholders
 msgid "commande avant le lancement : {e}"
 msgstr "comando antes del inicio: {e}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:687 crates/halcyon-app/src/ctl_profiles.rs:690
+#: crates/halcyon-app/src/ctl_profiles.rs:689 crates/halcyon-app/src/ctl_profiles.rs:692
 msgid "Résolution : format attendu 1920x1080"
 msgstr "Resolución: formato esperado 1920x1080"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:697
+#: crates/halcyon-app/src/ctl_profiles.rs:699
 #, placeholders
 msgid "Variable invalide (NOM=valeur attendu) : {line}"
 msgstr "Variable no válida (se espera NOMBRE=valor): {line}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:700
+#: crates/halcyon-app/src/ctl_profiles.rs:702
 #, placeholders
 msgid "Nom de variable invalide : {k}"
 msgstr "Nombre de variable no válido: {k}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:718
+#: crates/halcyon-app/src/ctl_profiles.rs:720
 #, placeholders
 msgid "{f} i/s max"
 msgstr "{f} FPS máx."
 
-#: crates/halcyon-app/src/ctl_profiles.rs:724
+#: crates/halcyon-app/src/ctl_profiles.rs:726
 #, placeholders
 msgid "priorité {v}"
 msgstr "prioridad {v}"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:730
+#: crates/halcyon-app/src/ctl_profiles.rs:732
 #, placeholders
 msgid "{n} programme associé"
 msgid_plural "{n} programmes associés"
 msgstr[0] "{n} programa asociado"
 msgstr[1] "{n} programas asociados"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:736
+#: crates/halcyon-app/src/ctl_profiles.rs:738
 #, placeholders
 msgid "{n} variable"
 msgid_plural "{n} variables"
 msgstr[0] "{n} variable"
 msgstr[1] "{n} variables"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:739
+#: crates/halcyon-app/src/ctl_profiles.rs:741
 #, placeholders
 msgid "mods « {name} »"
 msgstr "mods «{name}»"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:742
+#: crates/halcyon-app/src/ctl_profiles.rs:744
 #, placeholders
 msgid "manette « {name} »"
 msgstr "mando «{name}»"
 
-#: crates/halcyon-app/src/ctl_profiles.rs:747
+#: crates/halcyon-app/src/ctl_profiles.rs:749
 msgid "Paramètres du jeu"
 msgstr "Ajustes del juego"
 

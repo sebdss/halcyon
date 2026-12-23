@@ -96,6 +96,8 @@ fn host_info(target: &LaunchTarget, windows_runner_used: bool) -> HostInfo {
 
 impl Controller {
     pub(crate) fn play(self: &Rc<Self>, id: GameId) {
+        // Le jeu lancé devient le dernier joué : l'accueil le remet à l'affiche de lui-même.
+        self.hero_pick.set(None);
         self.play_with(id, ProfileChoice::Default);
     }
 

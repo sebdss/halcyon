@@ -8,6 +8,7 @@ import {
     GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
     SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
 } from "../components.slint";
+import { Stage } from "../stage.slint";
 import { AchievementsTab } from "game/achievements_tab.slint";
 import { FactGroup, HeroStat, Tab } from "game/common.slint";
 import { ModsTab } from "game/mods_tab.slint";
@@ -20,224 +21,81 @@ import { TrackingTab } from "game/tracking_tab.slint";
 export { AchievementItem } from "game/achievements_tab.slint";
 
 export component GamePage inherits Rectangle {
-    /// Bande illustrée en tête de fiche : hauteur bornée.
-    property <length> band-height: clamp(root.height * 0.46, 260px, 460px);
-    property <bool> wide: root.width > 1100px;
-    property <length> cover-w: root.wide ? 188px : 132px;
+    /// Scène en tête de fiche : hauteur bornée, empilée dans une fenêtre étroite.
+    property <length> stage-h: clamp(root.height * 0.56, 380px, 620px);
     property <bool> has-ach: DetailUi.ach-mode != "unsupported";
     property <bool> has-captures: DetailUi.captures.length > 0 || DetailUi.screenshots.length > 0;
     // Onglets : 0 Aperçu, 2 Succès, 3 Statistiques, 7 Captures, 5 Sauvegardes, 6 Mods,
     // 1 Paramètres (lancement, profils, informations). L'ancien onglet 4 (profils) y mène.
     property <int> tab: DetailUi.tab == 4 ? 1 : (DetailUi.tab == 2 && !root.has-ach) || (DetailUi.tab == 7 && !root.has-captures) ? 0 : DetailUi.tab;
-    property <bool> slideshow: DetailUi.slides.length >= 2;
-    property <duration> slide-time: 8s;
-    // La bande est visible (défilement) : sinon, plus d'animation.
-    property <bool> band-visible: sv.content-y > -root.band-height;
 
     sv := ScrollView {
         content-height: content.preferred-height;
-        scrolled => { AppUi.top-solid = self.content-y < -(root.band-height - 60px); }
         content := VerticalLayout {
             width: root.width;
 
-            // En-tête : bande illustrée nette, jaquette qui chevauche son bord, titre dessous.
-            Rectangle {
-                height: max(root.band-height - 40px + head.preferred-height, root.band-height + root.cover-w * 1.5 * 0.45) + 28px;
-                // 2.0 : la bande est une grande carte flottante sous la barre du haut (le fondu
-                // reste dans la carte : pas de raccord visible avec l'aurore du fond).
-                band := Rectangle {
-                    x: 20px;
-                    y: 64px;
-                    width: parent.width - 40px;
-                    height: root.band-height - 64px;
-                    border-radius: Theme.radius-xl;
-                    clip: true;
-                    background: @linear-gradient(140deg, DetailUi.game.color-a.mix(#0b0d13, 0.4) 0%, DetailUi.game.color-b.mix(#0b0d13, 0.7) 100%);
-                    if DetailUi.game.has-banner && !root.slideshow: Image {
-                        width: parent.width;
-                        height: parent.height;
-                        source: DetailUi.game.banner;
-                        image-fit: cover;
-                    }
-                    // Bannière animée : fondu d'une image à l'autre et lent travelling (8 s
-                    // par image). Arrêtée quand la bande sort de l'écran.
-                    if root.slideshow: Rectangle {
-                        property <int> n: DetailUi.slides.length;
-                        property <float> phase: root.band-visible ? animation-tick() / root.slide-time : 0;
-                        property <int> cur: mod(floor(self.phase), self.n);
-                        property <int> prev: mod(self.cur - 1 + self.n, self.n);
-                        property <float> p: Theme.motion == 0 ? self.phase - floor(self.phase) : 0;
-                        for img[i] in DetailUi.slides: Image {
-                            property <float> t: i == parent.cur ? parent.p : 1;
-                            property <float> zoom: Theme.motion == 0 ? 1.04 + 0.08 * self.t : 1;
-                            visible: i == parent.cur || i == parent.prev;
-                            width: parent.width * self.zoom;
-                            height: parent.height * self.zoom;
-                            x: -(self.width - parent.width) * (mod(i, 2) == 0 ? self.t : 1 - self.t);
-                            y: -(self.height - parent.height) / 2;
-                            source: img;
-                            image-fit: cover;
-                            opacity: i == parent.cur ? 1 : 0;
-                            animate opacity { duration: Theme.motion < 2 ? 1400ms : 0ms; easing: Theme.ease-move; }
-                        }
-                    }
-                    if !DetailUi.game.has-banner && !root.slideshow: Image {
-                        width: parent.width;
-                        height: parent.height;
-                        source: DetailUi.ambient;
-                        image-fit: cover;
-                        image-rendering: smooth;
-                        opacity: 0.7;
-                    }
-                    // Fondu vers l'encre en bas de la carte, sous le titre.
-                    Rectangle {
-                        y: parent.height * 0.25;
-                        height: parent.height * 0.75 + 1px;
-                        background: @linear-gradient(180deg, Theme.bg.with-alpha(0.0) 0%, Theme.bg.with-alpha(0.92) 100%);
-                    }
-                    // Badges d'état posés sur la bande, en haut à droite (sous la barre).
-                    HorizontalLayout {
-                        x: parent.width - self.preferred-width - Theme.page-padding;
-                        y: 16px;
-                        height: 24px;
-                        spacing: 6px;
-                        Rectangle {
-                            width: st.preferred-width + 18px;
-                            background: #04060ab3;
-                            border-radius: 12px;
-                            border-width: 1px;
-                            border-color: #ffffff1a;
-                            st := Text { text: DetailUi.game.install-state; color: DetailUi.game.installed ? Theme.success.brighter(0.3) : #ffffffc0; font-size: Theme.t-overline; font-weight: 600; }
-                        }
-                        if DetailUi.game.update-pending: Rectangle {
-                            width: up.preferred-width + 18px;
-                            background: #04060ab3;
-                            border-radius: 12px;
-                            border-width: 1px;
-                            border-color: Theme.warm.with-alpha(0.4);
-                            up := Text { text: DetailUi.game.update-state; color: Theme.warm; font-size: Theme.t-overline; font-weight: 600; }
-                        }
-                        if DetailUi.game.hidden: Rectangle {
-                            width: hd.preferred-width + 18px;
-                            background: #04060ab3;
-                            border-radius: 12px;
-                            hd := Text { text: @tr("Masqué"); color: #ffffffc0; font-size: Theme.t-overline; font-weight: 600; }
-                        }
-                    }
-                }
-                // Contour de la carte de la bande (au-dessus de l'image).
-                Rectangle {
-                    x: band.x;
-                    y: band.y;
-                    width: band.width;
-                    height: band.height;
-                    border-radius: Theme.radius-xl;
-                    border-width: 1px;
-                    border-color: Theme.border-strong;
-                }
-                jacket := GameCover {
-                    x: Theme.page-padding;
-                    y: root.band-height - self.height * 0.55;
-                    width: root.cover-w;
-                    height: root.cover-w * 1.5;
-                    source: DetailUi.game.cover;
-                    has-image: DetailUi.game.has-cover;
-                    color-a: DetailUi.game.color-a;
-                    color-b: DetailUi.game.color-b;
-                    initials: DetailUi.game.initials;
-                    title: DetailUi.game.title;
-                    corner: Theme.radius-lg;
-                    drop-shadow-blur: Theme.effects ? 48px : 0px;
-                    drop-shadow-offset-y: 18px;
-                    drop-shadow-color: DetailUi.game.color-a.mix(#000000, 0.4).with-alpha(0.75);
-                }
-                head := VerticalLayout {
-                    x: Theme.page-padding + root.cover-w + 32px;
-                    y: root.band-height - 40px;
-                    width: root.width - self.x - Theme.page-padding;
-                    height: self.preferred-height;
+            Stage {
+                game: DetailUi.game;
+                slides: DetailUi.slides;
+                running: sv.content-y > -root.stage-h;
+                stacked: root.width < 900px;
+                    art-height: clamp(root.height - 260px, 90px, 320px);
+                stage-height: root.stage-h;
+                lead: DetailUi.game.source + (DetailUi.game.platform != "" ? ", " + DetailUi.game.platform : "") + (DetailUi.game.hidden ? ", " + @tr("Masqué") : "");
+                note: DetailUi.game.developer + (DetailUi.game.developer != "" && DetailUi.game.genres != "" ? ", " : "") + DetailUi.game.genres;
+                HorizontalLayout {
                     spacing: 10px;
-                    // Source et plateforme, en texte : la provenance n'a pas besoin de boîte.
-                    HorizontalLayout {
-                        spacing: 14px;
-                        alignment: start;
-                        Text { text: DetailUi.game.source; color: Theme.accent.brighter(0.2); font-family: Theme.display; font-size: Theme.t-overline; letter-spacing: 0.8px; vertical-alignment: center; }
-                        if DetailUi.game.platform != "": Text { text: DetailUi.game.platform; color: Theme.text-muted; font-family: Theme.display; font-size: Theme.t-overline; letter-spacing: 0.8px; vertical-alignment: center; }
+                    alignment: start;
+                    PlayButton {
+                        big: true;
+                        text: DetailUi.game.installed ? @tr("Jouer") : DetailUi.game.can-install ? @tr("Installer via Steam") : @tr("Non installé");
+                        enabled: DetailUi.game.installed || DetailUi.game.can-install;
+                        clicked => { DetailUi.play-with(DetailUi.game.id, -1); }
                     }
-                    if DetailUi.game.has-logo: Image {
-                        height: min(96px, root.band-height * 0.3);
-                        source: DetailUi.game.logo;
-                        image-fit: contain;
-                        horizontal-alignment: left;
-                        vertical-alignment: bottom;
+                    for b[i] in [
+                        { icon: DetailUi.game.favorite ? Icons.star-filled : Icons.star, tip: DetailUi.game.favorite ? @tr("Retirer des favoris") : @tr("Ajouter aux favoris"), on: true },
+                        { icon: Icons.folder, tip: DetailUi.game.install-dir != "" ? @tr("Ouvrir le dossier du jeu") : @tr("Aucun dossier connu"), on: DetailUi.game.install-dir != "" },
+                        { icon: Icons.more, tip: @tr("Plus d'actions"), on: true },
+                    ]: IconButton {
+                        glass: true;
+                        size: 64px;
+                        icon-size: 22px;
+                        icon: b.icon;
+                        tint: Theme.on-field;
+                        active-tint: Theme.on-field;
+                        enabled: b.on;
+                        tooltip: b.tip;
+                        clicked => {
+                            if (i == 0) { Actions.toggle-favorite(DetailUi.game.id); }
+                            if (i == 1) { Actions.open-folder(DetailUi.game.install-dir); }
+                            if (i == 2) { GameMenu.request(DetailUi.game.id, self.absolute-position.x, self.absolute-position.y + 70px); }
+                        }
                     }
-                    if !DetailUi.game.has-logo: Text {
-                        text: DetailUi.game.title;
-                        color: Theme.text;
-                        font-family: Theme.display;
-                        font-size: root.wide ? Theme.t-display : Theme.t-title;
-                        letter-spacing: -0.6px;
-                        wrap: word-wrap;
-                    }
-                    if DetailUi.game.developer != "" || DetailUi.game.genres != "": HorizontalLayout {
-                        spacing: 14px;
-                        alignment: start;
-                        if DetailUi.game.developer != "": Text { text: DetailUi.game.developer; color: Theme.text-muted; font-size: Theme.t-body; overflow: elide; }
-                        if DetailUi.game.genres != "": Text { text: DetailUi.game.genres; color: Theme.text-dim; font-size: Theme.t-body; overflow: elide; }
-                    }
-                    // Actions à gauche, chiffres réels à droite (une valeur inconnue s'affiche « — »).
-                    HorizontalLayout {
-                        padding-top: 12px;
-                        spacing: 8px;
-                        PlayButton {
-                            big: true;
-                            text: DetailUi.game.installed ? @tr("Jouer") : DetailUi.game.can-install ? @tr("Installer via Steam") : @tr("Non installé");
-                            enabled: DetailUi.game.installed || DetailUi.game.can-install;
-                            clicked => { DetailUi.play-with(DetailUi.game.id, -1); }
-                        }
-                        if DetailUi.game.installed && DetailUi.profiles.length > 0: Dropdown {
-                            y: 8px;
-                            prefix: @tr("Profil");
-                            align-left: true;
-                            popup-width: 240px;
-                            options: DetailUi.profile-labels;
-                            selected <=> DetailUi.profile-index;
-                        }
-                        Rectangle { width: 4px; }
-                        IconButton {
-                            y: 3px;
-                            size: 42px;
-                            icon-size: 19px;
-                            icon: DetailUi.game.favorite ? Icons.star-filled : Icons.star;
-                            tint: DetailUi.game.favorite ? Theme.warm : Theme.text-muted;
-                            active-tint: Theme.warm;
-                            tooltip: DetailUi.game.favorite ? @tr("Retirer des favoris") : @tr("Ajouter aux favoris");
-                            clicked => { Actions.toggle-favorite(DetailUi.game.id); }
-                        }
-                        IconButton {
-                            y: 3px;
-                            size: 42px;
-                            icon-size: 19px;
-                            icon: Icons.folder;
-                            enabled: DetailUi.game.install-dir != "";
-                            tooltip: DetailUi.game.install-dir != "" ? @tr("Ouvrir le dossier du jeu") : @tr("Aucun dossier connu");
-                            clicked => { Actions.open-folder(DetailUi.game.install-dir); }
-                        }
-                        IconButton {
-                            y: 3px;
-                            size: 42px;
-                            icon-size: 19px;
-                            icon: Icons.more;
-                            tooltip: @tr("Plus d'actions");
-                            clicked => { GameMenu.request(DetailUi.game.id, self.absolute-position.x, self.absolute-position.y + 48px); }
-                        }
-                        Rectangle { horizontal-stretch: 1; }
-                        if root.width > 1180px: HorizontalLayout {
-                            spacing: Theme.s6;
-                            HeroStat { label: @tr("Temps de jeu"); value: DetailUi.game.playtime != "" ? DetailUi.game.playtime : "—"; }
-                            HeroStat { label: @tr("Dernière session"); value: DetailUi.game.last-played != "" ? DetailUi.game.last-played : @tr("Jamais"); }
-                            if DetailUi.ach-percent >= 0: HeroStat { label: @tr("Succès"); value: @tr("{} %", round(DetailUi.ach-percent * 100)); }
-                        }
+                }
+            }
+
+            // Repères du jeu : une rangée de cases collée sous la scène (une valeur inconnue
+            // s'affiche « — »).
+            Rectangle {
+                background: Theme.sidebar;
+                HorizontalLayout {
+                    padding-left: Theme.page-padding;
+                    padding-right: Theme.page-padding;
+                    padding-top: 18px;
+                    padding-bottom: 18px;
+                    spacing: 44px;
+                    HeroStat { label: @tr("Temps de jeu"); value: DetailUi.game.playtime != "" ? DetailUi.game.playtime : "—"; }
+                    HeroStat { label: @tr("Dernière session"); value: DetailUi.game.last-played != "" ? DetailUi.game.last-played : @tr("Jamais"); }
+                    if DetailUi.ach-percent >= 0: HeroStat { label: @tr("Succès"); value: @tr("{} %", round(DetailUi.ach-percent * 100)); }
+                    if root.width > 900px: HeroStat { label: @tr("Taille"); value: DetailUi.game.size != "" ? DetailUi.game.size : "—"; }
+                    if root.width > 900px: HeroStat { label: @tr("État"); value: DetailUi.game.update-pending ? DetailUi.game.update-state : DetailUi.game.install-state; tint: DetailUi.game.update-pending ? Theme.warm : Theme.text; }
+                    Rectangle { horizontal-stretch: 1; }
+                    if DetailUi.game.installed && DetailUi.profiles.length > 0: Dropdown {
+                        y: (parent.height - self.height) / 2;
+                        prefix: @tr("Profil");
+                        popup-width: 240px;
+                        options: DetailUi.profile-labels;
+                        selected <=> DetailUi.profile-index;
                     }
                 }
             }
@@ -246,8 +104,8 @@ export component GamePage inherits Rectangle {
             HorizontalLayout {
                 padding-left: Theme.page-padding;
                 padding-right: Theme.page-padding;
-                padding-top: 8px;
-                spacing: 4px;
+                padding-top: 14px;
+                spacing: 30px;
                 alignment: start;
                 Tab { text: @tr("Aperçu"); selected: root.tab == 0; clicked => { DetailUi.tab = 0; } }
                 if root.has-ach: Tab {
@@ -286,7 +144,7 @@ export component GamePage inherits Rectangle {
 
             HorizontalLayout {
                 padding: Theme.page-padding;
-                padding-top: 32px;
+                padding-top: 22px;
                 spacing: 48px;
 
                 VerticalLayout {

@@ -1,6 +1,5 @@
-// Coque de l'application : colonne de navigation (six espaces), barre d'espace à onglets,
-// barre supérieure (historique, recherche universelle, état, modes, centre de commandes)
-// et centre de commandes.
+// Coque de l'application : barre de navigation en haut (sept espaces, historique, recherche
+// universelle, état, modes, fenêtre), onglets d'un espace, centre de commandes.
 
 import { Theme, Icons } from "theme.slint";
 import { TaskRow } from "types.slint";
@@ -82,87 +81,67 @@ export component WindowResizeEdges inherits Rectangle {
 }
 import { DownloadsUi } from "downloads_state.slint";
 
-/// Entrée de la colonne de navigation. Étendue : icône et libellé ; repliée : icône seule,
-/// libellé en infobulle. L'espace actif prend la teinte de la page (il « entre » dans la
-/// page) et porte la perche d'accent.
+/// Entrée de la barre de navigation : un mot, en grand. L'espace ouvert est un bloc plein, de
+/// toute la hauteur de la barre. `icons-only` : icône et infobulle (fenêtre étroite, réglage
+/// « Libellés du menu » désactivé, mode minimaliste).
 component NavItem inherits Rectangle {
     in property <string> text;
     in property <image> icon;
     in property <bool> active;
-    in property <bool> collapsed;
-    /// Secondaire (Console, Analyser) : plus discret.
-    in property <bool> quiet;
+    in property <bool> icons-only;
     /// Compteur (téléchargements, mises à jour) ou repère d'état.
     in property <string> badge;
     in property <bool> warm-badge;
     callback clicked;
 
-    // Entrée du dock (2.0) : pastille d'icône, libellé court dessous (icône + texte : on
-    // reconnaît plutôt qu'on ne se souvient). Cible de 64 px de haut au moins (loi de Fitts).
-    height: root.collapsed ? (root.quiet ? 48px : 56px) : (root.quiet ? 58px : 68px);
-    accessible-role: button;
+    in property <bool> tight;
+    width: root.icons-only ? (root.tight ? 42px : 48px) : lbl.preferred-width + 26px + (root.badge != "" ? bdg.width + 7px : 0px);
+    accessible-role: tab;
     accessible-label: text;
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
+    property <color> ink: root.active ? Theme.on-accent : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
 
-    property <length> pill-w: root.quiet ? 44px : 52px;
-    property <length> pill-h: root.quiet ? 32px : 36px;
-    pill := Rectangle {
-        x: (parent.width - self.width) / 2;
-        y: root.collapsed ? (parent.height - self.height) / 2 : 6px;
-        width: root.pill-w;
-        height: root.pill-h;
-        border-radius: self.height / 2;
-        background: root.active ? Theme.plumage : ta.has-hover ? Theme.surface-active : transparent;
-        drop-shadow-color: root.active && Theme.effects ? Theme.glow : transparent;
-        drop-shadow-blur: 18px;
-        drop-shadow-offset-y: 4px;
-        animate drop-shadow-color { duration: Theme.normal; easing: Theme.ease-enter; }
-        Icon {
-            source: root.icon;
-            size: root.quiet ? 18px : 20px;
-            tint: root.active ? Theme.on-accent : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
+    Rectangle {
+        background: root.active ? Theme.accent : ta.has-hover ? Theme.surface-hover : transparent;
+        if fs.has-focus: Rectangle {
+            x: 4px; y: 4px;
+            width: parent.width - 8px;
+            height: parent.height - 8px;
+            border-radius: Theme.radius-sm;
+            border-width: Theme.focus-width;
+            border-color: root.active ? Theme.on-accent : Theme.focus;
         }
     }
-    if fs.has-focus: Rectangle {
-        x: pill.x - 4px;
-        y: pill.y - 4px;
-        width: pill.width + 8px;
-        height: pill.height + 8px;
-        border-radius: self.height / 2;
-        border-width: Theme.focus-width;
-        border-color: Theme.focus;
-    }
-    if !root.collapsed: Text {
-        x: 4px;
-        y: pill.y + pill.height + 5px;
-        width: parent.width - 8px;
+    if root.icons-only: Icon { source: root.icon; size: 20px; tint: root.ink; }
+    lbl := Text {
+        visible: !root.icons-only;
+        x: 13px;
+        width: self.preferred-width;
+        height: root.height;
         text: root.text;
-        color: root.active ? Theme.text : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-dim;
-        font-size: root.quiet ? 10px : 10.5px;
-        font-weight: root.active ? 700 : 500;
-        horizontal-alignment: center;
-        overflow: elide;
+        color: root.ink;
+        font-family: Theme.display;
+        font-size: 24px;
+        font-weight: 800;
+        vertical-alignment: center;
     }
-    // Compteur : pastille posée sur le coin de l'icône.
-    if root.badge != "": Rectangle {
-        x: pill.x + pill.width - self.width / 2 - 4px;
-        y: pill.y - 5px;
-        width: max(18px, bc.preferred-width + 10px);
-        height: 18px;
-        border-radius: 9px;
-        background: root.warm-badge ? Theme.warm : Theme.accent;
-        border-width: 2px;
-        border-color: Theme.sidebar;
-        bc := Text { text: root.badge; color: root.warm-badge ? Theme.on-warm : Theme.on-accent; font-family: Theme.mono; font-size: 9.5px; }
+    bdg := Rectangle {
+        visible: root.badge != "";
+        x: root.icons-only ? parent.width - self.width - 3px : lbl.x + lbl.preferred-width + 7px;
+        y: root.icons-only ? 9px : (parent.height - self.height) / 2;
+        width: max(20px, bc.preferred-width + 10px);
+        height: 20px;
+        border-radius: Theme.radius-sm;
+        background: root.warm-badge ? Theme.warm : root.active ? Theme.on-accent : Theme.accent;
+        bc := Text { text: root.badge; color: root.warm-badge ? Theme.on-warm : root.active ? Theme.accent : Theme.on-accent; font-size: 12px; font-weight: 700; }
     }
-    // Infobulle quand le libellé est masqué (dock replié).
-    if root.collapsed && (ta.has-hover || fs.has-focus): Rectangle {
-        x: parent.width + 10px;
-        y: (parent.height - self.height) / 2;
-        width: tip.preferred-width + 20px;
-        height: 30px;
-        border-radius: 15px;
+    if root.icons-only && (ta.has-hover || fs.has-focus): Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: parent.height + 6px;
+        width: tip.preferred-width + 18px;
+        height: 28px;
+        border-radius: Theme.radius-sm;
         background: Theme.text;
         tip := Text { text: root.text; color: Theme.bg; font-size: Theme.t-caption; font-weight: 700; }
     }
@@ -220,122 +199,44 @@ export global Spaces {
     }
 }
 
-/// Colonne de navigation : les sept espaces, puis le mode console et l'analyse des sources.
-export component Sidebar inherits Rectangle {
-    /// Vrai : icônes seules (réglage « Libellés du menu » désactivé, fenêtre étroite).
-    in property <bool> collapsed;
-    // Dock flottant (2.0) : panneau de verre détaché des bords de la fenêtre.
-    dock := Rectangle {
-        x: 14px;
-        y: 14px;
-        width: parent.width - 24px;
-        height: parent.height - 28px;
-        border-radius: Theme.radius-xl;
-        background: Theme.glass-strong;
-        border-width: 1px;
-        border-color: Theme.border;
-        drop-shadow-color: Theme.effects ? #00000066 : transparent;
-        drop-shadow-blur: 30px;
-        drop-shadow-offset-y: 10px;
-    }
-    // Mémorise l'onglet ouvert dans chaque espace à onglets.
-    property <Page> page: Nav.page;
-    changed page => {
-        if (Spaces.of(self.page) == 2) { Spaces.last-sessions = self.page; }
-        if (Spaces.of(self.page) == 3) { Spaces.last-stats = self.page; }
-        if (Spaces.of(self.page) == 5) { Spaces.last-tools = self.page; }
-        if (Spaces.of(self.page) == 6) { Spaces.last-settings = self.page; }
-    }
-
-    VerticalLayout {
-        x: dock.x;
-        y: dock.y;
-        width: dock.width;
-        height: dock.height;
-        padding-top: 12px;
-        padding-bottom: 12px;
-        spacing: 2px;
-
-        // Marque : logo et nom composé dans la police d'affichage. Avec la barre de titre
-        // intégrée, la zone sert aussi à déplacer la fenêtre.
-        Rectangle {
-            height: 64px;
-            WindowDragArea { }
-            Image {
-                x: (parent.width - self.width) / 2;
-                y: 4px;
-                source: Icons.logo;
-                width: 40px;
-                height: 40px;
-            }
-            // Séparateur court sous la marque.
-            Rectangle { x: (parent.width - self.width) / 2; y: parent.height - 6px; width: 28px; height: 2px; border-radius: 1px; background: Theme.border-strong; }
-        }
-        NavItem { collapsed: root.collapsed; text: @tr("Accueil"); icon: Icons.home; active: Spaces.current == 0; clicked => { Spaces.open(0); } }
-        NavItem { collapsed: root.collapsed; text: @tr("Bibliothèque"); icon: Icons.library; active: Spaces.current == 1; badge: McUi.playing ? @tr("en jeu") : ""; warm-badge: true; clicked => { Spaces.open(1); } }
-        NavItem { collapsed: root.collapsed; text: @tr("Sessions"); icon: Icons.clock; active: Spaces.current == 2; clicked => { Spaces.open(2); } }
-        NavItem { collapsed: root.collapsed; text: @tr("Statistiques"); icon: Icons.chart; active: Spaces.current == 3; clicked => { Spaces.open(3); } }
-        NavItem { collapsed: root.collapsed; text: @tr("Performances"); icon: Icons.gauge; active: Spaces.current == 4; clicked => { Spaces.open(4); } }
-        NavItem {
-            collapsed: root.collapsed;
-            text: @tr("Téléchargements");
-            icon: Icons.download;
-            active: Spaces.current == 5;
-            badge: DownloadsUi.active.length > 0 ? DownloadsUi.active.length : UpdatesUi.pending.length > 0 ? UpdatesUi.pending.length : "";
-            warm-badge: DownloadsUi.active.length > 0;
-            clicked => { Spaces.open(5); }
-        }
-        NavItem { collapsed: root.collapsed; text: @tr("Paramètres"); icon: Icons.sliders; active: Spaces.current == 6; badge: AppUi.update-version != "" ? "1" : ""; warm-badge: false; clicked => { Spaces.open(6); } }
-        Rectangle { vertical-stretch: 1; }
-        if AppUi.nav.big-picture: NavItem { quiet: true; collapsed: root.collapsed; text: @tr("Console"); icon: Icons.tv; clicked => { Actions.enter-big-picture(); } }
-        NavItem { quiet: true; collapsed: root.collapsed; text: AppUi.scanning ? @tr("Analyse…") : @tr("Analyser"); icon: Icons.refresh; clicked => { if (!AppUi.scanning) { Actions.rescan(); } } }
-    }
-}
-
-/// Onglet d'un espace : libellé, compteur discret, perche sous l'onglet actif.
+/// Onglet d'un espace. Il tient lieu de titre de page : l'onglet ouvert est écrit en clair et
+/// souligné d'un trait épais, les autres restent lisibles à côté.
 component SpaceTab inherits Rectangle {
     in property <string> text;
     in property <bool> active;
     in property <string> count;
     /// Compteur signalant une action à faire (orange).
     in property <bool> warm;
+    in property <length> size: Theme.d-title;
     callback clicked;
-    // Onglet en pilule (2.0) : l'onglet actif est une pilule claire, texte sombre.
-    height: 56px;
-    width: tt.preferred-width + (root.count == "" ? 0px : 6px + cn.preferred-width) + 32px;
+    width: tt.preferred-width + (root.count == "" ? 0px : 8px + cn.preferred-width);
     accessible-role: tab;
     accessible-label: text;
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
-    pill := Rectangle {
-        y: (root.height - self.height) / 2;
-        height: 36px;
-        border-radius: 18px;
-        background: root.active ? Theme.text : ta.has-hover ? Theme.surface-hover : transparent;
-        animate background { duration: Theme.normal; easing: Theme.ease-enter; }
-    }
     tt := Text {
-        x: 16px;
+        x: 0px;
         width: self.preferred-width;
         height: root.height;
         text: root.text;
-        color: root.active ? Theme.bg : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
-        font-size: Theme.t-body;
-        font-weight: root.active ? 700 : 500;
+        color: root.active ? Theme.text : ta.has-hover || fs.has-focus ? Theme.text-muted : Theme.text-dim;
+        font-family: Theme.display;
+        font-size: root.size;
+        font-weight: 800;
         vertical-alignment: center;
     }
     cn := Text {
         visible: root.count != "";
-        x: tt.x + tt.width + 6px;
+        x: tt.preferred-width + 8px;
+        y: root.height / 2 - root.size * 0.42;
         width: self.preferred-width;
-        height: root.height;
         text: root.count;
-        color: root.warm ? (root.active ? Theme.warm.darker(0.35) : Theme.warm) : root.active ? Theme.bg.brighter(0.8) : Theme.text-dim;
-        font-family: Theme.mono;
-        font-size: Theme.t-caption;
-        vertical-alignment: center;
+        color: root.warm ? Theme.warm : Theme.text-dim;
+        font-size: Theme.t-small;
+        font-weight: 700;
     }
-    if fs.has-focus: Rectangle { y: pill.y - 3px; height: pill.height + 6px; x: -3px; width: root.width + 6px; border-radius: 21px; border-width: Theme.focus-width; border-color: Theme.focus; }
+    if root.active: Rectangle { x: 0px; y: parent.height - self.height; width: tt.preferred-width; height: 5px; background: Theme.accent; }
+    if fs.has-focus: Rectangle { x: -8px; y: 10px; width: root.width + 16px; height: root.height - 20px; border-radius: Theme.radius-sm; border-width: Theme.focus-width; border-color: Theme.focus; }
     ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
     fs := FocusScope {
         focus-on-click: false;
@@ -346,79 +247,55 @@ component SpaceTab inherits Rectangle {
     }
 }
 
-/// Barre d'un espace à onglets (Sessions, Statistiques, Téléchargements, Paramètres) : titre et onglets communs, sous
-/// la barre supérieure. Les pages n'y répètent pas leur titre (`Layout.tabbed`).
+/// Onglets d'un espace (Sessions, Statistiques, Téléchargements, Paramètres), sous la barre de
+/// navigation. Les pages n'y répètent pas leur titre (`Layout.tabbed`).
 export component SpaceBar inherits Rectangle {
-    height: 56px;
+    height: Theme.tabs-height;
+    property <length> size: root.width < 1000px ? Theme.d-heading : Theme.d-title;
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
     HorizontalLayout {
         padding-left: Theme.page-padding;
         padding-right: Theme.page-padding;
-        spacing: 36px;
-        Text {
-            text: Spaces.current == 2 ? @tr("Sessions") : Spaces.current == 3 ? @tr("Statistiques") : Spaces.current == 5 ? @tr("Téléchargements") : @tr("Paramètres");
-            color: Theme.text;
-            font-family: Theme.display;
-            font-size: 20px;
-            vertical-alignment: center;
-        }
-        HorizontalLayout {
-            spacing: 6px;
-            alignment: start;
-            horizontal-stretch: 1;
-            if Spaces.current == 2: SpaceTab { text: @tr("Historique"); active: Nav.page == Page.sessions; clicked => { Nav.go(Page.sessions); } }
-            if Spaces.current == 2 && AppUi.nav.journal: SpaceTab { text: @tr("Journal"); active: Nav.page == Page.journal; clicked => { Nav.go(Page.journal); } }
-            if Spaces.current == 2 && AppUi.nav.assistant: SpaceTab { text: @tr("Que jouer ?"); active: Nav.page == Page.assistant; clicked => { Nav.go(Page.assistant); } }
-            if Spaces.current == 3: SpaceTab { text: @tr("Vue d'ensemble"); active: Nav.page == Page.stats; clicked => { Nav.go(Page.stats); } }
-            if Spaces.current == 3: SpaceTab { text: @tr("Récap"); active: Nav.page == Page.recap; clicked => { Nav.go(Page.recap); } }
-            if Spaces.current == 3 && AppUi.nav.achievements: SpaceTab { text: @tr("Succès"); active: Nav.page == Page.achievements; count: AchUi.unlocked > 0 ? AchUi.unlocked : ""; clicked => { Nav.go(Page.achievements); } }
-            if Spaces.current == 5: SpaceTab { text: @tr("Téléchargements"); active: Nav.page == Page.downloads; count: DownloadsUi.active.length > 0 ? DownloadsUi.active.length : ""; warm: true; clicked => { Nav.go(Page.downloads); } }
-            if Spaces.current == 5 && AppUi.nav.updates: SpaceTab { text: @tr("Mises à jour"); active: Nav.page == Page.updates; count: UpdatesUi.pending.length > 0 ? UpdatesUi.pending.length : ""; warm: true; clicked => { Nav.go(Page.updates); } }
-            if Spaces.current == 5: SpaceTab { text: @tr("Stockage"); active: Nav.page == Page.storage; clicked => { Nav.go(Page.storage); } }
-            if Spaces.current == 5 && AppUi.nav.saves: SpaceTab { text: @tr("Sauvegardes"); active: Nav.page == Page.saves; clicked => { Nav.go(Page.saves); } }
-            if Spaces.current == 5 && AppUi.nav.emulators: SpaceTab { text: @tr("Émulateurs"); active: Nav.page == Page.emulators; count: EmuUi.rom-count > 0 ? EmuUi.rom-count : ""; clicked => { Nav.go(Page.emulators); } }
-            if Spaces.current == 6: SpaceTab { text: @tr("Paramètres"); active: Nav.page == Page.settings; count: AppUi.update-version != "" ? @tr("nouvelle version") : ""; clicked => { Nav.go(Page.settings); } }
-            if Spaces.current == 6: SpaceTab { text: @tr("Apparence"); active: Nav.page == Page.appearance; clicked => { Nav.go(Page.appearance); } }
-        }
+        spacing: root.width < 1000px ? 24px : 34px;
+        alignment: start;
+        if Spaces.current == 2: SpaceTab { size: root.size; text: @tr("Historique"); active: Nav.page == Page.sessions; clicked => { Nav.go(Page.sessions); } }
+        if Spaces.current == 2 && AppUi.nav.journal: SpaceTab { size: root.size; text: @tr("Journal"); active: Nav.page == Page.journal; clicked => { Nav.go(Page.journal); } }
+        if Spaces.current == 2 && AppUi.nav.assistant: SpaceTab { size: root.size; text: @tr("Que jouer ?"); active: Nav.page == Page.assistant; clicked => { Nav.go(Page.assistant); } }
+        if Spaces.current == 3: SpaceTab { size: root.size; text: @tr("Vue d'ensemble"); active: Nav.page == Page.stats; clicked => { Nav.go(Page.stats); } }
+        if Spaces.current == 3: SpaceTab { size: root.size; text: @tr("Récap"); active: Nav.page == Page.recap; clicked => { Nav.go(Page.recap); } }
+        if Spaces.current == 3 && AppUi.nav.achievements: SpaceTab { size: root.size; text: @tr("Succès"); active: Nav.page == Page.achievements; count: AchUi.unlocked > 0 ? AchUi.unlocked : ""; clicked => { Nav.go(Page.achievements); } }
+        if Spaces.current == 5: SpaceTab { size: root.size; text: @tr("Téléchargements"); active: Nav.page == Page.downloads; count: DownloadsUi.active.length > 0 ? DownloadsUi.active.length : ""; warm: true; clicked => { Nav.go(Page.downloads); } }
+        if Spaces.current == 5 && AppUi.nav.updates: SpaceTab { size: root.size; text: @tr("Mises à jour"); active: Nav.page == Page.updates; count: UpdatesUi.pending.length > 0 ? UpdatesUi.pending.length : ""; warm: true; clicked => { Nav.go(Page.updates); } }
+        if Spaces.current == 5: SpaceTab { size: root.size; text: @tr("Stockage"); active: Nav.page == Page.storage; clicked => { Nav.go(Page.storage); } }
+        if Spaces.current == 5 && AppUi.nav.saves: SpaceTab { size: root.size; text: @tr("Sauvegardes"); active: Nav.page == Page.saves; clicked => { Nav.go(Page.saves); } }
+        if Spaces.current == 5 && AppUi.nav.emulators: SpaceTab { size: root.size; text: @tr("Émulateurs"); active: Nav.page == Page.emulators; count: EmuUi.rom-count > 0 ? EmuUi.rom-count : ""; clicked => { Nav.go(Page.emulators); } }
+        if Spaces.current == 6: SpaceTab { size: root.size; text: @tr("Paramètres"); active: Nav.page == Page.settings; count: AppUi.update-version != "" ? @tr("nouvelle version") : ""; warm: true; clicked => { Nav.go(Page.settings); } }
+        if Spaces.current == 6: SpaceTab { size: root.size; text: @tr("Apparence"); active: Nav.page == Page.appearance; clicked => { Nav.go(Page.appearance); } }
     }
 }
 
 /// Champ de recherche universelle : ouvre la palette de commandes.
-component SearchPill inherits Rectangle {
+component SearchField inherits Rectangle {
     in property <bool> compact;
-    in property <bool> on-image;
     height: 38px;
     accessible-role: button;
     accessible-label: @tr("Rechercher");
     accessible-action-default => { QuickUi.open = true; }
     forward-focus: fs;
     bg := Rectangle {
-        border-radius: root.height / 2;
-        background: root.on-image ? #04060a99 : ta.has-hover ? Theme.surface-hover : Theme.surface;
-        border-width: fs.has-focus ? Theme.focus-width : 1px;
-        border-color: fs.has-focus ? Theme.focus : root.on-image ? #ffffff1f : ta.has-hover ? Theme.border-strong : Theme.border;
-        animate background, border-color { duration: Theme.normal; easing: Theme.ease-enter; }
+        border-radius: Theme.radius;
+        background: ta.has-hover ? Theme.surface-hover : Theme.surface;
+        border-width: fs.has-focus ? Theme.focus-width : 0px;
+        border-color: Theme.focus;
     }
-    HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 8px;
-        spacing: 10px;
-        Icon { source: Icons.search; size: 16px; tint: Theme.text-muted; }
-        if !root.compact: Text {
-            text: @tr("Rechercher un jeu, une page, un réglage");
-            color: Theme.text-dim;
-            font-size: Theme.t-small;
-            vertical-alignment: center;
-            horizontal-stretch: 1;
-            overflow: elide;
-        }
-        if !root.compact: Rectangle {
-            width: kbd.preferred-width + 12px;
-            height: 24px;
-            y: 7px;
-            border-radius: 12px;
-            background: Theme.surface-active;
-            kbd := Text { text: @tr("Ctrl K"); color: Theme.text-muted; font-family: Theme.mono; font-size: Theme.t-overline; }
-        }
+    if root.compact: Icon { source: Icons.search; size: 18px; tint: Theme.text-muted; }
+    if !root.compact: HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 10px;
+        spacing: 9px;
+        Icon { source: Icons.search; size: 17px; tint: Theme.text-muted; }
+        Text { text: @tr("Rechercher"); color: Theme.text-muted; font-size: Theme.t-small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+        Text { text: @tr("Ctrl K"); color: Theme.text-dim; font-size: Theme.t-overline; font-weight: 700; vertical-alignment: center; }
     }
     ta := TouchArea { mouse-cursor: pointer; clicked => { QuickUi.open = true; } }
     fs := FocusScope {
@@ -433,96 +310,131 @@ component SearchPill inherits Rectangle {
     }
 }
 
-/// État affiché dans la barre supérieure : repère carré et libellé.
+/// État affiché dans la barre : bloc de couleur et libellé.
 component StatusMark inherits HorizontalLayout {
     in property <string> text;
     in property <color> tint;
     spacing: 8px;
-    Rectangle { y: (parent.height - 8px) / 2; width: 8px; height: 8px; border-radius: 4px; background: root.tint; drop-shadow-color: Theme.effects ? root.tint.with-alpha(0.6) : transparent; drop-shadow-blur: 6px; }
-    Text { text: root.text; color: Theme.text; font-size: Theme.t-caption; font-weight: 600; vertical-alignment: center; overflow: elide; }
+    Rectangle { y: (parent.height - self.height) / 2; width: 10px; height: 10px; border-radius: 2px; background: root.tint; }
+    Text { text: root.text; color: Theme.text; font-size: Theme.t-caption; font-weight: 700; vertical-alignment: center; overflow: elide; max-width: 210px; }
 }
 
-/// Barre supérieure : précédent / suivant, recherche universelle, état, modes, centre de commandes.
+/// Barre de navigation, en haut, sur toute la largeur : marque, sept espaces, recherche, état,
+/// outils et boutons de fenêtre. Elle remplace la colonne latérale : les pages prennent toute
+/// la fenêtre.
 export component TopBar inherits Rectangle {
-    in property <bool> transparent-bg;
-    in property <bool> narrow;
-    /// Page illustrée défilée : la barre passe devant le contenu, elle devient opaque.
-    in property <bool> solid;
-    height: 56px;
-    // 2.0 : la barre flotte sur l'aurore (aucun fond, aucun filet) ; opaque seulement quand
-    // le contenu défile dessous.
-    background: root.solid ? Theme.bg.with-alpha(0.94) : transparent;
-    if root.transparent-bg: Rectangle {
-        height: parent.height + 24px;
-        background: @linear-gradient(180deg, Theme.bg.with-alpha(0.6) 0%, Theme.bg.with-alpha(0.0) 100%);
+    /// Icônes seules : réglage « Libellés du menu », mode minimaliste.
+    in property <bool> collapsed;
+    /// Mode cinéma : les espaces disparaissent, il reste le retour et la recherche.
+    in property <bool> cinema;
+    property <bool> icons-only: root.collapsed || root.width < 1400px;
+    /// Fenêtre étroite : les réglages d'affichage restent dans Paramètres › Apparence, l'historique
+    /// garde « Précédent » ; les boutons de fenêtre ne sont jamais poussés dehors.
+    property <bool> tight: root.width < 960px;
+    property <bool> small-search: root.width < (root.icons-only ? 1080px : 1760px);
+    height: Theme.bar-height;
+    background: Theme.sidebar;
+
+    // Mémorise l'onglet ouvert dans chaque espace à onglets.
+    property <Page> page: Nav.page;
+    changed page => {
+        if (Spaces.of(self.page) == 2) { Spaces.last-sessions = self.page; }
+        if (Spaces.of(self.page) == 3) { Spaces.last-stats = self.page; }
+        if (Spaces.of(self.page) == 5) { Spaces.last-tools = self.page; }
+        if (Spaces.of(self.page) == 6) { Spaces.last-settings = self.page; }
     }
+
     // Barre de titre intégrée : les zones vides de la barre déplacent la fenêtre.
     WindowDragArea { }
     HorizontalLayout {
-        padding-left: 16px;
-        padding-right: AppUi.custom-frame ? 0px : 16px;
-        spacing: 4px;
-        IconButton {
-            y: 11px;
-            icon: Icons.chevron-left;
-            glass: root.transparent-bg;
-            enabled: Nav.can-back;
-            tooltip: @tr("Précédent (Alt+←)");
-            clicked => { Nav.history(-1); }
+        padding-right: AppUi.custom-frame ? 0px : 12px;
+        Rectangle {
+            width: root.tight ? 52px : 62px;
+            Image { source: Icons.logo; width: 34px; height: 34px; }
         }
-        IconButton {
-            y: 11px;
-            icon: Icons.chevron-right;
-            glass: root.transparent-bg;
-            enabled: Nav.can-forward;
-            tooltip: @tr("Suivant (Alt+→)");
-            clicked => { Nav.history(1); }
+        if !root.cinema: NavItem { icons-only: root.icons-only; tight: root.tight; text: @tr("Accueil"); icon: Icons.home; active: Spaces.current == 0; clicked => { Spaces.open(0); } }
+        if !root.cinema: NavItem { icons-only: root.icons-only; tight: root.tight; text: @tr("Bibliothèque"); icon: Icons.library; active: Spaces.current == 1; badge: McUi.playing ? @tr("en jeu") : ""; warm-badge: true; clicked => { Spaces.open(1); } }
+        if !root.cinema: NavItem { icons-only: root.icons-only; tight: root.tight; text: @tr("Sessions"); icon: Icons.clock; active: Spaces.current == 2; clicked => { Spaces.open(2); } }
+        if !root.cinema: NavItem { icons-only: root.icons-only; tight: root.tight; text: @tr("Statistiques"); icon: Icons.chart; active: Spaces.current == 3; clicked => { Spaces.open(3); } }
+        if !root.cinema: NavItem { icons-only: root.icons-only; tight: root.tight; text: @tr("Performances"); icon: Icons.gauge; active: Spaces.current == 4; clicked => { Spaces.open(4); } }
+        if !root.cinema: NavItem {
+            icons-only: root.icons-only;
+            tight: root.tight;
+            text: @tr("Téléchargements");
+            icon: Icons.download;
+            active: Spaces.current == 5;
+            badge: DownloadsUi.active.length > 0 ? DownloadsUi.active.length : UpdatesUi.pending.length > 0 ? UpdatesUi.pending.length : "";
+            warm-badge: DownloadsUi.active.length > 0;
+            clicked => { Spaces.open(5); }
         }
-        Rectangle { width: 12px; }
-        SearchPill {
-            y: 9px;
-            compact: root.narrow;
-            on-image: root.transparent-bg;
-            width: root.narrow ? 34px : min(460px, max(240px, root.width * 0.36));
-        }
-        Rectangle { horizontal-stretch: 1; }
+        if !root.cinema: NavItem { icons-only: root.icons-only; tight: root.tight; text: @tr("Paramètres"); icon: Icons.sliders; active: Spaces.current == 6; badge: AppUi.update-version != "" ? "1" : ""; warm-badge: false; clicked => { Spaces.open(6); } }
+        Rectangle { horizontal-stretch: 1; min-width: 12px; }
         HorizontalLayout {
-            spacing: 20px;
-            padding-right: 16px;
-            if AppUi.playing != "": StatusMark { text: root.narrow ? @tr("En jeu") : @tr("En jeu : {}", AppUi.playing); tint: Theme.warm; }
-            if AppUi.performance: StatusMark { text: AppUi.performance-auto ? @tr("Performance (auto)") : @tr("Performance"); tint: Theme.accent; }
-            if !AppUi.online: StatusMark { text: @tr("Hors ligne"); tint: Theme.text-dim; }
+            spacing: 18px;
+            padding-right: 14px;
+            if AppUi.playing != "": StatusMark { text: root.small-search ? @tr("En jeu") : @tr("En jeu : {}", AppUi.playing); tint: Theme.warm; }
+            if AppUi.performance && !root.small-search: StatusMark { text: AppUi.performance-auto ? @tr("Performance (auto)") : @tr("Performance"); tint: Theme.accent; }
+            if !AppUi.online && !(root.tight && AppUi.playing != ""): StatusMark { text: @tr("Hors ligne"); tint: Theme.text-dim; }
         }
-        IconButton {
-            y: 11px;
-            icon: Icons.gauge;
-            glass: root.transparent-bg;
-            active: AppUi.performance;
-            tooltip: AppUi.performance ? @tr("Quitter le mode Performance") : @tr("Mode Performance");
-            clicked => { AppUi.set-performance(!AppUi.performance); }
-        }
-        IconButton {
-            y: 11px;
-            icon: AppUi.ui-mode == 1 ? Icons.minimal : AppUi.ui-mode == 2 ? Icons.film : Icons.sidebar;
-            glass: root.transparent-bg;
-            active: AppUi.ui-mode != 0;
-            tooltip: AppUi.ui-mode == 0 ? @tr("Mode standard (clic : minimaliste)") : AppUi.ui-mode == 1 ? @tr("Mode minimaliste (clic : cinéma)") : @tr("Mode cinéma (clic : standard)");
-            clicked => { AppUi.set-ui-mode(mod(AppUi.ui-mode + 1, 3)); }
-        }
-        IconButton {
-            y: 11px;
-            icon: Icons.bell;
-            glass: root.transparent-bg;
-            active: CommandUi.open;
-            badge: CommandUi.running > 0 ? CommandUi.running : CommandUi.unread > 0 ? "•" : "";
-            tooltip: @tr("Centre de commandes");
-            clicked => {
-                CommandUi.open = !CommandUi.open;
-                if (CommandUi.open) { CommandUi.opened(); }
+        HorizontalLayout {
+            spacing: 2px;
+            IconButton {
+                y: (root.height - self.height) / 2;
+                icon: Icons.chevron-left;
+                enabled: Nav.can-back;
+                tooltip: @tr("Précédent (Alt+←)");
+                clicked => { Nav.history(-1); }
+            }
+            if !root.tight: IconButton {
+                y: (root.height - self.height) / 2;
+                icon: Icons.chevron-right;
+                enabled: Nav.can-forward;
+                tooltip: @tr("Suivant (Alt+→)");
+                clicked => { Nav.history(1); }
+            }
+            Rectangle { width: 6px; }
+            SearchField {
+                y: (root.height - self.height) / 2;
+                compact: root.small-search;
+                width: root.small-search ? 38px : 220px;
+            }
+            Rectangle { width: 6px; }
+            if AppUi.nav.big-picture: IconButton { y: (root.height - self.height) / 2; icon: Icons.tv; tooltip: @tr("Console"); clicked => { Actions.enter-big-picture(); } }
+            IconButton {
+                y: (root.height - self.height) / 2;
+                icon: Icons.refresh;
+                active: AppUi.scanning;
+                tooltip: AppUi.scanning ? @tr("Analyse…") : @tr("Analyser");
+                clicked => { if (!AppUi.scanning) { Actions.rescan(); } }
+            }
+            if !root.tight: IconButton {
+                y: (root.height - self.height) / 2;
+                icon: Icons.bolt;
+                active: AppUi.performance;
+                tooltip: AppUi.performance ? @tr("Quitter le mode Performance") : @tr("Mode Performance");
+                clicked => { AppUi.set-performance(!AppUi.performance); }
+            }
+            if !root.tight: IconButton {
+                y: (root.height - self.height) / 2;
+                icon: AppUi.ui-mode == 1 ? Icons.minimal : AppUi.ui-mode == 2 ? Icons.film : Icons.sidebar;
+                active: AppUi.ui-mode != 0;
+                tooltip: AppUi.ui-mode == 0 ? @tr("Mode standard (clic : minimaliste)") : AppUi.ui-mode == 1 ? @tr("Mode minimaliste (clic : cinéma)") : @tr("Mode cinéma (clic : standard)");
+                clicked => { AppUi.set-ui-mode(mod(AppUi.ui-mode + 1, 3)); }
+            }
+            IconButton {
+                y: (root.height - self.height) / 2;
+                icon: Icons.bell;
+                active: CommandUi.open;
+                badge: CommandUi.running > 0 ? CommandUi.running : CommandUi.unread > 0 ? "!" : "";
+                tooltip: @tr("Centre de commandes");
+                clicked => {
+                    CommandUi.open = !CommandUi.open;
+                    if (CommandUi.open) { CommandUi.opened(); }
+                }
             }
         }
-        if AppUi.custom-frame: Rectangle { width: 12px; }
-        if AppUi.custom-frame: WindowControls { on-image: root.transparent-bg; }
+        if AppUi.custom-frame: Rectangle { width: 8px; }
+        if AppUi.custom-frame: WindowControls { }
     }
 }
 
@@ -593,7 +505,7 @@ export component CommandCenter inherits Rectangle {
             VerticalLayout {
                 horizontal-stretch: 1;
                 spacing: 4px;
-                Text { text: @tr("Centre de commandes"); color: Theme.text; font-family: Theme.display; font-size: Theme.t-subheading; font-weight: 700; }
+                Text { text: @tr("Centre de commandes"); color: Theme.text; font-family: Theme.display; font-size: Theme.d-sub; font-weight: 800; }
                 Text {
                     text: (CommandUi.running > 0 ? @tr("{n} tâche en cours" | "{n} tâches en cours" % CommandUi.running) : @tr("Aucune tâche en cours")) + (CommandUi.errors > 0 ? ", " + @tr("{n} erreur récente" | "{n} erreurs récentes" % CommandUi.errors) : "");
                     color: CommandUi.errors > 0 ? Theme.danger.brighter(0.2) : Theme.text-dim;

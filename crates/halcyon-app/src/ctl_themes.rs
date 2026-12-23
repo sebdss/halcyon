@@ -1,5 +1,5 @@
 //! Personnalisation : thèmes (intégrés, importés, fournis par une extension),
-//! couleur d'accent, densité, animations, fond d'écran, barre latérale et accueil.
+//! couleur d'accent, densité, animations, fond d'écran, navigation et accueil.
 //!
 //! Un thème est un simple fichier JSON de couleurs : il ne contient aucun code.
 
@@ -28,7 +28,7 @@ pub struct Palette {
     pub text_dim: String,
     pub accent: String,
     pub on_accent: String,
-    /// Second ton du plumage (2.0) ; vide : celui du thème de base.
+    /// Ancien second ton des dégradés : accepté dans les fichiers de thème, ignoré.
     pub sheen: String,
     pub warm: String,
     pub danger: String,
@@ -67,13 +67,21 @@ pub fn builtin_themes() -> Vec<ThemeDef> {
     let t = |id: &str, name: &str, colors: Palette| ThemeDef { id: id.into(), name: name.into(), author: "Halcyon".into(), colors, source: String::new() };
     vec![
         t("halcyon", "Halcyon", Palette::default()),
+        // Première apparence de la 2.0 (« Plongée »), jamais publiée : ses couleurs restent.
+        t("plongee", &tr!("Plongée (indigo)"), Palette {
+            border: "#ffffff14".into(),
+            border_strong: "#ffffff29".into(),
+            text: "#f4f2ff".into(),
+            text_muted: "#aeb0cf".into(),
+            text_dim: "#8f92b3".into(),
+            ..palette("#0a0b1a", "#080918", "#14162b", "#1c1f38", "#262a48", "#5b8cff", "#00102e", "#060716")
+        }),
         t("berge", &tr!("Berge (1.x)"), Palette {
             border: "#ffffff14".into(),
             border_strong: "#ffffff26".into(),
             text: "#eceef1".into(),
             text_muted: "#a3abb6".into(),
             text_dim: "#7e8793".into(),
-            sheen: "#3d9be9".into(),
             warm: "#f08a24".into(),
             danger: "#e5534b".into(),
             success: "#3fb27f".into(),
@@ -112,7 +120,7 @@ pub fn builtin_themes() -> Vec<ThemeDef> {
 
 /// Couleurs d'accent proposées (nom, valeur).
 pub const ACCENTS: [(&str, &str); 9] = [
-    ("Martin-pêcheur", "#5b8cff"),
+    ("Martin-pêcheur", "#2fa4d4"),
     ("Turquoise", "#2fd4c5"),
     ("Bleu", "#5b8cff"),
     ("Violet", "#a77bff"),
@@ -188,7 +196,7 @@ fn hex(c: Color) -> String {
     }
 }
 
-/// Entrées masquables de la barre latérale.
+/// Entrées masquables de la navigation.
 pub const NAV_ITEMS: [(&str, &str); 8] = [
     ("assistant", tr_noop!("Que jouer ?")),
     ("big-picture", tr_noop!("Console (Big Picture)")),
@@ -232,61 +240,54 @@ impl Controller {
         let a = self.settings.borrow().appearance.clone();
         let themes = self.all_themes();
         let def = themes.iter().find(|t| t.id == a.theme).cloned().unwrap_or_else(|| themes[0].clone());
+        // Thème Halcyon : palette dérivée de la couleur du jeu affiché (theme.slint). Les autres
+        // thèmes fixent leurs couleurs ; celles qu'ils omettent viennent de cette base.
+        let adaptive = def.id == "halcyon";
         let base = Palette {
-            bg: "#0a0b1a".into(),
-            sidebar: "#080918".into(),
-            surface: "#14162b".into(),
-            surface_hover: "#1c1f38".into(),
-            surface_active: "#262a48".into(),
+            bg: "#14171c".into(),
+            sidebar: "#0f1115".into(),
+            surface: "#1b1f25".into(),
+            surface_hover: "#232830".into(),
+            surface_active: "#2b313a".into(),
             border: "#ffffff14".into(),
             border_strong: "#ffffff29".into(),
-            text: "#f4f2ff".into(),
-            text_muted: "#aeb0cf".into(),
-            text_dim: "#8386a8".into(),
-            accent: "#5b8cff".into(),
-            on_accent: "#00102e".into(),
-            sheen: "#36e2ff".into(),
+            text: "#f2f3f5".into(),
+            text_muted: "#b3b9c4".into(),
+            text_dim: "#8d95a3".into(),
+            accent: "#8fd3e8".into(),
+            on_accent: "#04121f".into(),
+            sheen: String::new(),
             warm: "#ff7a1f".into(),
-            danger: "#ff5a6e".into(),
-            success: "#2fd99a".into(),
-            bp_bg: "#060716".into(),
+            danger: "#ff8a86".into(),
+            success: "#5fdca4".into(),
+            bp_bg: "#0e1014".into(),
         };
         let c = &def.colors;
         let pick = |v: &str, fallback: &str| parse_hex(v).or_else(|| parse_hex(fallback)).unwrap_or_default();
         let theme = app.global::<Theme>();
-        theme.set_bg(pick(&c.bg, &base.bg));
-        theme.set_sidebar(pick(&c.sidebar, &base.sidebar));
-        theme.set_surface(pick(&c.surface, &base.surface));
-        theme.set_surface_hover(pick(&c.surface_hover, &base.surface_hover));
-        theme.set_surface_active(pick(&c.surface_active, &base.surface_active));
-        theme.set_border(pick(&c.border, &base.border));
-        theme.set_border_strong(pick(&c.border_strong, &base.border_strong));
-        theme.set_text(pick(&c.text, &base.text));
-        theme.set_text_muted(pick(&c.text_muted, &base.text_muted));
-        theme.set_text_dim(pick(&c.text_dim, &base.text_dim));
+        theme.set_adaptive(adaptive);
+        theme.set_base_bg(pick(&c.bg, &base.bg));
+        theme.set_base_sidebar(pick(&c.sidebar, &base.sidebar));
+        theme.set_base_surface(pick(&c.surface, &base.surface));
+        theme.set_base_surface_hover(pick(&c.surface_hover, &base.surface_hover));
+        theme.set_base_surface_active(pick(&c.surface_active, &base.surface_active));
+        theme.set_base_border(pick(&c.border, &base.border));
+        theme.set_base_border_strong(pick(&c.border_strong, &base.border_strong));
+        theme.set_base_text(pick(&c.text, &base.text));
+        theme.set_base_text_muted(pick(&c.text_muted, &base.text_muted));
+        theme.set_base_text_dim(pick(&c.text_dim, &base.text_dim));
         theme.set_warm(pick(&c.warm, &base.warm));
         theme.set_danger(pick(&c.danger, &base.danger));
         theme.set_success(pick(&c.success, &base.success));
-        theme.set_bp_bg(pick(&c.bp_bg, &base.bp_bg));
-        match parse_hex(&a.accent) {
-            Some(accent) => {
-                theme.set_accent(accent);
-                theme.set_on_accent(on_accent_for(accent));
-            }
-            None => {
-                theme.set_accent(pick(&c.accent, &base.accent));
-                theme.set_on_accent(if c.accent.is_empty() { pick(&base.on_accent, "") } else { pick(&c.on_accent, &hex(on_accent_for(pick(&c.accent, &base.accent)))) });
-            }
-        }
-        // Reflet du plumage : celui du thème ; sinon, dès que l'accent n'est plus celui de
-        // Halcyon (thème coloré ou accent choisi), un ton voisin de l'accent pour que les
-        // dégradés restent harmonieux.
-        let sheen = match parse_hex(&c.sheen) {
-            Some(v) => v,
-            None if parse_hex(&a.accent).is_some() || !c.accent.is_empty() => theme.get_accent().brighter(0.25),
-            None => pick(&base.sheen, ""),
-        };
-        theme.set_sheen(sheen);
+        theme.set_base_bp_bg(pick(&c.bp_bg, &base.bp_bg));
+        let chosen = parse_hex(&a.accent);
+        theme.set_custom_accent(chosen.is_some());
+        let accent = chosen.unwrap_or_else(|| pick(&c.accent, &base.accent));
+        theme.set_base_accent(accent);
+        theme.set_base_on_accent(match parse_hex(&c.on_accent) {
+            Some(v) if chosen.is_none() => v,
+            _ => on_accent_for(accent),
+        });
         theme.set_density(i32::from(a.density.min(1)));
         theme.set_animated_background(a.animated_background);
         theme.set_background_opacity(a.background_opacity.clamp(0.02, 0.6));
@@ -559,7 +560,7 @@ impl Controller {
                 text_dim: hex(theme.get_text_dim()),
                 accent: hex(theme.get_accent()),
                 on_accent: hex(theme.get_on_accent()),
-                sheen: hex(theme.get_sheen()),
+                sheen: String::new(),
                 warm: hex(theme.get_warm()),
                 danger: hex(theme.get_danger()),
                 success: hex(theme.get_success()),
@@ -579,7 +580,7 @@ impl Controller {
     pub(crate) fn reset_appearance(self: &Rc<Self>) {
         self.confirm(
             &tr!("Rétablir l'apparence d'origine ?"),
-            &tr!("Thème, accent, densité, animations, fond, barre latérale et accueil reprennent leurs valeurs par défaut. Les thèmes importés restent disponibles."),
+            &tr!("Thème, accent, densité, animations, fond, navigation et accueil reprennent leurs valeurs par défaut. Les thèmes importés restent disponibles."),
             &tr!("Rétablir"),
             |c| {
                 c.update_appearance(|a| *a = Appearance::default());

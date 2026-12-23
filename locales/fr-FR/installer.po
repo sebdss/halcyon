@@ -13,31 +13,31 @@ msgstr ""
 "X-Halcyon-Decimal-Separator: ,\n"
 "X-Halcyon-Domain: installer\n"
 
-#: crates/halcyon-app/ui/app.slint:207 crates/halcyon-app/ui/app.slint:233 crates/halcyon-app/ui/pages/appearance.slint:195
-#: crates/halcyon-app/ui/pages/appearance.slint:294 crates/halcyon-app/ui/pages/emulators.slint:65 crates/halcyon-app/ui/pages/emulators.slint:152
-#: crates/halcyon-app/ui/pages/emulators.slint:293 crates/halcyon-app/ui/pages/game/common.slint:113 crates/halcyon-app/ui/pages/saves.slint:21
+#: crates/halcyon-app/ui/app.slint:212 crates/halcyon-app/ui/app.slint:238 crates/halcyon-app/ui/pages/appearance.slint:207
+#: crates/halcyon-app/ui/pages/appearance.slint:306 crates/halcyon-app/ui/pages/emulators.slint:65 crates/halcyon-app/ui/pages/emulators.slint:152
+#: crates/halcyon-app/ui/pages/emulators.slint:293 crates/halcyon-app/ui/pages/game/common.slint:98 crates/halcyon-app/ui/pages/saves.slint:21
 #: crates/halcyon-app/ui/pages/settings.slint:145 crates/halcyon-app/ui/pages/settings.slint:187 crates/halcyon-app/ui/pages/settings.slint:562
-#: crates/halcyon-installer/ui/setup.slint:426
+#: crates/halcyon-installer/ui/setup.slint:425
 msgid "Parcourir…"
 msgstr "Parcourir…"
 
-#: crates/halcyon-app/ui/app.slint:247 crates/halcyon-app/ui/app.slint:283 crates/halcyon-app/ui/pages/collections.slint:702
+#: crates/halcyon-app/ui/app.slint:252 crates/halcyon-app/ui/app.slint:289 crates/halcyon-app/ui/pages/collections.slint:702
 #: crates/halcyon-app/ui/pages/downloads.slint:38 crates/halcyon-app/ui/pages/emulators.slint:225 crates/halcyon-app/ui/pages/game/settings_tab.slint:308
 #: crates/halcyon-app/ui/pages/game/tracking_tab.slint:74 crates/halcyon-app/ui/pages/minecraft.slint:50 crates/halcyon-app/ui/pages/minecraft.slint:258
-#: crates/halcyon-app/ui/pages/settings.slint:272 crates/halcyon-app/ui/pages/settings.slint:858 crates/halcyon-app/ui/pages/smart.slint:190
-#: crates/halcyon-app/ui/uninstall_state.slint:201 crates/halcyon-installer/ui/setup.slint:565 crates/halcyon-installer/ui/setup.slint:637
+#: crates/halcyon-app/ui/pages/settings.slint:272 crates/halcyon-app/ui/pages/settings.slint:858 crates/halcyon-app/ui/pages/smart.slint:196
+#: crates/halcyon-app/ui/uninstall_state.slint:201 crates/halcyon-installer/ui/setup.slint:564 crates/halcyon-installer/ui/setup.slint:636
 msgid "Annuler"
 msgstr "Annuler"
 
-#: crates/halcyon-app/ui/pages/bigpicture.slint:629 crates/halcyon-installer/ui/setup.slint:459 crates/halcyon-installer/ui/setup.slint:505
-#: crates/halcyon-installer/ui/setup.slint:638 crates/halcyon-app/src/gamepad.rs:55
+#: crates/halcyon-app/ui/pages/bigpicture.slint:626 crates/halcyon-installer/ui/setup.slint:458 crates/halcyon-installer/ui/setup.slint:504
+#: crates/halcyon-installer/ui/setup.slint:637 crates/halcyon-app/src/gamepad.rs:55
 msgid "Retour"
 msgstr "Retour"
 
-#: crates/halcyon-app/ui/pages/bigpicture.slint:767 crates/halcyon-app/ui/pages/collections.slint:523 crates/halcyon-app/ui/pages/collections.slint:597
-#: crates/halcyon-app/ui/pages/emulators.slint:143 crates/halcyon-app/ui/pages/recap.slint:157 crates/halcyon-app/ui/pages/smart.slint:106
-#: crates/halcyon-app/ui/shell.slint:67 crates/halcyon-app/ui/uninstall_state.slint:216 crates/halcyon-installer/ui/setup.slint:639
-#: crates/halcyon-installer/ui/setup.slint:681 crates/halcyon-installer/ui/setup.slint:693 crates/halcyon-app/src/ctl_bigpicture.rs:395
+#: crates/halcyon-app/ui/pages/bigpicture.slint:764 crates/halcyon-app/ui/pages/collections.slint:523 crates/halcyon-app/ui/pages/collections.slint:597
+#: crates/halcyon-app/ui/pages/emulators.slint:143 crates/halcyon-app/ui/pages/recap.slint:157 crates/halcyon-app/ui/pages/smart.slint:112
+#: crates/halcyon-app/ui/shell.slint:66 crates/halcyon-app/ui/uninstall_state.slint:216 crates/halcyon-installer/ui/setup.slint:638
+#: crates/halcyon-installer/ui/setup.slint:680 crates/halcyon-installer/ui/setup.slint:692 crates/halcyon-app/src/ctl_bigpicture.rs:395
 msgid "Fermer"
 msgstr "Fermer"
 
@@ -48,16 +48,16 @@ msgid_plural "{n} éléments"
 msgstr[0] "{n} élément"
 msgstr[1] "{n} éléments"
 
-#: crates/halcyon-app/ui/pages/game.slint:305 crates/halcyon-app/ui/pages/game/tracking_tab.slint:18 crates/halcyon-app/ui/pages/home.slint:382
+#: crates/halcyon-app/ui/pages/game.slint:174 crates/halcyon-app/ui/pages/game/tracking_tab.slint:18 crates/halcyon-app/ui/pages/home.slint:384
 #: crates/halcyon-core/src/model.rs:171 crates/halcyon-installer/src/main.rs:743
 msgid "Terminé"
 msgstr "Terminé"
 
-#: crates/halcyon-app/ui/pages/game.slint:308 crates/halcyon-installer/src/main.rs:322
+#: crates/halcyon-app/ui/pages/game.slint:177 crates/halcyon-installer/src/main.rs:322
 msgid "Mise à jour"
 msgstr "Mise à jour"
 
-#: crates/halcyon-app/ui/pages/game.slint:311 crates/halcyon-installer/ui/setup.slint:28 crates/halcyon-installer/ui/setup.slint:198
+#: crates/halcyon-app/ui/pages/game.slint:180 crates/halcyon-installer/ui/setup.slint:27 crates/halcyon-installer/ui/setup.slint:197
 #: crates/halcyon-installer/src/main.rs:321
 msgid "Installation"
 msgstr "Installation"
@@ -66,13 +66,13 @@ msgstr "Installation"
 msgid "Version"
 msgstr "Version"
 
-#: crates/halcyon-app/ui/pages/home.slint:198 crates/halcyon-app/ui/pages/library.slint:785 crates/halcyon-app/ui/pages/settings.slint:454
-#: crates/halcyon-installer/ui/setup.slint:471
+#: crates/halcyon-app/ui/pages/home.slint:194 crates/halcyon-app/ui/pages/library.slint:644 crates/halcyon-app/ui/pages/settings.slint:454
+#: crates/halcyon-installer/ui/setup.slint:470
 msgid "Analyse en cours…"
 msgstr "Analyse en cours…"
 
 #: crates/halcyon-app/ui/pages/minecraft.slint:104 crates/halcyon-app/ui/pages/minecraft.slint:331 crates/halcyon-app/ui/pages/minecraft.slint:445
-#: crates/halcyon-app/ui/pages/settings.slint:1097 crates/halcyon-installer/ui/setup.slint:27 crates/halcyon-installer/src/main.rs:339
+#: crates/halcyon-app/ui/pages/settings.slint:1097 crates/halcyon-installer/ui/setup.slint:26 crates/halcyon-installer/src/main.rs:339
 msgid "Installer"
 msgstr "Installer"
 
@@ -80,7 +80,7 @@ msgstr "Installer"
 msgid "Dossier"
 msgstr "Dossier"
 
-#: crates/halcyon-app/ui/pages/minecraft.slint:331 crates/halcyon-installer/ui/setup.slint:371 crates/halcyon-installer/src/main.rs:342
+#: crates/halcyon-app/ui/pages/minecraft.slint:331 crates/halcyon-installer/ui/setup.slint:370 crates/halcyon-installer/src/main.rs:342
 msgid "Réparer"
 msgstr "Réparer"
 
@@ -90,244 +90,244 @@ msgstr "Réparer"
 msgid "Système"
 msgstr "Système"
 
-#: crates/halcyon-app/ui/pages/settings.slint:326 crates/halcyon-app/ui/pages/settings.slint:396 crates/halcyon-installer/ui/setup.slint:198
-#: crates/halcyon-installer/ui/setup.slint:406 crates/halcyon-app/src/ctl_palette.rs:22
+#: crates/halcyon-app/ui/pages/settings.slint:326 crates/halcyon-app/ui/pages/settings.slint:396 crates/halcyon-installer/ui/setup.slint:197
+#: crates/halcyon-installer/ui/setup.slint:405 crates/halcyon-app/src/ctl_palette.rs:22
 msgid "Configuration"
 msgstr "Configuration"
 
 #: crates/halcyon-app/ui/pages/settings.slint:326 crates/halcyon-app/ui/pages/settings.slint:396 crates/halcyon-app/ui/pages/settings.slint:415
-#: crates/halcyon-installer/ui/setup.slint:318 crates/halcyon-app/src/ctl_palette.rs:26
+#: crates/halcyon-installer/ui/setup.slint:317 crates/halcyon-app/src/ctl_palette.rs:26
 msgid "Langue"
 msgstr "Langue"
 
-#: crates/halcyon-app/ui/pages/settings.slint:985 crates/halcyon-installer/ui/setup.slint:446
+#: crates/halcyon-app/ui/pages/settings.slint:985 crates/halcyon-installer/ui/setup.slint:445
 msgid "Démarrer avec la session"
 msgstr "Démarrer avec la session"
 
-#: crates/halcyon-installer/ui/setup.slint:30 crates/halcyon-installer/src/main.rs:330
+#: crates/halcyon-installer/ui/setup.slint:29 crates/halcyon-installer/src/main.rs:330
 msgid "Installation en cours…"
 msgstr "Installation en cours…"
 
-#: crates/halcyon-installer/ui/setup.slint:149
+#: crates/halcyon-installer/ui/setup.slint:148
 msgid "Recommandé"
 msgstr "Recommandé"
 
-#: crates/halcyon-installer/ui/setup.slint:198 crates/halcyon-installer/ui/setup.slint:326
+#: crates/halcyon-installer/ui/setup.slint:197 crates/halcyon-installer/ui/setup.slint:325
 msgid "Bienvenue"
 msgstr "Bienvenue"
 
-#: crates/halcyon-installer/ui/setup.slint:198
+#: crates/halcyon-installer/ui/setup.slint:197
 msgid "Vérification"
 msgstr "Vérification"
 
-#: crates/halcyon-installer/ui/setup.slint:198 crates/halcyon-installer/ui/setup.slint:523
+#: crates/halcyon-installer/ui/setup.slint:197 crates/halcyon-installer/ui/setup.slint:522
 msgid "Finalisation"
 msgstr "Finalisation"
 
-#: crates/halcyon-installer/ui/setup.slint:198 crates/halcyon-installer/ui/setup.slint:662
+#: crates/halcyon-installer/ui/setup.slint:197 crates/halcyon-installer/ui/setup.slint:661
 msgid "Prêt à jouer"
 msgstr "Prêt à jouer"
 
-#: crates/halcyon-installer/ui/setup.slint:223
+#: crates/halcyon-installer/ui/setup.slint:222
 msgid "Installation de Halcyon"
 msgstr "Installation de Halcyon"
 
-#: crates/halcyon-installer/ui/setup.slint:290
+#: crates/halcyon-installer/ui/setup.slint:289
 #, placeholders
 msgid "{}, {}"
 msgstr "{}, {}"
 
-#: crates/halcyon-installer/ui/setup.slint:327
+#: crates/halcyon-installer/ui/setup.slint:326
 msgid "Tous vos jeux.\nUn seul endroit."
 msgstr "Tous vos jeux.\nUn seul endroit."
 
-#: crates/halcyon-installer/ui/setup.slint:329
+#: crates/halcyon-installer/ui/setup.slint:328
 msgid "Halcyon réunit vos jeux Steam, Epic Games, standalone et émulés dans une bibliothèque rapide et élégante : succès, sauvegardes, mods et mode Big Picture à la manette."
 msgstr "Halcyon réunit vos jeux Steam, Epic Games, standalone et émulés dans une bibliothèque rapide et élégante : succès, sauvegardes, mods et mode Big Picture à la manette."
 
-#: crates/halcyon-installer/ui/setup.slint:337
+#: crates/halcyon-installer/ui/setup.slint:336
 msgid "Commencer l'installation"
 msgstr "Commencer l'installation"
 
-#: crates/halcyon-installer/ui/setup.slint:337
+#: crates/halcyon-installer/ui/setup.slint:336
 msgid "Continuer"
 msgstr "Continuer"
 
-#: crates/halcyon-installer/ui/setup.slint:346
+#: crates/halcyon-installer/ui/setup.slint:345
 #, placeholders
 msgid "Version {} · installation pour votre compte, sans droits d'administrateur"
 msgstr "Version {} · installation pour votre compte, sans droits d'administrateur"
 
-#: crates/halcyon-installer/ui/setup.slint:358
+#: crates/halcyon-installer/ui/setup.slint:357
 msgid "Installation détectée"
 msgstr "Installation détectée"
 
-#: crates/halcyon-installer/ui/setup.slint:363 crates/halcyon-installer/src/main.rs:340
+#: crates/halcyon-installer/ui/setup.slint:362 crates/halcyon-installer/src/main.rs:340
 msgid "Mettre à jour"
 msgstr "Mettre à jour"
 
-#: crates/halcyon-installer/ui/setup.slint:364
+#: crates/halcyon-installer/ui/setup.slint:363
 #, placeholders
 msgid "Remplace le programme par la version {}. Bibliothèque, paramètres et sauvegardes sont conservés."
 msgstr "Remplace le programme par la version {}. Bibliothèque, paramètres et sauvegardes sont conservés."
 
-#: crates/halcyon-installer/ui/setup.slint:372
+#: crates/halcyon-installer/ui/setup.slint:371
 msgid "Vérifie chaque fichier et ne remplace que ceux qui manquent ou sont endommagés. Raccourcis recréés."
 msgstr "Vérifie chaque fichier et ne remplace que ceux qui manquent ou sont endommagés. Raccourcis recréés."
 
-#: crates/halcyon-installer/ui/setup.slint:372
+#: crates/halcyon-installer/ui/setup.slint:371
 msgid "Vérifie chaque fichier et recrée raccourcis et menu. Un fichier endommagé se rétablit avec le programme d'installation complet."
 msgstr "Vérifie chaque fichier et recrée raccourcis et menu. Un fichier endommagé se rétablit avec le programme d'installation complet."
 
-#: crates/halcyon-installer/ui/setup.slint:379 crates/halcyon-installer/src/main.rs:341
+#: crates/halcyon-installer/ui/setup.slint:378 crates/halcyon-installer/src/main.rs:341
 msgid "Réinstaller"
 msgstr "Réinstaller"
 
-#: crates/halcyon-installer/ui/setup.slint:380
+#: crates/halcyon-installer/ui/setup.slint:379
 msgid "Réécrit tous les fichiers du programme. Vos données ne sont pas touchées."
 msgstr "Réécrit tous les fichiers du programme. Vos données ne sont pas touchées."
 
-#: crates/halcyon-installer/ui/setup.slint:386 crates/halcyon-installer/ui/setup.slint:567 crates/halcyon-app/src/ctl_uninstall.rs:133
+#: crates/halcyon-installer/ui/setup.slint:385 crates/halcyon-installer/ui/setup.slint:566 crates/halcyon-app/src/ctl_uninstall.rs:133
 msgid "Désinstaller"
 msgstr "Désinstaller"
 
-#: crates/halcyon-installer/ui/setup.slint:387
+#: crates/halcyon-installer/ui/setup.slint:386
 msgid "Retire Halcyon. Vous choisissez ensuite de garder ou non vos données."
 msgstr "Retire Halcyon. Vous choisissez ensuite de garder ou non vos données."
 
-#: crates/halcyon-installer/ui/setup.slint:393
+#: crates/halcyon-installer/ui/setup.slint:392
 msgid "Ce programme de maintenance ne contient pas les fichiers de Halcyon : pour réinstaller ou réparer des fichiers, lancez le programme d'installation de la version voulue."
 msgstr "Ce programme de maintenance ne contient pas les fichiers de Halcyon : pour réinstaller ou réparer des fichiers, lancez le programme d'installation de la version voulue."
 
-#: crates/halcyon-installer/ui/setup.slint:407
+#: crates/halcyon-installer/ui/setup.slint:406
 msgid "Où installer Halcyon ?"
 msgstr "Où installer Halcyon ?"
 
-#: crates/halcyon-installer/ui/setup.slint:408
+#: crates/halcyon-installer/ui/setup.slint:407
 msgid "Dossier du programme"
 msgstr "Dossier du programme"
 
-#: crates/halcyon-installer/ui/setup.slint:415
+#: crates/halcyon-installer/ui/setup.slint:414
 #, placeholders
 msgid "{}  (emplacement actuel, conservé)"
 msgstr "{}  (emplacement actuel, conservé)"
 
-#: crates/halcyon-installer/ui/setup.slint:432
+#: crates/halcyon-installer/ui/setup.slint:431
 #, placeholders
 msgid "Espace nécessaire : {}  ·  disponible : {}  ·  vos données restent dans votre dossier personnel"
 msgstr "Espace nécessaire : {}  ·  disponible : {}  ·  vos données restent dans votre dossier personnel"
 
-#: crates/halcyon-installer/ui/setup.slint:432
+#: crates/halcyon-installer/ui/setup.slint:431
 #, placeholders
 msgid "Espace nécessaire : {}  ·  vos données restent dans votre dossier personnel"
 msgstr "Espace nécessaire : {}  ·  vos données restent dans votre dossier personnel"
 
-#: crates/halcyon-installer/ui/setup.slint:444
+#: crates/halcyon-installer/ui/setup.slint:443
 msgid "Entrée dans le menu des applications"
 msgstr "Entrée dans le menu des applications"
 
-#: crates/halcyon-installer/ui/setup.slint:444
+#: crates/halcyon-installer/ui/setup.slint:443
 msgid "Avec « Gérer l'installation de Halcyon » pour réparer ou désinstaller."
 msgstr "Avec « Gérer l'installation de Halcyon » pour réparer ou désinstaller."
 
-#: crates/halcyon-installer/ui/setup.slint:445
+#: crates/halcyon-installer/ui/setup.slint:444
 msgid "Raccourci sur le Bureau"
 msgstr "Raccourci sur le Bureau"
 
-#: crates/halcyon-installer/ui/setup.slint:445
+#: crates/halcyon-installer/ui/setup.slint:444
 msgid "Aucun dossier Bureau sur cette session."
 msgstr "Aucun dossier Bureau sur cette session."
 
-#: crates/halcyon-installer/ui/setup.slint:446
+#: crates/halcyon-installer/ui/setup.slint:445
 msgid "Halcyon s'ouvre réduit dans la zone de notification."
 msgstr "Halcyon s'ouvre réduit dans la zone de notification."
 
-#: crates/halcyon-installer/ui/setup.slint:448
+#: crates/halcyon-installer/ui/setup.slint:447
 msgid "Pour tous les utilisateurs"
 msgstr "Pour tous les utilisateurs"
 
-#: crates/halcyon-installer/ui/setup.slint:460
+#: crates/halcyon-installer/ui/setup.slint:459
 msgid "Vérifier le système"
 msgstr "Vérifier le système"
 
-#: crates/halcyon-installer/ui/setup.slint:470
+#: crates/halcyon-installer/ui/setup.slint:469
 msgid "Vérification du système"
 msgstr "Vérification du système"
 
-#: crates/halcyon-installer/ui/setup.slint:471
+#: crates/halcyon-installer/ui/setup.slint:470
 msgid "Tout est prêt."
 msgstr "Tout est prêt."
 
-#: crates/halcyon-installer/ui/setup.slint:471
+#: crates/halcyon-installer/ui/setup.slint:470
 msgid "Un point bloque l'installation."
 msgstr "Un point bloque l'installation."
 
-#: crates/halcyon-installer/ui/setup.slint:506
+#: crates/halcyon-installer/ui/setup.slint:505
 msgid "Relancer la vérification"
 msgstr "Relancer la vérification"
 
-#: crates/halcyon-installer/ui/setup.slint:523
+#: crates/halcyon-installer/ui/setup.slint:522
 msgid "Désinstallation"
 msgstr "Désinstallation"
 
-#: crates/halcyon-installer/ui/setup.slint:525
+#: crates/halcyon-installer/ui/setup.slint:524
 msgid "L'opération n'a pas abouti."
 msgstr "L'opération n'a pas abouti."
 
-#: crates/halcyon-installer/ui/setup.slint:525
+#: crates/halcyon-installer/ui/setup.slint:524
 msgid "Que faire de vos données ?"
 msgstr "Que faire de vos données ?"
 
-#: crates/halcyon-installer/ui/setup.slint:525
+#: crates/halcyon-installer/ui/setup.slint:524
 msgid "Dernières touches…"
 msgstr "Dernières touches…"
 
-#: crates/halcyon-installer/ui/setup.slint:539
+#: crates/halcyon-installer/ui/setup.slint:538
 msgid "Supprimer le cache"
 msgstr "Supprimer le cache"
 
-#: crates/halcyon-installer/ui/setup.slint:539
+#: crates/halcyon-installer/ui/setup.slint:538
 msgid "Miniatures et images téléchargées (recréées au besoin)."
 msgstr "Miniatures et images téléchargées (recréées au besoin)."
 
-#: crates/halcyon-installer/ui/setup.slint:541
+#: crates/halcyon-installer/ui/setup.slint:540
 msgid "Supprimer mes données Halcyon"
 msgstr "Supprimer mes données Halcyon"
 
-#: crates/halcyon-installer/ui/setup.slint:542
+#: crates/halcyon-installer/ui/setup.slint:541
 #, placeholders
 msgid "Bibliothèque, paramètres, statistiques, profils, mods importés et copies de sauvegardes de jeux : {}"
 msgstr "Bibliothèque, paramètres, statistiques, profils, mods importés et copies de sauvegardes de jeux : {}"
 
-#: crates/halcyon-installer/ui/setup.slint:555
+#: crates/halcyon-installer/ui/setup.slint:554
 msgid "Suppression définitive. Vos jeux et leurs sauvegardes d'origine ne sont jamais touchés."
 msgstr "Suppression définitive. Vos jeux et leurs sauvegardes d'origine ne sont jamais touchés."
 
-#: crates/halcyon-installer/ui/setup.slint:557
+#: crates/halcyon-installer/ui/setup.slint:556
 msgid "Je confirme"
 msgstr "Je confirme"
 
-#: crates/halcyon-installer/ui/setup.slint:619 crates/halcyon-installer/src/main.rs:699
+#: crates/halcyon-installer/ui/setup.slint:618 crates/halcyon-installer/src/main.rs:699
 msgid "Démarrage…"
 msgstr "Démarrage…"
 
-#: crates/halcyon-installer/ui/setup.slint:662
+#: crates/halcyon-installer/ui/setup.slint:661
 msgid "Désinstallation terminée"
 msgstr "Désinstallation terminée"
 
-#: crates/halcyon-installer/ui/setup.slint:672
+#: crates/halcyon-installer/ui/setup.slint:671
 msgid "Lancer Halcyon"
 msgstr "Lancer Halcyon"
 
-#: crates/halcyon-installer/ui/setup.slint:680
+#: crates/halcyon-installer/ui/setup.slint:679
 msgid "Guide d'utilisation"
 msgstr "Guide d'utilisation"
 
-#: crates/halcyon-installer/ui/setup.slint:690
+#: crates/halcyon-installer/ui/setup.slint:689
 msgid "Impossible de continuer"
 msgstr "Impossible de continuer"
 
-#: crates/halcyon-installer/ui/setup.slint:691
+#: crates/halcyon-installer/ui/setup.slint:690
 msgid "Le programme d'installation ne peut pas démarrer."
 msgstr "Le programme d'installation ne peut pas démarrer."
 

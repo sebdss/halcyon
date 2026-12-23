@@ -8,14 +8,14 @@ import { SessionsUi } from "../../sessions_state.slint";
 import { FortniteUi } from "../../fortnite_state.slint";
 import {
     GameCover, PrimaryButton, PlayButton, SecondaryButton, TextButton, IconButton, Badge, Panel, InfoRow, TextField, Icon,
-    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
+    SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric, RubricHead
 } from "../../components.slint";
 import { Head } from "common.slint";
 
 export component Overview inherits VerticalLayout {
     in-out property <string> new-collection;
     spacing: 14px;
-    Rubric { title: @tr("À propos"); }
+    RubricHead { title: @tr("À propos"); }
     Text {
         text: DetailUi.game.description != "" ? DetailUi.game.description : @tr("Aucune description disponible pour ce jeu.");
         color: DetailUi.game.description != "" ? Theme.text.mix(Theme.text-muted, 0.4) : Theme.text-dim;
@@ -29,7 +29,7 @@ export component Overview inherits VerticalLayout {
     }
 
     if DetailUi.screenshots.length > 0: Rectangle { height: 14px; }
-    if DetailUi.screenshots.length > 0: Rubric { title: @tr("Captures d'écran"); }
+    if DetailUi.screenshots.length > 0: RubricHead { title: @tr("Captures d'écran"); }
     if DetailUi.screenshots.length > 0: Rectangle {
         height: 150px;
         property <length> w: 240px;
@@ -51,7 +51,7 @@ export component Overview inherits VerticalLayout {
     }
 
     if DetailUi.req-rows.length > 0 || DetailUi.req-status != "": Rectangle { height: 14px; }
-    if DetailUi.req-rows.length > 0 || DetailUi.req-status != "": Rubric { title: @tr("Configuration requise"); }
+    if DetailUi.req-rows.length > 0 || DetailUi.req-status != "": RubricHead { title: @tr("Configuration requise"); }
     if DetailUi.req-status != "": Text { text: DetailUi.req-status; color: Theme.text-dim; font-size: Theme.t-small; }
     if DetailUi.req-rows.length > 0: HorizontalLayout {
         spacing: 10px;
@@ -102,12 +102,12 @@ export component Overview inherits VerticalLayout {
     if DetailUi.req-note != "": Text { text: DetailUi.req-note; color: Theme.text-dim; font-size: Theme.t-caption; wrap: word-wrap; }
 
     if DetailUi.news.length > 0 || DetailUi.news-status != "": Rectangle { height: 14px; }
-    if DetailUi.news.length > 0 || DetailUi.news-status != "": Rubric { title: @tr("Actualités"); }
+    if DetailUi.news.length > 0 || DetailUi.news-status != "": RubricHead { title: @tr("Actualités"); }
     if DetailUi.news-status != "": Text { text: DetailUi.news-status; color: Theme.text-dim; font-size: Theme.t-small; }
     for n in DetailUi.news: Rectangle {
         height: news-col.preferred-height;
         border-radius: Theme.radius-sm;
-        background: news-touch.has-hover ? Theme.surface : transparent;
+        background: news-touch.has-hover ? Theme.surface-hover : transparent;
         Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
         news-touch := TouchArea { mouse-cursor: pointer; clicked => { Actions.open-url(n.url); } }
         news-col := VerticalLayout {
@@ -122,7 +122,7 @@ export component Overview inherits VerticalLayout {
     }
 
     Rectangle { height: 14px; }
-    Rubric { title: @tr("Collections"); }
+    RubricHead { title: @tr("Collections"); }
     HorizontalLayout {
         spacing: 8px;
         alignment: start;

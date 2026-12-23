@@ -58,16 +58,22 @@ export component AppearancePage inherits Rectangle {
                             clip: true;
                             border-width: ThemeUi.selected == i ? 2px : 1px;
                             border-color: ThemeUi.selected == i ? Theme.focus : ta.has-hover ? Theme.border-strong : Theme.border;
-                            Rectangle { x: 0; width: 34px; background: t.bg.darker(0.25); }
-                            Rectangle { x: 0; y: 22px; width: 3px; height: 12px; background: t.accent; }
-                            Rectangle { x: 10px; y: 24px; width: 16px; height: 4px; background: t.accent.with-alpha(0.7); }
-                            Rectangle { x: 10px; y: 40px; width: 14px; height: 4px; background: t.surface.brighter(0.4); }
-                            Rectangle { x: 10px; y: 52px; width: 14px; height: 4px; background: t.surface.brighter(0.4); }
-                            Rectangle { x: 46px; y: 16px; width: 60px; height: 8px; background: t.surface.brighter(0.6); }
-                            for k in 3: Rectangle { x: 46px + k * 36px; y: 34px; width: 30px; height: 45px; border-radius: 2px; background: t.surface; }
-                            Rectangle { x: parent.width - 30px; y: parent.height - 20px; width: 20px; height: 10px; border-radius: 2px; background: Theme.warm; }
+                            // Vignette à l'image de l'interface : barre, scène, bande. Le thème
+                            // Halcyon montre trois jeux, donc trois couleurs.
+                            for q[k] in t.id == "halcyon" ? [#0f86a8, #a8324f, #3f8a3a] : [t.accent]: Rectangle {
+                                property <length> w: parent.width / (t.id == "halcyon" ? 3 : 1);
+                                x: k * self.w;
+                                width: self.w;
+                                Rectangle { y: 0; height: 14px; background: t.id == "halcyon" ? q.darker(1.8) : t.bg.darker(0.3); }
+                                Rectangle { x: 6px; y: 0; width: 22px; height: 14px; background: t.id == "halcyon" ? q.brighter(0.9) : q; }
+                                Rectangle { y: 14px; height: 52px; background: t.id == "halcyon" ? q : t.surface; }
+                                Rectangle { x: 6px; y: 48px; width: 26px; height: 11px; border-radius: 2px; background: Theme.warm; }
+                                Rectangle { y: 66px; height: 34px; background: t.id == "halcyon" ? q.darker(1.8) : t.bg; }
+                                Rectangle { x: 6px; y: 71px; width: 16px; height: 24px; border-radius: 1px; background: t.id == "halcyon" ? q.brighter(0.3) : t.surface.brighter(0.5); }
+                                Rectangle { x: 26px; y: 71px; width: 16px; height: 24px; border-radius: 1px; background: t.id == "halcyon" ? q.darker(0.4) : t.surface.brighter(0.3); }
+                            }
                         }
-                        Text { x: 0; y: 108px; text: t.name; color: ThemeUi.selected == i ? Theme.text : Theme.text-muted; font-size: Theme.t-small; font-weight: ThemeUi.selected == i ? 650 : 500; }
+                        Text { x: 0; y: 108px; text: t.name; color: ThemeUi.selected == i ? Theme.text : Theme.text-muted; font-size: Theme.t-small; font-weight: ThemeUi.selected == i ? 700 : 500; }
                         if t.source != "": Text { x: 0; y: 126px; width: parent.width; text: t.source; color: Theme.text-dim; font-size: Theme.t-overline; overflow: elide; }
                     }
                 }
@@ -84,15 +90,21 @@ export component AppearancePage inherits Rectangle {
                     HorizontalLayout {
                         spacing: 10px;
                         alignment: start;
+                        // Sans accent choisi, l'accent suit la couleur du jeu (ou celle du thème).
+                        Chip {
+                            text: @tr("Automatique");
+                            checked: ThemeUi.accent == "";
+                            toggled => { root.accent-hex = ""; ThemeUi.set-accent(""); }
+                        }
                         for c[i] in ThemeUi.accents: Rectangle {
                             width: 32px;
                             height: 32px;
                             border-radius: Theme.radius-sm;
-                            border-width: Theme.accent == c ? 2px : 0px;
+                            border-width: ThemeUi.accent != "" && Theme.accent == c ? 2px : 0px;
                             border-color: Theme.text;
                             Rectangle {
-                                x: Theme.accent == c ? 4px : 0px;
-                                y: Theme.accent == c ? 4px : 0px;
+                                x: ThemeUi.accent != "" && Theme.accent == c ? 4px : 0px;
+                                y: ThemeUi.accent != "" && Theme.accent == c ? 4px : 0px;
                                 width: parent.width - 2 * self.x;
                                 height: parent.height - 2 * self.y;
                                 border-radius: 2px;

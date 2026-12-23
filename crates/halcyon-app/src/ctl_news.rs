@@ -3,11 +3,11 @@
 
 use crate::controller::{post, Controller};
 use crate::DetailUi;
-use halcyon_core::{GameId, GameScanner, GameSource};
+use halcyon_core::{GameId, GameSource};
 use halcyon_integrations::artwork::Downloader;
 use halcyon_integrations::steam_web;
 use halcyon_storage::now_unix;
-use slint::{ComponentHandle, Model, ModelRc, VecModel};
+use slint::{ComponentHandle, ModelRc, VecModel};
 use std::collections::HashMap;
 use std::path::Path;
 

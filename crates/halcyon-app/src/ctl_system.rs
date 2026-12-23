@@ -713,18 +713,21 @@ impl Controller {
         macro_rules! copy {
             ($w:expr) => {{
                 let d = $w.global::<crate::Theme>();
-                d.set_bg(t.get_bg());
-                d.set_sidebar(t.get_sidebar());
-                d.set_surface(t.get_surface());
-                d.set_surface_hover(t.get_surface_hover());
-                d.set_surface_active(t.get_surface_active());
-                d.set_border(t.get_border());
-                d.set_border_strong(t.get_border_strong());
-                d.set_text(t.get_text());
-                d.set_text_muted(t.get_text_muted());
-                d.set_text_dim(t.get_text_dim());
-                d.set_accent(t.get_accent());
-                d.set_on_accent(t.get_on_accent());
+                d.set_tint(t.get_tint());
+                d.set_adaptive(t.get_adaptive());
+                d.set_custom_accent(t.get_custom_accent());
+                d.set_base_bg(t.get_base_bg());
+                d.set_base_sidebar(t.get_base_sidebar());
+                d.set_base_surface(t.get_base_surface());
+                d.set_base_surface_hover(t.get_base_surface_hover());
+                d.set_base_surface_active(t.get_base_surface_active());
+                d.set_base_border(t.get_base_border());
+                d.set_base_border_strong(t.get_base_border_strong());
+                d.set_base_text(t.get_base_text());
+                d.set_base_text_muted(t.get_base_text_muted());
+                d.set_base_text_dim(t.get_base_text_dim());
+                d.set_base_accent(t.get_base_accent());
+                d.set_base_on_accent(t.get_base_on_accent());
                 d.set_warm(t.get_warm());
                 d.set_danger(t.get_danger());
                 d.set_success(t.get_success());

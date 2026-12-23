@@ -51,7 +51,7 @@ export component BackCover inherits Rectangle {
             text: BpUi.focused.title;
             color: #ffffff;
             font-family: Theme.display;
-            font-size: 15 * root.u * Theme.text-scale;
+            font-size: 20 * root.u * Theme.text-scale;
             font-weight: 800;
             wrap: word-wrap;
             overflow: elide;
@@ -96,7 +96,7 @@ export component BackCover inherits Rectangle {
             text: root.mark;
             color: #ffffff;
             font-family: Theme.display;
-            font-size: 12 * root.u * Theme.text-scale;
+            font-size: 16 * root.u * Theme.text-scale;
             font-weight: 800;
             horizontal-alignment: center;
             vertical-alignment: center;
@@ -149,8 +149,8 @@ export component CaseSpine inherits Rectangle {
         text: root.item.title;
         color: #ffffffe8;
         font-family: Theme.display;
-        font-size: 15 * root.u * root.scale * Theme.text-scale;
-        font-weight: 700;
+        font-size: 20 * root.u * root.scale * Theme.text-scale;
+        font-weight: 800;
         horizontal-alignment: center;
         vertical-alignment: center;
         overflow: elide;
@@ -163,7 +163,7 @@ export component CaseSpine inherits Rectangle {
         text: root.item.initials;
         color: #ffffffe8;
         font-family: Theme.display;
-        font-size: 14 * root.u * root.scale * Theme.text-scale;
+        font-size: 19 * root.u * root.scale * Theme.text-scale;
         font-weight: 800;
         horizontal-alignment: center;
         wrap: char-wrap;
@@ -227,7 +227,7 @@ component ShelfCase inherits Rectangle {
         height: root.height;
         clip: true;
         border-radius: 2 * root.u;
-        background: root.item.color-b.mix(#0b0d13, 0.35);
+        background: root.item.color-b.mix(Theme.sidebar, 0.35);
         if root.spine-side: CaseSpine {
             width: parent.width;
             height: parent.height;
@@ -306,7 +306,7 @@ component ShelfCase inherits Rectangle {
             width: 30 * root.u;
             height: 30 * root.u;
             border-radius: 4 * root.u;
-            background: #04060aa0;
+            background: #000000a0;
             visible: root.face-vw > 80 * root.u;
             Icon { source: Icons.star-filled; size: 18 * root.u; tint: Theme.warm; }
         }
@@ -421,7 +421,7 @@ export component ShelfView inherits Rectangle {
             text: BpUi.focused.title;
             color: #ffffff;
             font-family: Theme.display;
-            font-size: 58 * root.u * Theme.text-scale;
+            font-size: 78 * root.u * Theme.text-scale;
             font-weight: 800;
             wrap: word-wrap;
             overflow: elide;
@@ -440,8 +440,8 @@ export component ShelfView inherits Rectangle {
                     text: BpUi.focused.installed ? @tr("A  Jouer") : @tr("Non installé");
                     color: BpUi.focused.installed ? Theme.on-warm : #ffffffcc;
                     font-family: Theme.display;
-                    font-size: 18 * root.u * Theme.text-scale;
-                    font-weight: 700;
+                    font-size: 24 * root.u * Theme.text-scale;
+                    font-weight: 800;
                 }
             }
             Text { text: BpUi.focused-state; color: #ffffffaa; font-size: 19 * root.u * Theme.text-scale; vertical-alignment: center; }
@@ -565,7 +565,7 @@ export component ShelfView inherits Rectangle {
                 text: ShelfUi.name;
                 color: #ffffff;
                 font-family: Theme.display;
-                font-size: 21 * root.u * Theme.text-scale;
+                font-size: 28 * root.u * Theme.text-scale;
                 font-weight: 800;
                 vertical-alignment: center;
             }
@@ -573,8 +573,8 @@ export component ShelfView inherits Rectangle {
                 text: ShelfUi.count;
                 color: #ffffffcc;
                 font-family: Theme.display;
-                font-size: 18 * root.u * Theme.text-scale;
-                font-weight: 600;
+                font-size: 24 * root.u * Theme.text-scale;
+                font-weight: 800;
                 vertical-alignment: center;
             }
         }
@@ -592,8 +592,8 @@ export component ShelfView inherits Rectangle {
             visible: ShelfUi.shelf-count > 0;
             text: ShelfUi.shelf-index + 1 + " / " + ShelfUi.shelf-count;
             color: #ffffff80;
-            font-family: Theme.display;
-            font-size: 18 * root.u * Theme.text-scale;
+            font-family: Theme.display; font-weight: 800;
+            font-size: 24 * root.u * Theme.text-scale;
             vertical-alignment: center;
         }
     }

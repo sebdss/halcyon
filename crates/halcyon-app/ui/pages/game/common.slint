@@ -11,64 +11,50 @@ import {
     SectionTitle, Chip, Dropdown, TextArea, Toggle, Notice, Segmented, Overline, Rubric
 } from "../../components.slint";
 
-/// Onglet de la fiche : texte, compteur discret, perche sous l'onglet actif.
-/// Tête de rubrique des onglets : perche de plumage sur un fil, puis titre (« Plongée », 2.0).
+/// Tête de rubrique des onglets : le titre seul, assez grand pour séparer les sujets.
 export component Head inherits VerticalLayout {
     in property <string> text;
-    spacing: 12px;
     padding-top: 10px;
-    Rectangle {
-        height: 3px;
-        Rectangle { y: 1px; height: 1px; background: Theme.border; }
-        Rectangle { x: 0; width: 28px; border-radius: 1.5px; background: Theme.plumage; }
-    }
     SectionTitle { text: root.text; overflow: elide; }
 }
 
-/// Filet de tête seul, au-dessus d'une ligne de titre qui porte aussi des actions.
+/// Espace au-dessus d'une ligne de titre qui porte aussi des actions.
 export component HeadRule inherits Rectangle {
-    height: 11px;
-    Rectangle { y: 9px; height: 1px; background: Theme.border; }
-    Rectangle { y: 8px; height: 3px; width: 28px; border-radius: 1.5px; background: Theme.plumage; }
+    height: 6px;
 }
 
+/// Onglet de la fiche : grand mot, compteur, trait épais sous l'onglet ouvert.
 export component Tab inherits Rectangle {
     in property <string> text;
     in property <bool> selected;
     in property <string> badge;
     callback clicked;
-    // Onglet en pilule (2.0).
-    height: 48px;
-    width: lbl.preferred-width + (root.badge != "" ? 6px + cnt.preferred-width : 0px) + 32px;
+    height: 56px;
+    width: lbl.preferred-width + (root.badge != "" ? 7px + cnt.preferred-width : 0px);
     accessible-role: tab;
     accessible-label: root.text;
     accessible-action-default => { root.clicked(); }
     forward-focus: fs;
-    Rectangle {
-        y: 6px;
-        height: 36px;
-        border-radius: 18px;
-        background: root.selected ? Theme.text : ta.has-hover ? Theme.surface-hover : transparent;
-        animate background { duration: Theme.normal; easing: Theme.ease-enter; }
-    }
     lbl := Text {
-        x: 16px;
+        x: 0px;
         text: root.text;
-        color: root.selected ? Theme.bg : ta.has-hover || fs.has-focus ? Theme.text : Theme.text-muted;
-        font-size: Theme.t-body;
-        font-weight: root.selected ? 700 : 500;
+        color: root.selected ? Theme.text : ta.has-hover || fs.has-focus ? Theme.text-muted : Theme.text-dim;
+        font-family: Theme.display;
+        font-size: Theme.d-heading;
+        font-weight: 800;
         vertical-alignment: center;
     }
     cnt := Text {
         visible: root.badge != "";
-        x: lbl.x + lbl.preferred-width + 6px;
+        x: lbl.x + lbl.preferred-width + 7px;
+        y: 12px;
         text: root.badge;
-        color: root.selected ? Theme.bg.brighter(0.8) : Theme.text-dim;
-        font-family: Theme.mono;
+        color: Theme.text-dim;
         font-size: Theme.t-caption;
-        vertical-alignment: center;
+        font-weight: 700;
     }
-    if fs.has-focus: Rectangle { x: -3px; width: root.width + 6px; y: 3px; height: root.height - 6px; border-radius: 21px; border-width: Theme.focus-width; border-color: Theme.focus; }
+    if root.selected: Rectangle { x: 0px; y: parent.height - 5px; width: lbl.preferred-width; height: 5px; background: Theme.accent; }
+    if fs.has-focus: Rectangle { x: -8px; width: root.width + 16px; border-radius: Theme.radius-sm; border-width: Theme.focus-width; border-color: Theme.focus; }
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
@@ -118,13 +104,15 @@ export component PathField inherits HorizontalLayout {
     }
 }
 
-/// Fait de l'en-tête : valeur dans la police d'affichage, légende dessous.
+/// Repère sous la scène : légende, puis valeur en grand.
 export component HeroStat inherits VerticalLayout {
     in property <string> label;
     in property <string> value;
-    spacing: 3px;
-    Text { text: root.value; color: Theme.text; font-family: Theme.display; font-size: Theme.t-heading; overflow: elide; }
+    in property <color> tint: Theme.text;
+    spacing: 0px;
+    horizontal-stretch: 0;
     Text { text: root.label; color: Theme.text-dim; font-size: Theme.t-caption; }
+    Text { text: root.value; color: root.tint; font-family: Theme.display; font-size: Theme.d-heading; font-weight: 800; overflow: elide; }
 }
 
 /// Groupe de la fiche technique (colonne de droite) : petit titre et lignes.

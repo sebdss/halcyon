@@ -153,6 +153,8 @@ export global HomeUi {
     callback widgets-reset();
     in property <bool> has-hero;
     in property <GameDetail> hero;
+    /// Met un autre jeu à l'affiche (bande de l'accueil).
+    callback select-hero(int);
     in property <string> hero-kicker;
     in property <string> hero-meta;
     in property <[GameCard]> recent;

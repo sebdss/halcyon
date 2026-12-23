@@ -158,6 +158,25 @@ fn session_lines(p: &halcyon_storage::PerfSession) -> Vec<KeyValue> {
 }
 
 impl Controller {
+    /// Scène de l'accueil : jeu à l'affiche et ses deux lignes de texte.
+    fn publish_hero(&self, g: &Game, now: i64) {
+        let Some(app) = self.app() else { return };
+        let home = app.global::<HomeUi>();
+        self.hero_id.set(Some(g.id));
+        home.set_hero(detail_for(g, &self.images, Tracking::default(), now));
+        home.set_hero_kicker(if g.last_played.is_some() { tr!("Reprendre") } else { tr!("À découvrir") }.into());
+        home.set_hero_meta(self.meta_line(g, now).into());
+    }
+
+    /// Bande de l'accueil : met un autre jeu à l'affiche, jusqu'à la prochaine partie.
+    pub(crate) fn select_hero(&self, id: GameId) {
+        let g = { self.lib.borrow().get(id).cloned() };
+        if let Some(g) = g {
+            self.hero_pick.set(Some(id));
+            self.publish_hero(&g, now_unix());
+        }
+    }
+
     fn home_widgets(&self) -> (Vec<WidgetConf>, bool) {
         let s = self.settings.borrow();
         (s.appearance.widgets(), s.appearance.ui_mode == 1)
@@ -258,7 +277,7 @@ impl Controller {
             added.sort_by_key(|g| std::cmp::Reverse((g.added_at, g.id)));
         }
         let cards = |list: &[&Game]| -> Vec<GameCard> { list.iter().take(SHELF).map(|g| card_for(g, &self.images, now)).collect() };
-        if on(widget::RECENT) {
+        if on(widget::RECENT) || on(widget::CONTINUE) {
             self.shelves[0].set_vec(cards(&recent));
         }
         if on(widget::FAVORITES) {
@@ -275,18 +294,19 @@ impl Controller {
             home.set_playing(ModelRc::new(VecModel::from(cards(&playing))));
         }
         if on(widget::CONTINUE) {
-            let hero = recent
-                .iter()
-                .find(|g| g.installed)
-                .or_else(|| added.iter().find(|g| g.installed && g.artwork.banner.is_some()))
-                .or_else(|| added.iter().find(|g| g.installed))
-                .copied();
+            let picked = self.hero_pick.get().and_then(|id| visible.iter().copied().find(|g| g.id == id));
+            let hero = picked.or_else(|| {
+                recent
+                    .iter()
+                    .find(|g| g.installed)
+                    .or_else(|| added.iter().find(|g| g.installed && g.artwork.banner.is_some()))
+                    .or_else(|| added.iter().find(|g| g.installed))
+                    .copied()
+            });
             self.hero_id.set(hero.map(|g| g.id));
             home.set_has_hero(hero.is_some());
             if let Some(g) = hero {
-                home.set_hero(detail_for(g, &self.images, Tracking::default(), now));
-                home.set_hero_kicker(if g.last_played.is_some() { tr!("Reprendre") } else { tr!("À découvrir") }.into());
-                home.set_hero_meta(self.meta_line(g, now).into());
+                self.publish_hero(g, now);
             }
         } else {
             self.hero_id.set(None);
@@ -799,6 +819,7 @@ impl Controller {
         home.on_widget_move(with!(|c, k, d| c.widget_move(k.clamp(0, 255) as u8, d)));
         home.on_widget_resize(with!(|c, k, s| c.widget_resize(k.clamp(0, 255) as u8, s.clamp(1, 3) as u8)));
         home.on_widget_toggle(with!(|c, k, on| c.widget_toggle(k.clamp(0, 255) as u8, on)));
+        home.on_select_hero(with!(|c, id| c.select_hero(id as GameId)));
         home.on_widgets_reset(with!(|c| c.widgets_reset()));
         home.on_open_capture(with!(|c, i| c.open_capture(i.max(0) as usize)));
         app.global::<DetailUi>().on_open_capture(with!(|c, i| c.open_detail_capture(i.max(0) as usize)));

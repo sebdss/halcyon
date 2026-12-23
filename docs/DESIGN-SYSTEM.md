@@ -1,136 +1,134 @@
-# Système de design « Plongée » — Halcyon 2.0
+# Système de design « Irisation » — Halcyon 2.0
 
 > Successeur de « Berge » (1.x), conservé comme thème « Berge (1.x) » dans *Paramètres ›
 > Apparence* ; sa documentation reste dans [`DESIGN-SYSTEM-BERGE.md`](DESIGN-SYSTEM-BERGE.md).
 > Tout passe par `crates/halcyon-app/ui/theme.slint` ; les composants sont dans
-> `components.slint` et `shell.slint`.
+> `components.slint`, `shell.slint` et `stage.slint`.
 
-## Le sujet
+## L'idée
 
-Berge montrait le martin-pêcheur **immobile sur sa branche**. Plongée, c'est **l'instant du
-plongeon** : la nuit de l'eau, l'éclat du plumage, le geste orange des pattes. Quatre principes :
+Le bleu du martin-pêcheur n'est pas un pigment. C'est une couleur de structure, qui change selon
+ce que l'on regarde. L'interface fait pareil : **elle prend la couleur du jeu affiché**. Un jeu
+vert donne une fenêtre verte, le suivant une fenêtre prune. Halcyon s'efface derrière les jeux et
+reste reconnaissable à sa forme : aplats nets, titres immenses et étroits, bouton Jouer orange.
 
-1. **Profondeur.** Une encre bleutée en couches (colonne < page < surfaces). Les surfaces ont
-   des coins généreux et se **soulèvent** au survol (tuiles : 4 px plus haut, ombre teintée de
-   la couleur du jeu). La lumière vient des éléments actifs, jamais du décor.
-2. **Deux couleurs, plus vives, chacune avec son dégradé.** Le **plumage** (`accent` → `sheen`,
-   bleu martin-pêcheur vers reflet turquoise) dit *où l'on est* : sélection, focus, progression,
-   onglet actif, action principale. Le **geste** (`warm`, orange des pattes) est réservé à
-   **Jouer**, à l'état *en jeu* et à ce qui vit. Les dégradés ne servent qu'à ces deux rôles.
-3. **La perche, devenue lumineuse.** Le trait de 3 px qui marque l'élément actif est arrondi,
-   en dégradé plumage, avec un léger halo. Les rubriques s'ouvrent par une perche de 28 px
-   posée sur un fil.
-4. **Trois voix typographiques libres** de la fonderie Collletttivo (SIL OFL) : **Mattone**
-   pour les titres, les grands chiffres et « Jouer » ; **Ronzino** pour le texte ; **Necto
-   Mono** pour les compteurs et les touches (raccourcis clavier et manette).
+1. **Une teinte à la fois.** Toute la palette dérive de `Theme.tint`.
+2. **Des aplats.** Ni dégradé, ni halo, ni verre. Un plan se distingue du voisin par sa clarté.
+3. **Le texte n'est jamais posé sur une image.** Sa lisibilité ne dépend pas de la bannière.
+4. **Une seule couleur fixe**, l'orange des pattes : Jouer, et ce qui est en cours.
 
-## Couleurs
+## Couleur
 
-| Jeton | Valeur | Rôle |
-|---|---|---|
-| `sidebar` | `#080918` | fond du dock de navigation |
-| `bg` | `#0a0b1a` | nuit indigo de la fenêtre, sous l'aurore |
-| `surface` / `-hover` / `-active` | `#14162b` / `#1c1f38` / `#262a48` | cartes, menus, survol, sélection ; `glass` = `surface` à 72 % (cartes posées sur l'aurore) |
-| `border` / `border-strong` | blanc 8 % / 16 % | contours des cartes et des pilules |
-| `text` / `text-muted` / `text-dim` | `#f4f2ff` / `#aeb0cf` / `#8386a8` | texte principal, secondaire, discret |
-| `accent` | `#5b8cff` | plumage : sélection, focus, liens, progression |
-| `sheen` | `#36e2ff` | reflet du plumage : second ton des dégradés, de l'aurore et des graphiques |
-| `warm` | `#ff7a1f` | geste : Jouer, en jeu, vivant |
-| `danger` / `success` | `#ff5a6e` / `#2fd99a` | erreur, confirmation |
-| `bp-bg` | `#060716` | mode console |
+La teinte est la dominante de la jaquette (`images::dominant_colors` : tranche de teinte la plus
+présente, pondérée par sa vivacité), calculée au décodage. Sans jaquette, elle vient du nom du
+jeu ; une jaquette grise donne une interface neutre. La fenêtre la fait glisser d'un jeu à
+l'autre en 420 ms (`live-tint`, `app.slint`), sans animation en mouvement réduit ou en mode
+Performance.
 
-Dégradés : `plumage` (120°, accent → sheen), `gesture` (120°, orange éclairci → orange →
-orange assombri), `depth` (lueur d'accent en haut de page). Halos : `glow` (accent 38 %),
-`warm-glow` (orange 42 %), coupés en mode Performance (`Theme.effects`).
+Qui donne la teinte : le jeu à l'affiche sur l'accueil, le jeu ouvert sur sa fiche, le jeu
+sélectionné en carrousel, en immersif et en mode console. Les autres pages gardent la dernière.
 
-Contrastes WCAG mesurés (sur `bg` / sur `surface`) : texte 17,7 / 16,1 ; secondaire 9,2 / 8,4 ;
-discret 5,5 / 5,0 ; bleu 6,2 / 5,6 ; orange 7,5 / 6,8 ; rouge 6,5 / 5,9 ; vert 10,7 / 9,8. Texte
-sur bouton bleu 6,0:1, sur bouton orange 7,3:1 ; onglet actif (texte `bg` sur pilule `text`)
-17,7:1. Tout est au niveau AA, le texte courant au niveau AAA. L'aurore est trop diffuse (au plus
-26 % d'opacité, en périphérie) pour faire passer un texte sous ces seuils.
+Les rôles sont définis en **OKLCH** : clarté fixe, chroma proportionnel à celui de la teinte
+(`k`, plafonné à 1).
 
-Si un thème ou l'utilisateur change l'accent sans fixer `sheen`, le reflet est dérivé de
-l'accent (éclairci de 25 %) : les dégradés restent dans la même famille de couleur.
+| Jeton | Clarté | Chroma max. | Rôle |
+|---|---|---|---|
+| `sidebar` | 0,165 | 0,038 | barre de navigation, bande, champs de saisie |
+| `bg` | 0,215 | 0,050 | page |
+| `surface` / `-hover` / `-active` | 0,265 / 0,315 / 0,362 | 0,058 à 0,076 | blocs, boutons, survol |
+| `field` | 0,440 | 0,135 | grand aplat : scène, chiffre à l'affiche |
+| `accent` / `on-accent` | 0,875 / 0,200 | 0,105 / 0,050 | bloc actif, liens, progression |
+| `text` / `-muted` / `-dim` | 0,975 / 0,835 / 0,760 | 0,008 à 0,042 | texte |
+| `warm` | `#ff7a1f` | fixe | Jouer, en jeu, action à faire |
+| `danger` / `success` | `#ff8a86` / `#5fdca4` | fixes | erreur, confirmation |
+
+Contrastes WCAG, **valeur la plus basse sur les 360 teintes** et tous les chromas :
+
+| | `bg` | `surface` | `surface-hover` | `surface-active` |
+|---|---|---|---|---|
+| `text` | 15,9 | 13,8 | 11,5 | 9,5 |
+| `text-muted` | 10,4 | 9,0 | 7,5 | 6,2 |
+| `text-dim` | 8,1 | 7,0 | 5,8 | 4,8 |
+| `accent` | 11,0 | 9,7 | 8,2 | 6,9 |
+| `warm` | 6,6 | 5,7 | 4,7 | 3,9 |
+| `danger` | 7,5 | 6,5 | 5,4 | 4,5 |
+| `success` | 10,0 | 8,6 | 7,2 | 5,9 |
+
+Sur `field` : blanc 6,7, `on-field-muted` 4,9. `on-accent` sur `accent` : 11,3.
+Contour des champs (`border-strong`) sur `sidebar` : 3,3 (seuil 3).
+
+L'orange n'est pas employé comme couleur de texte sur `field` (2,6:1) ; le bouton Jouer y porte
+un texte sombre à 7,3:1.
+
+**Thèmes à couleurs fixes** (`adaptive` faux) : les couleurs `base-*` remplacent la palette
+dérivée. Les fichiers de thème de la 1.x restent valides ; `sheen` est accepté et ignoré. Un
+accent choisi par l'utilisateur l'emporte sur l'accent dérivé ; *Automatique* le rend au jeu.
 
 ## Typographie
 
-| Famille | Fichier | Usage |
-|---|---|---|
-| `Mattone` (`Theme.display`) | `Mattone-Regular.ttf` | titres de page et de section, grands chiffres, « Jouer », surtitres espacés, mode console |
-| `Ronzino` (`Theme.font`) | `Ronzino-Regular/Medium/Bold.otf` | tout le texte courant (400, 500, 700) |
-| `Necto Mono` (`Theme.mono`) | `NectoMono-Regular.otf` | compteurs de navigation et d'onglets, raccourcis clavier |
+**Sofia Sans** (Lettersoup, SIL OFL), en deux largeurs :
 
-Mattone a la même chasse qu'Archivo Expanded Bold et Ronzino celle d'Archivo (mesuré) : les
-mises en page de la 1.x tiennent sans retouche, y compris en allemand. Une seule graisse de
-Mattone est embarquée : elle est déjà lourde, et une graisse plus forte élargirait les titres
-de 7 %.
+| Famille | Usage |
+|---|---|
+| Sofia Sans Extra Condensed 800 (`Theme.display`) | titres, navigation, onglets, grands chiffres, Jouer |
+| Sofia Sans 400, 500, 700 (`Theme.font`) | texte |
 
-Échelle (× `text-scale`, 0,9 à 1,3) : 42 / 28 / 19 / 16 / 14 / 13 / 12 / 10,5 px. Les titres
-d'affichage ont une approche légèrement négative (−0,3 à −0,6 px), les surtitres une approche
-positive (+0,8 px).
+Tailles d'affichage `d-*` : 104 / 64 / 44 / 30 / 24 / 19 px. Tailles de texte `t-*` : 20 / 17 /
+15 / 14 / 13 / 12 px. Toutes suivent `text-scale` (0,9 à 1,3). Les deux jeux ne s'échangent pas :
+à taille égale, la police étroite paraît un tiers plus petite.
 
-## Forme
+Les fichiers réunissent les sous-ensembles latin et latin étendu de Fontsource. Les métriques
+verticales de la police étroite sont resserrées (0,80 / 0,17) pour que deux lignes de titre
+forment un bloc.
 
-| Jeton | Valeur | Usage |
-|---|---|---|
-| `radius-sm` | 6 px | petits repères, infobulles d'index |
-| `radius` | 10 px | champs, entrées de navigation |
-| `radius-lg` | 18 px | panneaux, jaquette de la fiche |
-| `radius-xl` | 26 px | dock, cartes de l'accueil, bandeau d'accueil, fenêtres modales, palette de commandes |
-| `radius-cover` | 14 px | jaquettes |
-| pilule | hauteur / 2 | boutons, puces, sélecteurs segmentés, recherche, notifications, badges |
+## Forme et espace
+
+Coins de 4 / 6 / 8 / 10 px, jaquettes 5 px. Blocs voisins séparés par 12 px. Marge de page 36 px
+(24 en densité compacte). Barre de navigation 60 px, onglets d'espace 84 px.
+
+## Composition
+
+- **Barre de navigation** (`TopBar`), en haut, sur toute la largeur : sept espaces écrits en
+  grand, l'espace ouvert en bloc plein. Icônes seules sous 1400 px, au réglage *Libellés du menu*
+  et en mode minimaliste. Sous 960 px, les boutons d'affichage se retirent : ceux de la fenêtre
+  ne sont jamais poussés dehors.
+- **Onglets d'espace** (`SpaceBar`) : ils tiennent lieu de titre de page.
+- **Scène** (`Stage`) : aplat de la couleur du jeu à gauche (titre, repères, actions),
+  illustration entière à droite. Titre dimensionné pour tenir en deux lignes. Empilée sous
+  900 px. Partagée par l'accueil, la fiche, la vue immersive et le mode console.
+- **Bande** de l'accueil : un clic ou le focus met le jeu à l'affiche, un second clic ouvre sa
+  fiche ; Espace le lance.
+- **Bibliothèque** : jaquettes sur toute la largeur ; sources en grands mots ; une rangée de
+  filtres, la même dans toutes les vues.
+- **Rubrique** (`Rubric`) : un bloc plein avec son titre. `RubricHead` : titre seul, au-dessus
+  d'une liste.
+
+## Règles d'usage (UX)
+
+- Reconnaître plutôt que se souvenir : la navigation est en toutes lettres.
+- Fitts : les actions principales font 64 px de haut, les boutons de la barre touchent le bord.
+- Hick : une seule action orange par écran.
+- Un état n'est jamais porté par la seule couleur : bloc plein, trait épais, coche ou texte.
+- Focus toujours visible : cadre clair de 3 px.
+- Échap ferme toute fenêtre modale, même depuis un champ de saisie.
 
 ## Mouvement
 
-Courbes nommées (cf. easings.net) : `ease-enter` = *ease-out-quint* pour ce qui apparaît ou se
-soulève ; `ease-move` = *ease-in-out-cubic* pour ce qui change de place ; `ease-pop` =
-*ease-out-back* (léger rebond) pour une confirmation : interrupteur, perche de navigation,
-bouton Jouer de la tuile. Durées : 120 / 220 / 380 ms (70 / 100 / 140 ms en mouvement réduit,
-0 en mouvement coupé). Aucune animation linéaire hors indicateurs de chargement.
-
-## Composants (ce qui change par rapport à Berge)
-
-- **Fenêtre** : fond indigo traversé d'une **aurore** (nappes de lumière plumage, reflet et
-  braise, en dégradés radiaux), coupée en mode Performance (`Theme.aurora`, `Theme.effects`).
-- **Navigation** : un **dock flottant** de verre, détaché des bords, au lieu d'une colonne
-  collée au bord. Chaque entrée est une pastille d'icône avec son libellé dessous (icône +
-  texte : reconnaître plutôt que se souvenir), cible de 68 px de haut ; l'entrée active est une
-  pastille pleine de plumage avec halo. Replié (fenêtre étroite, réglage *Libellés du menu*), le
-  dock garde les pastilles et affiche le libellé en infobulle.
-- **Barre supérieure** : flotte sur l'aurore, sans fond ni filet ; opaque seulement quand le
-  contenu défile dessous.
-- **Onglets** (espaces, fiche, pages) : **pilules** ; l'onglet actif est une pilule claire au
-  texte sombre (contraste 17,7:1), plus de soulignement.
-- **Accueil** : chaque widget de données est une **carte de verre** (loi de la région commune) ;
-  les étagères de jaquettes restent posées sur la page.
-
-- **Jouer** : pilule en dégradé *geste*, pastille sombre autour de l'icône, halo chaud, léger
-  enfoncement au clic (97 %). Toujours orange, toujours le même dessin.
-- **Bouton principal** : pilule en dégradé *plumage*, halo bleu au survol et au focus.
-- **Bouton secondaire, puces, sélecteur segmenté, recherche** : pilules sur `surface`.
-- **Tuile de jeu** : jaquette aux coins de 10 px, ombre teintée de la couleur du jeu, soulèvement
-  de 4 px, bouton Jouer rond qui remonte avec un rebond.
-- **Navigation** : entrée active en pilule baignée de plumage, perche lumineuse ; lueur du
-  plumage en haut de la colonne.
-- **Accueil** : le jeu à reprendre occupe toute la largeur (affiche qui se fond dans la page),
-  surtitre en pilule, titre en Mattone 42 px.
-- **Fiche** : bande en grande carte flottante (coins de 26 px, fondu interne), jaquette portant
-  l'ombre du jeu, titre posé sur le fondu.
-- **Mode console** : sections en pilules, boutons ronds, Jouer en pilule lumineuse.
-- **Interrupteur et curseur** : pistes arrondies en plumage, curseurs ronds blancs.
-- **Notification** : pilule avec pastille d'état.
-- **État vide** : médaillon (icône dans un cercle de plumage diffus).
-
-## Icônes
-
-**Phosphor** (MIT), graisse *bold* (*fill* pour Jouer et le favori actif), toutes sur la même
-grille de 256 unités ; teintées par `colorize` comme avant. Les noms de `Icons` n'ont pas
-changé.
+`ease-enter` (*ease-out-quint*), `ease-move`, `ease-pop` ; 110 / 200 / 360 ms. Les animations
+répondent à un geste ; aucune entrée de page décorative au-delà d'un fondu court. *Mouvement
+réduit*, *Aucun mouvement* et le mode Performance sont respectés.
 
 ## Règles conservées
 
-- Racines de composants « nues » (aucune animation, opacité, ombre ou visibilité conditionnelle
-  sur la racine) : le compilateur Slint ne recopie pas le composant.
+- Racines de composants « nues » (aucune animation, opacité ou visibilité conditionnelle sur la
+  racine) : le compilateur Slint ne recopie pas le composant.
 - Aucune valeur visuelle en dur : tout vient de `Theme`.
-- Focus toujours visible (anneau de 2 px), jamais seul indicateur d'état.
-- Mode Performance : halos et ombres larges coupés.
+- Icônes Phosphor (MIT).
+
+## Travailler sur l'interface sans recompiler
+
+    SLINT_LIVE_PREVIEW=1 cargo build -p halcyon-app --features slint/live-preview
+
+L'interface est alors lue depuis les fichiers `.slint` et se recharge à chaque enregistrement.
+Le même drapeau permet de lancer les tests de `halcyon-app` sur une machine de 8 Go, là où la
+génération complète de l'interface n'y tient pas.

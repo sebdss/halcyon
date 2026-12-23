@@ -5,9 +5,9 @@ use crate::controller::Controller;
 use crate::images;
 use crate::{AppUi, SettingsUi, SourceInfo};
 use halcyon_core::util;
-use halcyon_core::{GameScanner, GameSource};
+use halcyon_core::GameSource;
 use halcyon_integrations::steam;
-use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::path::PathBuf;
 
 impl Controller {

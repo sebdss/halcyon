@@ -1,10 +1,9 @@
 // Fenêtre principale de Halcyon.
 
-import "fonts/Ronzino-Regular.otf";
-import "fonts/Ronzino-Medium.otf";
-import "fonts/Ronzino-Bold.otf";
-import "fonts/NectoMono-Regular.otf";
-import "fonts/Mattone-Regular.ttf";
+import "fonts/SofiaSans-Regular.ttf";
+import "fonts/SofiaSans-Medium.ttf";
+import "fonts/SofiaSans-Bold.ttf";
+import "fonts/SofiaSansExtraCondensed-ExtraBold.ttf";
 
 import { Theme, Icons, Layout } from "theme.slint";
 import { Sound } from "sound.slint";
@@ -44,7 +43,7 @@ import { AssistantPage } from "pages/assistant.slint";
 import { CollectionsPage, CollectionPicker, CreateCollectionDialog } from "pages/collections.slint";
 import { CollUi } from "collections_state.slint";
 import { UninstallUi, UninstallDialog } from "uninstall_state.slint";
-import { Sidebar, SpaceBar, Spaces, TopBar, CommandCenter, WindowResizeEdges } from "shell.slint";
+import { SpaceBar, Spaces, TopBar, CommandCenter, WindowResizeEdges } from "shell.slint";
 import { ScrollView } from "std-widgets.slint";
 
 export {
@@ -179,80 +178,87 @@ component AddGameDialog inherits Rectangle {
     // Bloque les clics vers l'arrière-plan.
     TouchArea { }
 
-    ModalPanel {
-        width: 560px;
-        height: form.preferred-height;
-        form := VerticalLayout {
-            padding: 28px;
-            spacing: 16px;
-            Text {
-                text: @tr("Ajouter un jeu");
-                color: Theme.text;
-                font-family: Theme.display;
-                font-size: Theme.t-heading;
-                font-weight: 700;
-            }
-            Text {
-                text: @tr("Exécutable (.exe), script (.bat) ou raccourci (.lnk, .url).");
-                color: Theme.text-dim;
-                font-size: Theme.t-small;
-            }
-            VerticalLayout {
-                spacing: 6px;
-                Text { text: @tr("Exécutable *"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
-                HorizontalLayout {
-                    spacing: 8px;
-                    exe-field := TextField { text <=> root.exe; mono: true; placeholder: @tr("C:\\Jeux\\MonJeu\\MonJeu.exe"); }
-                    if AppUi.can-browse: SecondaryButton {
-                        text: @tr("Parcourir…");
-                        h: 38px;
-                        clicked => {
-                            let p = AppUi.browse-file();
-                            if (p != "") { root.exe = p; }
+    // Échap ferme la fenêtre, même quand un champ de saisie a le clavier.
+    FocusScope {
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) { AppUi.add-dialog-open = false; return accept; }
+            reject
+        }
+        ModalPanel {
+            width: 560px;
+            height: form.preferred-height;
+            form := VerticalLayout {
+                padding: 28px;
+                spacing: 16px;
+                Text {
+                    text: @tr("Ajouter un jeu");
+                    color: Theme.text;
+                    font-family: Theme.display;
+                    font-size: Theme.d-heading;
+                    font-weight: 800;
+                }
+                Text {
+                    text: @tr("Exécutable (.exe), script (.bat) ou raccourci (.lnk, .url).");
+                    color: Theme.text-dim;
+                    font-size: Theme.t-small;
+                }
+                VerticalLayout {
+                    spacing: 6px;
+                    Text { text: @tr("Exécutable *"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        exe-field := TextField { text <=> root.exe; mono: true; placeholder: @tr("C:\\Jeux\\MonJeu\\MonJeu.exe"); }
+                        if AppUi.can-browse: SecondaryButton {
+                            text: @tr("Parcourir…");
+                            h: 38px;
+                            clicked => {
+                                let p = AppUi.browse-file();
+                                if (p != "") { root.exe = p; }
+                            }
                         }
                     }
                 }
-            }
-            VerticalLayout {
-                spacing: 6px;
-                Text { text: @tr("Nom"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
-                TextField { text <=> root.name; placeholder: @tr("Déduit du nom de l'exécutable si vide"); }
-            }
-            VerticalLayout {
-                spacing: 6px;
-                Text { text: @tr("Arguments"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
-                TextField { text <=> root.args; mono: true; placeholder: @tr("Optionnel"); }
-            }
-            VerticalLayout {
-                spacing: 6px;
-                Text { text: @tr("Répertoire de travail"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
-                HorizontalLayout {
-                    spacing: 8px;
-                    TextField { text <=> root.wd; mono: true; placeholder: @tr("Dossier de l'exécutable par défaut"); }
-                    if AppUi.can-browse: SecondaryButton {
-                        text: @tr("Parcourir…");
-                        h: 38px;
-                        clicked => {
-                            let p = AppUi.browse-folder();
-                            if (p != "") { root.wd = p; }
+                VerticalLayout {
+                    spacing: 6px;
+                    Text { text: @tr("Nom"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
+                    TextField { text <=> root.name; placeholder: @tr("Déduit du nom de l'exécutable si vide"); }
+                }
+                VerticalLayout {
+                    spacing: 6px;
+                    Text { text: @tr("Arguments"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
+                    TextField { text <=> root.args; mono: true; placeholder: @tr("Optionnel"); }
+                }
+                VerticalLayout {
+                    spacing: 6px;
+                    Text { text: @tr("Répertoire de travail"); color: Theme.text-muted; font-size: Theme.t-caption; font-weight: 600; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        TextField { text <=> root.wd; mono: true; placeholder: @tr("Dossier de l'exécutable par défaut"); }
+                        if AppUi.can-browse: SecondaryButton {
+                            text: @tr("Parcourir…");
+                            h: 38px;
+                            clicked => {
+                                let p = AppUi.browse-folder();
+                                if (p != "") { root.wd = p; }
+                            }
                         }
                     }
                 }
-            }
-            HorizontalLayout {
-                padding-top: 8px;
-                spacing: 10px;
-                alignment: end;
-                SecondaryButton {
-                    text: @tr("Annuler");
-                    clicked => { AppUi.add-dialog-open = false; }
-                }
-                PrimaryButton {
-                    text: @tr("Ajouter");
-                    enabled: root.exe != "";
-                    clicked => {
-                        if (AppUi.add-game(root.name, root.exe, root.args, root.wd)) {
-                            AppUi.add-dialog-open = false;
+                HorizontalLayout {
+                    padding-top: 8px;
+                    spacing: 10px;
+                    alignment: end;
+                    SecondaryButton {
+                        text: @tr("Annuler");
+                        clicked => { AppUi.add-dialog-open = false; }
+                    }
+                    PrimaryButton {
+                        text: @tr("Ajouter");
+                        enabled: root.exe != "";
+                        clicked => {
+                            if (AppUi.add-game(root.name, root.exe, root.args, root.wd)) {
+                                AppUi.add-dialog-open = false;
+                            }
                         }
                     }
                 }
@@ -274,7 +280,7 @@ component ConfirmDialog inherits Rectangle {
         box := VerticalLayout {
             padding: 26px;
             spacing: 12px;
-            Text { text: AppUi.confirm-title; color: Theme.text; font-family: Theme.display; font-size: Theme.t-subheading + 2px; font-weight: 700; wrap: word-wrap; }
+            Text { text: AppUi.confirm-title; color: Theme.text; font-family: Theme.display; font-size: Theme.d-sub; font-weight: 800; wrap: word-wrap; }
             Text { text: AppUi.confirm-text; color: Theme.text-muted; font-size: Theme.t-small; wrap: word-wrap; }
             HorizontalLayout {
                 padding-top: 6px;
@@ -296,13 +302,8 @@ component ConfirmDialog inherits Rectangle {
 component Toast inherits Rectangle {
     height: 48px;
     width: min(row.preferred-width, 720px);
-    border-radius: 24px;
-    background: Theme.surface-hover;
-    border-width: 1px;
-    border-color: Theme.border-strong;
-    drop-shadow-blur: Theme.effects ? 30px : 0px;
-    drop-shadow-offset-y: 10px;
-    drop-shadow-color: #04060aa0;
+    border-radius: Theme.radius;
+    background: Theme.text;
     row := HorizontalLayout {
         padding-left: 8px;
         padding-right: 22px;
@@ -312,8 +313,8 @@ component Toast inherits Rectangle {
             width: 32px;
             height: 32px;
             y: 8px;
-            border-radius: 16px;
-            background: AppUi.toast-error ? Theme.danger : Theme.plumage;
+            border-radius: Theme.radius-sm;
+            background: AppUi.toast-error ? Theme.danger : Theme.accent;
             Icon {
                 source: AppUi.toast-error ? Icons.alert : Icons.check;
                 size: 16px;
@@ -322,7 +323,7 @@ component Toast inherits Rectangle {
         }
         Text {
             text: AppUi.toast;
-            color: Theme.text;
+            color: Theme.bg;
             font-size: Theme.t-small;
             font-weight: 600;
             vertical-alignment: center;
@@ -338,7 +339,7 @@ component Toast inherits Rectangle {
 
 /// Lancement rapide (Ctrl+K) : recherche approximative dans les jeux et les pages.
 component QuickLaunch inherits Rectangle {
-    background: #03050ab8;
+    background: #000000b8;
     TouchArea { clicked => { QuickUi.open = false; } }
     init => { field.focus(); }
     panel := Rectangle {
@@ -389,7 +390,7 @@ component QuickLaunch inherits Rectangle {
                     height: 50px;
                     border-radius: Theme.radius-sm;
                     background: QuickUi.selected == i ? Theme.surface-active : rta.has-hover ? Theme.surface-hover : transparent;
-                    if QuickUi.selected == i: Rectangle { x: 0; width: Theme.perch; y: 10px; height: parent.height - 20px; border-radius: 1.5px; background: Theme.plumage; }
+                    if QuickUi.selected == i: Rectangle { x: 0; width: Theme.perch; y: 10px; height: parent.height - 20px; border-radius: 0px; background: Theme.accent; }
                     rta := TouchArea {
                         mouse-cursor: pointer;
                         clicked => { QuickUi.activate(i, false); }
@@ -457,25 +458,32 @@ export component AppWindow inherits Window {
     preferred-width: 1440px;
     preferred-height: 900px;
     background: Theme.bg;
-    default-font-family: "Ronzino";
+    default-font-family: "Sofia Sans";
     default-font-size: Theme.t-body;
     forward-focus: keys;
 
     // À chaque changement de page, le clavier revient au gestionnaire de raccourcis
     // (sinon un champ masqué garderait le focus et avalerait Échap).
     property <Page> current-page: Nav.page;
-    /// Pages à grande illustration : la barre supérieure se pose dessus.
-    property <bool> overlay-top: Nav.page == Page.game || (Nav.page == Page.library && LibraryUi.view-mode == 3);
-    /// Barre latérale repliée : choix de l'utilisateur, mode minimaliste ou fenêtre étroite.
-    // Rail : libellés sous les icônes, sauf réglage « icônes seules », mode minimaliste ou
-    // fenêtre basse ; masqué en mode cinéma.
-    property <bool> sidebar-collapsed: AppUi.sidebar-collapsed || AppUi.ui-mode == 1 || root.width < 1080px;
-    // Dock de navigation flottant (2.0) : rail détaché du bord ; icônes seules quand il est replié.
-    property <length> sidebar-width: AppUi.ui-mode == 2 ? 0px : root.sidebar-collapsed ? 88px : 116px;
+    /// Libellés de la barre de navigation : réglage « Libellés du menu » et mode minimaliste.
+    property <bool> nav-collapsed: AppUi.sidebar-collapsed || AppUi.ui-mode == 1;
+    property <length> bar-h: Theme.bar-height;
+    // Irisation : la palette suit le jeu affiché ; ailleurs, elle garde celle du dernier.
+    property <color> page-tint: BpUi.active && BpUi.has-focused ? BpUi.focused.color-a
+        : Nav.page == Page.game ? DetailUi.game.color-a
+        : Nav.page == Page.home && HomeUi.has-hero ? HomeUi.hero.color-a
+        : Nav.page == Page.library && LibraryUi.view-mode >= 2 && LibraryUi.view-mode <= 3 && LibraryUi.result-count > 0 ? LibraryUi.focus-game.color-a
+        : self.held-tint;
+    property <color> held-tint: #0f86a8;
+    // Glissement d'une couleur à l'autre (les globaux Slint ne s'animent pas eux-mêmes).
+    property <color> live-tint: #0f86a8;
+    animate live-tint { duration: Theme.motion == 0 && Theme.animations && Theme.effects ? 420ms : 0ms; easing: ease-out; }
+    changed page-tint => { self.held-tint = self.page-tint; self.live-tint = self.page-tint; }
+    changed live-tint => { Theme.tint = self.live-tint; }
     // Espaces à onglets : barre d'espace sous la barre supérieure.
     property <bool> tabbed: Spaces.tabbed(Spaces.current);
     changed tabbed => { Layout.tabbed = self.tabbed; }
-    init => { Layout.tabbed = self.tabbed; }
+    init => { Layout.tabbed = self.tabbed; self.live-tint = self.page-tint; }
     /// Apparition de la page : masquée une image, puis fondu et glissement courts.
     property <bool> revealing: false;
     reveal := Timer {
@@ -618,43 +626,9 @@ export component AppWindow inherits Window {
             reject
         }
 
-        // Positionnement absolu : la largeur de la barre latérale dépend de celle de la
-        // fenêtre, une mise en page automatique créerait une dépendance circulaire.
+        // Positionnement absolu : la barre en haut, la page dessous.
         Rectangle {
-            // Aurore (2.0) : nappes de lumière du fond de fenêtre, derrière tout le reste.
-            // Coupée en mode Performance et quand le thème la désactive.
-            if Theme.aurora && Theme.effects: Rectangle {
-                x: parent.width - 760px;
-                y: -620px;
-                width: 1300px;
-                height: 1300px;
-                background: @radial-gradient(circle, Theme.accent.with-alpha(0.26) 0%, Theme.accent.with-alpha(0.09) 38%, Theme.accent.with-alpha(0.0) 70%);
-            }
-            if Theme.aurora && Theme.effects: Rectangle {
-                x: -420px;
-                y: parent.height - 620px;
-                width: 1200px;
-                height: 1200px;
-                background: @radial-gradient(circle, Theme.sheen.with-alpha(0.13) 0%, Theme.sheen.with-alpha(0.04) 40%, Theme.sheen.with-alpha(0.0) 70%);
-            }
-            if Theme.aurora && Theme.effects: Rectangle {
-                x: parent.width - 520px;
-                y: parent.height - 420px;
-                width: 800px;
-                height: 800px;
-                background: @radial-gradient(circle, Theme.warm.with-alpha(0.08) 0%, Theme.warm.with-alpha(0.0) 65%);
-            }
-            // Barre latérale : repliée en mode minimaliste, masquée en mode cinéma, repliée
-            // automatiquement dans une fenêtre étroite.
-            if AppUi.ui-mode != 2: Sidebar {
-                x: 0px;
-                collapsed: root.sidebar-collapsed;
-                width: root.sidebar-width;
-                height: parent.height;
-            }
             Rectangle {
-                x: root.sidebar-width;
-                width: parent.width - root.sidebar-width;
                 // Fond d'écran personnalisé (facultatif), atténué pour garder le texte lisible.
                 if Theme.has-background: bgimg := Image {
                     width: parent.width;
@@ -678,7 +652,7 @@ export component AppWindow inherits Window {
                 // Pages : sous la barre supérieure, sauf les pages à grande illustration (accueil,
                 // fiche) qui passent dessous. Apparition progressive à chaque changement de page.
                 pages := Rectangle {
-                    y: root.overlay-top ? 0px : root.tabbed ? 112px : 56px;
+                    y: root.tabbed ? root.bar-h + Theme.tabs-height : root.bar-h;
                     height: parent.height - self.y;
                     states [
                         // Masquage instantané, apparition animée (états Slint : seule la sortie anime).
@@ -721,14 +695,13 @@ export component AppWindow inherits Window {
                 }
                 if root.tabbed: SpaceBar {
                     width: parent.width;
-                    y: 56px;
+                    y: root.bar-h;
                 }
                 TopBar {
                     width: parent.width;
                     y: 0px;
-                    transparent-bg: root.overlay-top && !AppUi.top-solid;
-                    solid: root.overlay-top && AppUi.top-solid;
-                    narrow: parent.width < 760px;
+                    collapsed: root.nav-collapsed;
+                    cinema: AppUi.ui-mode == 2;
                 }
                 // Centre de commandes : panneau à droite, sous la barre supérieure.
                 if CommandUi.open: Rectangle {
@@ -736,8 +709,8 @@ export component AppWindow inherits Window {
                 }
                 cc := CommandCenter {
                     x: CommandUi.open ? parent.width - self.width : parent.width + 30px;
-                    y: 56px;
-                    height: parent.height - 56px;
+                    y: root.bar-h;
+                    height: parent.height - root.bar-h;
                     visible: self.x < parent.width;
                     animate x { duration: Theme.normal; easing: Theme.ease-enter; }
                 }
@@ -814,7 +787,7 @@ export component AppWindow inherits Window {
     }
 
     toast := Toast {
-        x: (parent.width - self.width) / 2 + root.sidebar-width / 2;
+        x: (parent.width - self.width) / 2;
         y: AppUi.toast-visible ? parent.height - self.height - 28px : parent.height + 20px;
         opacity: AppUi.toast-visible ? 1 : 0;
         animate y, opacity { duration: Theme.animations ? 260ms : 0ms; easing: Theme.ease-enter; }
@@ -854,7 +827,7 @@ export component MiniWindow inherits Window {
     width: 340px;
     height: 520px;
     background: Theme.bg;
-    default-font-family: "Ronzino";
+    default-font-family: "Sofia Sans";
     in property <bool> on-top: true;
     in-out property <string> query;
     in property <[MiniRow]> favorites;
@@ -913,7 +886,7 @@ export component CompanionWindow inherits Window {
     width: 300px;
     height: 340px;
     background: Theme.bg;
-    default-font-family: "Ronzino";
+    default-font-family: "Sofia Sans";
     in property <string> game;
     in property <string> elapsed;
     in property <string> achievements;
@@ -928,7 +901,7 @@ export component CompanionWindow inherits Window {
             Text { text: root.game; color: Theme.text; font-size: Theme.t-body + 1px; font-weight: 700; overflow: elide; horizontal-stretch: 1; vertical-alignment: center; }
             IconButton { size: 30px; icon-size: 15px; icon: Icons.eye-off; tooltip: @tr("Masquer jusqu'à la prochaine partie"); clicked => { root.hide-window(); } }
         }
-        Text { text: root.elapsed; color: Theme.warm; font-family: Theme.display; font-size: Theme.t-title; font-weight: 800; }
+        Text { text: root.elapsed; color: Theme.warm; font-family: Theme.display; font-size: Theme.d-title; font-weight: 800; }
         Text { text: @tr("Session en cours"); color: Theme.text-dim; font-size: Theme.t-overline; }
         if root.achievements != "": Text { text: root.achievements; color: Theme.text-muted; font-size: Theme.t-caption; wrap: word-wrap; }
         Text { text: @tr("Notes"); color: Theme.text-dim; font-size: Theme.t-overline; font-weight: 700; }

@@ -126,7 +126,7 @@ export component SavesTab inherits VerticalLayout {
                 horizontal-stretch: 1;
                 HorizontalLayout {
                     spacing: 8px;
-                    Text { text: sn.date; color: Theme.text; font-size: Theme.t-small; font-weight: 650; }
+                    Text { text: sn.date; color: Theme.text; font-size: Theme.t-small; font-weight: 700; }
                     Badge { text: sn.reason; }
                     if sn.other-machine: Badge { text: sn.machine; tint: Theme.warm; }
                     Rectangle { horizontal-stretch: 1; }
@@ -147,7 +147,7 @@ export component SavesTab inherits VerticalLayout {
         VerticalLayout {
             padding: 16px;
             spacing: 4px;
-            Text { text: DetailUi.save-diff-title; color: Theme.text; font-size: Theme.t-small; font-weight: 650; wrap: word-wrap; }
+            Text { text: DetailUi.save-diff-title; color: Theme.text; font-size: Theme.t-small; font-weight: 700; wrap: word-wrap; }
             for line in DetailUi.save-diff: Text {
                 text: line;
                 color: Theme.text-muted;

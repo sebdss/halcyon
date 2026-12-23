@@ -124,7 +124,7 @@ export component ModsTab inherits VerticalLayout {
                         horizontal-stretch: 1;
                         HorizontalLayout {
                             spacing: 8px;
-                            Text { text: (i + 1) + ". " + m.name; color: Theme.text; font-size: Theme.t-small; font-weight: 650; overflow: elide; }
+                            Text { text: (i + 1) + ". " + m.name; color: Theme.text; font-size: Theme.t-small; font-weight: 700; overflow: elide; }
                             if m.version != "": Badge { text: "v" + m.version; }
                             if m.latest != "": Badge { text: @tr("v{} disponible", m.latest); tint: Theme.accent; solid: true; }
                             if m.deployed: Badge { text: @tr("Installé"); tint: Theme.success; }

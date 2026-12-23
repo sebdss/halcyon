@@ -9,7 +9,7 @@ use halcyon_core::{Game, GameId, GameScanner, GameSource, ScanContext};
 use halcyon_integrations::artwork::{url_candidates, Downloader, FetchError};
 use halcyon_integrations::{epic, roms, standalone, steam, steam_web};
 use halcyon_storage::{now_unix, AppPaths, ArtworkKind, MergeStats};
-use slint::{ComponentHandle, Model};
+use slint::ComponentHandle;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
